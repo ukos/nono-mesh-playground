@@ -820,8 +820,8 @@ function buildWorld(stage){
     g.beginPath(); g.moveTo(0, 40); g.lineTo(90,120); g.lineTo(150,90); g.lineTo(w,180); g.stroke();
     g.fillStyle = 'rgba(210,205,195,.35)'; g.fillRect(0,0,w,10); g.fillRect(0,h-10,w,10);
   });
-  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(30, 2);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 80, 15),
+  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(30, 6);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 80, 44),
     new THREE.MeshLambertMaterial({ map: groundTex }));
   ground.rotation.x = -Math.PI/2; ground.position.set(stage.len/2, 0, 0);
   ground.receiveShadow = true;
@@ -866,12 +866,12 @@ function buildWorld(stage){
         heap.position.set(x + bw/2, 0, -5.4); scene.add(heap);
       }
     }
-    /* 手前側は低い倒壊壁だけ（視界を塞がない高さ） */
+    /* 手前側は低い倒壊壁だけ（視界を塞がない高さ。カメラより手前には置かない） */
     if (Math.random() < .55) {
-      const wh = .9 + Math.random()*.7, ww = 3 + Math.random()*3;
+      const wh = .5 + Math.random()*.4, ww = 3 + Math.random()*3;
       const wgeo = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, .8),
         new THREE.MeshLambertMaterial({ color: 0x6a655c }));
-      wgeo.position.set(x + 2, wh/2, 8.8);
+      wgeo.position.set(x + 2, wh/2, 9.8);
       wgeo.rotation.y = (Math.random()-.5)*.2;
       wgeo.castShadow = true; wgeo.receiveShadow = true;
       scene.add(wgeo);
@@ -1324,7 +1324,7 @@ function endStage(){
 }
 
 /* カメラ前方向（XZ）と画面右方向。クォータービューを約20°浅くし横向き寄りにした角度に合わせる */
-const CAM_FX = 0.9205, CAM_FZ = -0.3907;
+const CAM_FX = 0, CAM_FZ = -1;
 const CAM_RX = -CAM_FZ, CAM_RZ = CAM_FX;
 /* 向きセクターのヒステリシス（境界でのチラつき＝キョロキョロ防止） */
 function sectorHyst(ang, cur){
@@ -1472,8 +1472,8 @@ function stepGame(dt){
   g.shake = Math.max(0, g.shake - dt);
   const sx = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
   const sy = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
-  camera.position.set(g.x - 12.1 + sx, 9.8 + sy, 6.6 + g.z * .5);
-  camera.lookAt(g.x + 3.5, 1.0, g.z * .5);
+  camera.position.set(g.x + 1.5 + sx, 9.8 + sy, 16 + g.z * .5);
+  camera.lookAt(g.x + 1.5, 1.0, g.z * .5);
   /* 太陽（影）もプレイヤーに追随させる */
   if (g.W.sun) {
     g.W.sun.position.set(g.x - 26, 17, 14 + g.z * .5);
