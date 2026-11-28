@@ -102,7 +102,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 0.8</div>
+    <div class="ver">MESH ver. 0.9</div>
   </div>
 
   <!-- Stage select -->
@@ -160,7 +160,7 @@
    MESH — When the City Went Silent  ver.0.1
    ステージ制サバイバルアクション＋会話劇（台本JSON方式）
    ================================================================ */
-const VER = '0.8';
+const VER = '0.9';
 const SAVE_KEY = 'mesh-progress-v1';
 
 /* ---------------- 台本（JSON方式） ----------------
@@ -241,13 +241,16 @@ const SCRIPTS = {
 const STAGES = [
   { id:'s1', no:'STAGE 1', name:'神楽坂 ― 揺れた街', who:'長男', len:120,
     intro:'s1_intro', clearMesh:'s1_clear_mesh', art:'assets/brother1-v5.png', ph:1.8,
-    mid1:'長男「灰がすごいな……。富士山が、噴火したんだ」', mid2:'長男「あの明かり……休憩地点だ。もう少し」' },
+    mid1:'長男「灰がすごいな……。富士山が、噴火したんだ」', mid2:'長男「あの明かり……休憩地点だ。もう少し」',
+    hit:'長男「っ……！　瓦礫だ、気をつけろ」' },
   { id:'s2', no:'STAGE 2', name:'歌舞伎町 ― 眠らない街', who:'次男', len:120,
     intro:'s2_intro', clearMesh:'s2_clear', art:'assets/brother2.png', ph:1.94, sky:0x77626e,
-    mid1:'次男「灰だらけじゃねえか……。富士山が噴火したってのか」', mid2:'次男「あの明かりだ。少し休んでいくか」' },
+    mid1:'次男「灰だらけじゃねえか……。富士山が噴火したってのか」', mid2:'次男「あの明かりだ。少し休んでいくか」',
+    hit:'次男「っ……！　瓦礫だ、気をつけろ」' },
   { id:'s3', no:'STAGE 3', name:'秋葉原 ― 電気の街', who:'ユイ', len:120,
     intro:'s3_intro', clearMesh:'s3_clear_mesh', art:'assets/yui.png', ph:1.75, sky:0x8e8b7c,
-    mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」' },
+    mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -557,7 +560,7 @@ function stepGame(dt){
         const dist = Math.hypot(g.x - d.x, g.z - d.z);
         if (dist < 1.25 && g.inv <= 0) {
           g.hp--; g.inv = 1.6; renderHP(g.hp);
-          toast('長男「っ……！　瓦礫だ、気をつけろ」', 1800);
+          toast(st.hit, 1800);
           if (g.hp <= 0) return failStage();
         }
       }
