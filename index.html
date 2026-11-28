@@ -84,6 +84,7 @@
   #distWrap { flex:1; height:10px; background:rgba(20,22,28,.65); border-radius:6px; overflow:hidden; }
   #distBar { height:100%; width:0%; background:#67ea94; }
   #stageName { font-size:13px; font-weight:800; letter-spacing:.1em; text-shadow:0 1px 3px #000; white-space:nowrap; }
+  #clock { font-family:Impact, Haettenschweiler, 'Arial Black', 'Hiragino Kaku Gothic ProN', sans-serif; font-size:25px; font-weight:900; color:#ffa028; letter-spacing:.05em; line-height:1.15; text-shadow:0 2px 5px rgba(0,0,0,.85); white-space:nowrap; margin-bottom:2px; }
   #banner { position:absolute; top:22%; left:0; right:0; z-index:16; text-align:center; display:none; pointer-events:none; }
   #banner .big { font-size:min(9vw,40px); font-weight:800; letter-spacing:.2em; text-shadow:0 3px 10px #000; }
   #banner .small { font-size:14px; color:#cfd4da; margin-top:6px; text-shadow:0 2px 6px #000; }
@@ -112,7 +113,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 2.1</div>
+    <div class="ver">MESH ver. 2.2</div>
   </div>
 
   <!-- Stage select -->
@@ -120,6 +121,7 @@
     <h2>ステージ選択</h2>
     <div class="hint">帰る場所は、東のマッドシティ。</div>
     <div id="stageList"></div>
+    <div class="hint" id="totalTime" style="margin-top:10px"></div>
     <div class="foot"><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
   </div>
 
@@ -150,6 +152,7 @@
 
   <!-- HUD -->
   <div id="hud">
+    <div id="clock"></div>
     <div id="hudTop">
       <div id="hpBar"></div>
       <div id="distWrap"><div id="distBar"></div></div>
@@ -274,6 +277,63 @@ const SCRIPTS = {
       { who:'ユイ', text:'うん。絶対、皆で帰る' },
     ]
   },
+  s2_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――重い荷物を抱えたおばあさんが、段差の前で困っている。' },
+      { who:'次男', text:'おばあさん、持つよ！　オレ、力だけはあるからよ' },
+      { who:'おばあさん', text:'まあ、ありがとうねえ。若いのに偉いねえ' },
+      { who:'次男', text:'歌舞伎町で働いてんだ、荷物運びは任せな！　避難所まで送るよ' },
+      { who:'おばあさん', text:'あんたみたいな子がいるなら、この街も大丈夫だねえ' },
+    ]
+  },
+  s2_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――がれきの隙間から、犬の鳴き声。小型犬が閉じ込められている。' },
+      { who:'次男', text:'おっ、犬か！　待ってろ、今出すからな' },
+      { who:'',     text:'――がれきをどかすと、犬は飛び出してきて、次男の顔をじっと見つめた。' },
+      { who:'次男', text:'……なんだ？　今、こいつ……「ありがとう」って、言ったか……？' },
+      { who:'',     text:'――犬は一度だけ吠えて、飼い主らしい人の元へ走っていった。' },
+      { who:'次男', text:'……気のせい、だよな。疲れてんのか、オレ' },
+    ]
+  },
+  s3_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・ユイ）※信号は弱い',
+    lines: [
+      { who:'ユイ', text:'お父さん、感度チェック。秋葉原の中央あたりだよ' },
+      { who:'父',   text:'……聞こえるが、弱いな。間に中継ノードがあれば、もっと届くんだが' },
+      { who:'ユイ', text:'中継ノード……。分かった、方法を探してみる' },
+    ]
+  },
+  s3_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――がれきの前で、立ち尽くす観光客の親子。' },
+      { who:'観光客', text:'スミマセン……避難所は、ドコですか' },
+      { who:'ユイ', text:'（言葉は通じなくても、地図なら……）' },
+      { who:'',     text:'――ユイは端末の地図を見せ、避難所の方向を指さした。' },
+      { who:'観光客', text:'アリガトウ！' },
+      { who:'ユイ', text:'（街の情報がもっと入れば、もっと助けられるのに）' },
+    ]
+  },
+  s3_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――電気街の電子部品店。シャッターは半分降りているが、中に人の気配がある。' },
+      { who:'ユイ', text:'あの……開いてますか？　この端末、電波が弱くて' },
+      { who:'店員', text:'ん？　……って、それ Meshtastic の端末じゃん！　しかもカード型！' },
+      { who:'ユイ', text:'え、知ってるんですか？　お父さんにもらった実験機で……' },
+      { who:'店員', text:'知ってるも何も、俺はこの店でノード立ててる側。……あ、君のそのキーホルダー、信号機の擬人化キャラだろ？' },
+      { who:'ユイ', text:'えっ、分かります！？　マイナーなのに……！' },
+      { who:'店員', text:'信号と通信は親戚みたいなもんだ。分かる分かる。……よし、通信のことなら任せろ。今のメッシュは、ノードが少なすぎる' },
+      { who:'店員', text:'高い所に中継ノードを置けば、電波は一気に伸びる。俺の店のノード「AKIBA-01」に君を登録しといた。これで街の情報も流すよ' },
+      { who:'ユイ', text:'街の情報……？' },
+      { who:'店員', text:'どこの道が通れる、避難所はどこ、食料の配給はどこ。皆がノードで繋がれば、街の様子が見えてくる。……家族、探してるんだろ' },
+      { who:'ユイ', text:'……はい。ありがとうございます。私も、東へ中継を伸ばします' },
+      { who:'店員', text:'その意気だ。行け、信号機の子の推し' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -289,10 +349,19 @@ const STAGES = [
     hit:'長男「っ……！　瓦礫だ、気をつけろ」' },
   { id:'s2', no:'STAGE 2', name:'歌舞伎町 ― 眠らない街', who:'次男', len:120,
     intro:'s2_intro', clearMesh:'s2_clear', art:'assets/brother2.png', sheet:'assets/brother2-sheet.png', ph:1.94, sky:0x77626e,
+    events:[
+      { x:40, z: 1.6, kind:'talk',  script:'s2_evt_talk' },
+      { x:90, z: 0,   kind:'story', script:'s2_evt_story' },
+    ],
     mid1:'次男「灰だらけじゃねえか……。富士山が噴火したってのか」', mid2:'次男「あの明かりだ。少し休んでいくか」',
     hit:'次男「っ……！　瓦礫だ、気をつけろ」' },
   { id:'s3', no:'STAGE 3', name:'秋葉原 ― 電気の街', who:'ユイ', len:120,
     intro:'s3_intro', clearMesh:'s3_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x8e8b7c,
+    events:[
+      { x:30, z:-1.2, kind:'mesh',  script:'s3_evt_mesh' },
+      { x:58, z: 1.6, kind:'talk',  script:'s3_evt_talk' },
+      { x:88, z: 0,   kind:'story', script:'s3_evt_story' },
+    ],
     mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
@@ -559,6 +628,11 @@ function banner(big, small, ms){
   b.style.display = 'block';
   clearTimeout(banner._h); banner._h = setTimeout(() => b.style.display = 'none', ms || 2200);
 }
+function fmtHM(s){ s = Math.max(0, Math.floor(s)); return Math.floor(s/3600) + 'H ' + String(Math.floor(s%3600/60)).padStart(2,'0') + 'M'; }
+function fmtHMS(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/3600) + 'H ' + String(Math.floor(s%3600/60)).padStart(2,'0') + 'M ' + String(s%60).padStart(2,'0') + 'S'; }
+function fmtMS(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function baseElapsed(exceptId){ if (!save.times) return 0; let t = 0; for (const k in save.times) if (k !== exceptId) t += save.times[k]; return t; }
+function totalBest(){ if (!save.times) return 0; let t = 0; for (const k in save.times) t += save.times[k]; return t; }
 function renderHP(hp){
   const bar = $('hpBar'); bar.innerHTML = '';
   for (let i=0;i<5;i++){ const d = document.createElement('div'); d.className = 'heart' + (i < hp ? '' : ' off'); bar.appendChild(d); }
@@ -572,8 +646,9 @@ async function startStage(stage){
   $('stageName').textContent = stage.no + '　' + stage.who;
   game = { stage, W, x: 0, z: 0, hp: 5, inv: 0, debris: [], spawnT: 1.2,
            said40: false, said80: false, over: false, shake: 0, bob: 0,
-           dirRow: 2, animT: 0, evPause: false, gateToastT: 0 };
+           dirRow: 2, animT: 0, evPause: false, gateToastT: 0, time: 0, _cs: -1 };
   renderHP(game.hp);
+  $('clock').textContent = '発生から ' + fmtHM(baseElapsed(stage.id));
   $('distBar').style.width = '0%';
   banner(stage.no, stage.name, 2400);
   if (!renderer) {
@@ -588,6 +663,9 @@ async function startStage(stage){
     if (!game || game.over) return;
     rafId = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last)/1000); last = now;
+    game.time += dt;
+    const cs = Math.floor(game.time);
+    if (game._cs !== cs) { game._cs = cs; $('clock').textContent = '発生から ' + fmtHM(baseElapsed(game.stage.id) + game.time); }
     if (game.evPause) idleEvents(dt); else stepGame(dt);
     renderer.render(scene, camera);
   };
@@ -730,8 +808,13 @@ function spawnDebris(x, z){
 async function clearStage(){
   const g = game; if (!g || g.over) return; g.over = true;
   endStage();
-  if (!save.cleared.includes(g.stage.id)) { save.cleared.push(g.stage.id); persist(); }
-  banner('到着', g.stage.name + '　クリア', 2000);
+  if (!save.cleared.includes(g.stage.id)) { save.cleared.push(g.stage.id); }
+  if (!save.times) save.times = {};
+  const t = Math.max(1, Math.round(g.time));
+  const isBest = !save.times[g.stage.id] || t < save.times[g.stage.id];
+  if (isBest) save.times[g.stage.id] = t;
+  persist();
+  banner('到着', g.stage.name + '　クリア　' + fmtMS(t) + (isBest ? '　★最速' : ''), 2200);
   await new Promise(r => setTimeout(r, 1400));
   if (g.stage.clearMesh) await playScript(g.stage.clearMesh);
   renderSelect(); show('selectScreen');
@@ -753,6 +836,7 @@ function renderSelect(){
     b.className = 'stagebtn'; b.disabled = !unlocked;
     b.innerHTML = '<span class="no"></span><span class="nm"></span>' +
       (save.cleared.includes(st.id) ? '<span class="clr">★クリア</span>' : '') +
+      (save.times && save.times[st.id] ? '<span class="clr">最速 ' + fmtMS(save.times[st.id]) + '</span>' : '') +
       '<span class="who"></span>';
     b.querySelector('.no').textContent = st.no;
     b.querySelector('.nm').textContent = st.name;
@@ -760,6 +844,8 @@ function renderSelect(){
     if (unlocked) b.onclick = () => startStage(st);
     list.appendChild(b);
   });
+  $('totalTime').textContent = (save.times && Object.keys(save.times).length)
+    ? '発生からの経過（最速合計）： ' + fmtHMS(totalBest()) : '';
   $('btnContinue').style.display = save.cleared.length ? 'block' : 'none';
 }
 
