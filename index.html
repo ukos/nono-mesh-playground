@@ -18,12 +18,12 @@
   #titleScreen { background:linear-gradient(180deg,#232733 0%,#2e2a33 55%,#1a1c22 100%); padding:24px; text-align:center; }
   #titleScreen .logoimg { max-width:min(88vw,560px); max-height:46vh; display:none; }
   #titleScreen .logotext { display:block; }
-  #titleScreen .logotext .main { font-size:min(19vw,96px); font-weight:800; letter-spacing:.14em; color:#e8e6df; line-height:1; text-shadow:0 0 22px rgba(126,231,227,.35), 0 4px 0 #3a3f4d; }
-  #titleScreen .logotext .main .node { color:#7ee7e3; }
+  #titleScreen .logotext .main { font-size:min(19vw,96px); font-weight:800; letter-spacing:.14em; color:#e8e6df; line-height:1; text-shadow:0 0 22px rgba(103,234,148,.35), 0 4px 0 #3a3f4d; }
+  #titleScreen .logotext .main .node { color:#67ea94; }
   #titleScreen .logotext .sub { margin-top:10px; font-size:min(4.6vw,19px); letter-spacing:.32em; color:#b9c4c9; }
   #titleScreen .logotext .jp { margin-top:16px; font-size:min(3.8vw,14px); color:#8d949e; letter-spacing:.2em; }
-  .btn { display:block; width:min(78vw,340px); margin:10px auto 0; padding:14px 18px; font-family:inherit; font-size:17px; font-weight:700; text-align:left; color:#14161c; background:#7ee7e3; border:none; border-radius:12px; cursor:pointer; box-shadow:0 4px 0 #3f8f8c; }
-  .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #3f8f8c; }
+  .btn { display:block; width:min(78vw,340px); margin:10px auto 0; padding:14px 18px; font-family:inherit; font-size:17px; font-weight:700; text-align:left; color:#14161c; background:#67ea94; border:none; border-radius:12px; cursor:pointer; box-shadow:0 4px 0 #35955c; }
+  .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #35955c; }
   .btn.sub { background:#2c303c; color:#cfd4da; box-shadow:0 4px 0 #191c23; font-size:15px; }
   .btn:disabled { opacity:.38; box-shadow:none; }
   #titleScreen .ver { position:absolute; bottom:14px; right:16px; font-size:12px; color:#6d747f; }
@@ -36,7 +36,7 @@
   #stageList { width:min(92vw,430px); }
   .stagebtn { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 10px; padding:13px 16px; font-family:inherit; background:#262a35; border:1px solid #3a3f4d; border-radius:12px; color:#e8e6df; cursor:pointer; text-align:left; }
   .stagebtn:active { background:#2f3442; }
-  .stagebtn .no { font-size:12px; font-weight:800; color:#7ee7e3; letter-spacing:.08em; white-space:nowrap; }
+  .stagebtn .no { font-size:12px; font-weight:800; color:#67ea94; letter-spacing:.08em; white-space:nowrap; }
   .stagebtn .nm { font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; }
   .stagebtn .who { margin-left:auto; font-size:12px; color:#9aa1ab; white-space:nowrap; }
   .stagebtn .clr { font-size:12px; color:#ffd97a; white-space:nowrap; }
@@ -46,7 +46,7 @@
   /* ---------- Dialogue ---------- */
   #dlgScreen { justify-content:flex-end; z-index:20; pointer-events:none; }
   #dlgBox { pointer-events:auto; width:min(94vw,640px); margin:0 auto 18px; background:rgba(16,18,24,.92); border:1px solid #454b5a; border-radius:16px; padding:16px 18px 14px; cursor:pointer; }
-  #dlgName { font-size:13px; font-weight:800; letter-spacing:.12em; color:#7ee7e3; margin-bottom:6px; }
+  #dlgName { font-size:13px; font-weight:800; letter-spacing:.12em; color:#67ea94; margin-bottom:6px; }
   #dlgText { font-size:16.5px; line-height:1.75; min-height:56px; white-space:pre-wrap; }
   #dlgNext { text-align:right; font-size:12px; color:#8d949e; margin-top:4px; animation:blink 1.2s infinite; }
   @keyframes blink { 0%,100%{opacity:.25} 50%{opacity:1} }
@@ -56,11 +56,11 @@
   #meshPhone { width:min(94vw,430px); height:min(86vh,720px); background:#171a20; border:1px solid #3a3f4d; border-radius:22px; display:flex; flex-direction:column; overflow:hidden; }
   #meshHead { padding:12px 16px; background:#1e222b; border-bottom:1px solid #333947; }
   #meshHead .t { font-size:14px; font-weight:800; letter-spacing:.1em; }
-  #meshHead .s { font-size:11.5px; color:#7ee7e3; margin-top:2px; }
+  #meshHead .s { font-size:11.5px; color:#67ea94; margin-top:2px; }
   #meshLog { flex:1; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:9px; }
   .mrow { max-width:82%; padding:9px 12px; border-radius:14px; font-size:14.5px; line-height:1.6; white-space:pre-wrap; }
   .mrow .who { display:block; font-size:11px; font-weight:800; letter-spacing:.08em; margin-bottom:3px; opacity:.85; }
-  .mrow.me { align-self:flex-end; background:#14524f; color:#eafffd; border-bottom-right-radius:4px; }
+  .mrow.me { align-self:flex-end; background:#175c33; color:#eafff1; border-bottom-right-radius:4px; }
   .mrow.them { align-self:flex-start; background:#2a2e38; color:#e8e6df; border-bottom-left-radius:4px; }
   .mrow.sys { align-self:center; background:transparent; color:#7d8590; font-size:12px; text-align:center; }
   #meshTap { padding:11px; text-align:center; font-size:12.5px; color:#8d949e; background:#1e222b; cursor:pointer; animation:blink 1.2s infinite; }
@@ -73,7 +73,7 @@
   .heart { width:22px; height:22px; border-radius:6px; background:#e2543e; box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); }
   .heart.off { background:#3a3f4d; box-shadow:none; }
   #distWrap { flex:1; height:10px; background:rgba(20,22,28,.65); border-radius:6px; overflow:hidden; }
-  #distBar { height:100%; width:0%; background:#7ee7e3; }
+  #distBar { height:100%; width:0%; background:#67ea94; }
   #stageName { font-size:13px; font-weight:800; letter-spacing:.1em; text-shadow:0 1px 3px #000; white-space:nowrap; }
   #banner { position:absolute; top:22%; left:0; right:0; z-index:16; text-align:center; display:none; pointer-events:none; }
   #banner .big { font-size:min(9vw,40px); font-weight:800; letter-spacing:.2em; text-shadow:0 3px 10px #000; }
@@ -102,7 +102,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">✕　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 0.3</div>
+    <div class="ver">MESH ver. 0.4</div>
   </div>
 
   <!-- Stage select -->
@@ -160,7 +160,7 @@
    MESH — When the City Went Silent  ver.0.1
    ステージ制サバイバルアクション＋会話劇（台本JSON方式）
    ================================================================ */
-const VER = '0.3';
+const VER = '0.4';
 const SAVE_KEY = 'mesh-progress-v1';
 
 /* ---------------- 台本（JSON方式） ----------------
@@ -235,7 +235,7 @@ function playTalk(sc){
   const render = () => {
     const ln = sc.lines[i];
     $('dlgName').textContent = ln.who || '　';
-    $('dlgName').style.color = ln.who ? '#7ee7e3' : '#454b5a';
+    $('dlgName').style.color = ln.who ? '#67ea94' : '#454b5a';
     $('dlgText').textContent = ln.text;
   };
   render();
