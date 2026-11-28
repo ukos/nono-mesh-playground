@@ -45,7 +45,10 @@
 
   /* ---------- Dialogue ---------- */
   #dlgScreen { justify-content:flex-end; z-index:20; pointer-events:none; }
-  #dlgBox { pointer-events:auto; width:min(94vw,640px); margin:0 auto 18px; background:rgba(16,18,24,.92); border:1px solid #454b5a; border-radius:16px; padding:16px 18px 14px; cursor:pointer; }
+  #dlgBox { pointer-events:auto; width:min(94vw,640px); margin:0 auto 18px; background:rgba(16,18,24,.92); border:1px solid #454b5a; border-radius:16px; padding:16px 18px 14px; cursor:pointer; display:flex; gap:14px; }
+  #dlgFace { width:84px; height:84px; flex:0 0 84px; object-fit:cover; object-position:top center; border-radius:12px; border:1px solid #454b5a; background:#22252d; }
+  #dlgMain { flex:1; min-width:0; }
+  .mface { width:30px; height:30px; border-radius:50%; object-fit:cover; object-position:top center; vertical-align:-9px; margin-right:7px; border:1px solid #454b5a; background:#22252d; }
   #dlgName { font-size:13px; font-weight:800; letter-spacing:.12em; color:#67ea94; margin-bottom:6px; }
   #dlgText { font-size:16.5px; line-height:1.75; min-height:56px; white-space:pre-wrap; }
   #dlgNext { text-align:right; font-size:12px; color:#8d949e; margin-top:4px; animation:blink 1.2s infinite; }
@@ -102,7 +105,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 0.9</div>
+    <div class="ver">MESH ver. 1.0</div>
   </div>
 
   <!-- Stage select -->
@@ -116,9 +119,12 @@
   <!-- Dialogue -->
   <div class="screen" id="dlgScreen">
     <div id="dlgBox">
-      <div id="dlgName"></div>
-      <div id="dlgText"></div>
-      <div id="dlgNext">▼ タップで進む</div>
+      <img id="dlgFace" alt="" style="display:none">
+      <div id="dlgMain">
+        <div id="dlgName"></div>
+        <div id="dlgText"></div>
+        <div id="dlgNext">▼ タップで進む</div>
+      </div>
     </div>
   </div>
 
@@ -266,6 +272,7 @@ function show(id){
 }
 
 /* ---------------- 会話劇プレイヤー ---------------- */
+const PORTRAITS = { '長男':'assets/portrait-brother1.png', '次男':'assets/portrait-brother2.png', 'ユイ':'assets/portrait-yui.png', '父':'assets/portrait-father.png' };
 let dlgResolve = null;
 function playScript(key){
   const sc = SCRIPTS[key];
@@ -282,6 +289,9 @@ function playTalk(sc){
     $('dlgName').textContent = ln.who || '　';
     $('dlgName').style.color = ln.who ? '#67ea94' : '#454b5a';
     $('dlgText').textContent = ln.text;
+    const face = $('dlgFace');
+    if (ln.who && PORTRAITS[ln.who]) { face.src = PORTRAITS[ln.who]; face.style.display = 'block'; }
+    else face.style.display = 'none';
   };
   render();
   $('dlgBox').onclick = () => {
@@ -301,10 +311,11 @@ function playMesh(sc){
     const d = document.createElement('div');
     if (ln.who === 'sys') { d.className = 'mrow sys'; d.textContent = ln.text; }
     else {
-      const me = (ln.who === '長男');
+      const me = (ln.who === '長男' || ln.who === 'ユイ');
       d.className = 'mrow ' + (me ? 'me' : 'them');
       d.innerHTML = '<span class="who"></span>';
-      d.querySelector('.who').textContent = ln.who;
+      if (PORTRAITS[ln.who]) { const im = document.createElement('img'); im.className = 'mface'; im.src = PORTRAITS[ln.who]; im.alt = ''; d.querySelector('.who').appendChild(im); }
+      d.querySelector('.who').appendChild(document.createTextNode(ln.who));
       d.appendChild(document.createTextNode(ln.text));
     }
     log.appendChild(d); log.scrollTop = log.scrollHeight;
