@@ -85,6 +85,7 @@
   #distBar { height:100%; width:0%; background:#67ea94; }
   #stageName { font-size:13px; font-weight:800; letter-spacing:.1em; text-shadow:0 1px 3px #000; white-space:nowrap; }
   #clock { font-family:Impact, Haettenschweiler, 'Arial Black', 'Hiragino Kaku Gothic ProN', sans-serif; font-size:25px; font-weight:900; color:#ffa028; letter-spacing:.05em; line-height:1.15; text-shadow:0 2px 5px rgba(0,0,0,.85); white-space:nowrap; margin-bottom:2px; }
+  #weather { font-size:11px; letter-spacing:1px; color:#ffd98a; text-shadow:0 1px 3px #000; min-height:14px; margin-bottom:2px; }
   #banner { position:absolute; top:22%; left:0; right:0; z-index:16; text-align:center; display:none; pointer-events:none; }
   #banner .big { font-size:min(9vw,40px); font-weight:800; letter-spacing:.2em; text-shadow:0 3px 10px #000; }
   #banner .small { font-size:14px; color:#cfd4da; margin-top:6px; text-shadow:0 2px 6px #000; }
@@ -113,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 2.2</div>
+    <div class="ver">MESH ver. 2.3</div>
   </div>
 
   <!-- Stage select -->
@@ -153,6 +154,7 @@
   <!-- HUD -->
   <div id="hud">
     <div id="clock"></div>
+    <div id="weather"></div>
     <div id="hudTop">
       <div id="hpBar"></div>
       <div id="distWrap"><div id="distBar"></div></div>
@@ -638,6 +640,137 @@ function renderHP(hp){
   for (let i=0;i<5;i++){ const d = document.createElement('div'); d.className = 'heart' + (i < hp ? '' : ' off'); bar.appendChild(d); }
 }
 
+/* ---------------- 天候（REDLINE AGENT の天候フレームワークを転用） ----------------
+   ステージごとの天候＝粒子タイプ＋フェーズ循環 {name, dur, intensity, speedMul}。
+   intensity はフェーズ値へイージングし、フォグ（視界）と粒子量を連動させる。
+   speedMul < 1 のフェーズだけ移動速度に効く。 */
+const WEATHERS = {
+  s1: { type:'ash', phases:[
+    { name:'降灰',     dur:30, intensity:0.22, speedMul:1 },
+    { name:'降灰',     dur:24, intensity:0.38, speedMul:1 },
+    { name:'降灰',     dur:30, intensity:0.30, speedMul:1 } ]},
+  s2: { type:'ash', phases:[
+    { name:'降灰',     dur:28, intensity:0.30, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.55, speedMul:1 },
+    { name:'降灰',     dur:26, intensity:0.40, speedMul:1 } ]},
+  s3: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.40, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.65, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.50, speedMul:1 } ]},
+};
+const W_PARTICLES = {
+  ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
+  rain: { mode:'fall',    color:0xaebfc6, size:0.22, tex:'streak', opBase:0.20, opK:0.55 },
+};
+const WTH = { cfg:null, phaseIdx:0, phaseT:0, intensity:0, speedMul:1, phaseMul:1, phaseName:'', fogNear:26, fogFar:78, label:null };
+function weatherSpeedMul(){ return WTH.speedMul; }
+function resetWeather(stage){
+  WTH.cfg = WEATHERS[stage.id] || null;
+  WTH.phaseIdx = 0; WTH.phaseT = 0;
+  const p = WTH.cfg ? WTH.cfg.phases[0] : null;
+  WTH.intensity = p ? p.intensity : 0;
+  WTH.speedMul = p ? p.speedMul : 1;
+  WTH.phaseMul = p ? p.speedMul : 1;
+  WTH.phaseName = p ? p.name : '';
+  if (scene && scene.fog) { WTH.fogNear = scene.fog.near; WTH.fogFar = scene.fog.far; }
+  wPts = null; wPtsPos = null;
+  applyWeatherFog();
+  updateWeatherLabel(true);
+}
+function applyWeatherFog(){
+  if (!scene || !scene.fog) return;
+  if (!WTH.cfg) { scene.fog.near = WTH.fogNear; scene.fog.far = WTH.fogFar; return; }
+  const k = WTH.intensity;
+  scene.fog.near = WTH.fogNear * (1 - 0.45 * k);
+  scene.fog.far = WTH.fogFar * (1 - 0.62 * k);
+}
+function updateWeatherLabel(force){
+  let txt = '';
+  if (WTH.cfg && typeof game !== 'undefined' && game) {
+    txt = WTH.phaseName;
+    if (WTH.phaseMul < 0.999 && txt) txt += ' — 移動速度低下';
+  }
+  if (force || txt !== WTH.label) { WTH.label = txt; $('weather').textContent = txt; }
+}
+const W_MAX = 700;
+let wPts = null, wPtsPos = null, wTexStreak = null, wTexSoft = null;
+function weatherSpriteTex(kind){
+  const c = document.createElement('canvas'); c.width = 16; c.height = 32;
+  const g = c.getContext('2d');
+  if (kind === 'streak'){
+    const gr = g.createLinearGradient(0, 0, 0, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(7, 0, 2, 32);
+  } else {
+    const rg = g.createRadialGradient(8, 16, 1, 8, 16, 15);
+    rg.addColorStop(0, 'rgba(255,255,255,0.85)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 16, 32);
+  }
+  return new THREE.CanvasTexture(c);
+}
+function buildWeatherParticles(){
+  const geo = new THREE.BufferGeometry();
+  wPtsPos = new Float32Array(W_MAX * 3);
+  for (let i = 0; i < W_MAX; i++){
+    wPtsPos[i * 3] = (Math.random() - 0.5) * 40;
+    wPtsPos[i * 3 + 1] = Math.random() * 16;
+    wPtsPos[i * 3 + 2] = (Math.random() - 0.5) * 40;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(wPtsPos, 3));
+  wPts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.2, transparent: true, opacity: 0, depthWrite: false, color: 0xffffff }));
+  wPts.visible = false; wPts.frustumCulled = false;
+  scene.add(wPts);
+}
+function updateWeatherParticles(dt){
+  if (!wPts) buildWeatherParticles();
+  const cfg = WTH.cfg, P = W_PARTICLES[cfg.type];
+  const show = WTH.intensity > 0.02 && typeof game !== 'undefined' && game;
+  wPts.visible = !!show;
+  if (!show) return;
+  const mat = wPts.material;
+  if (mat.userData.type !== cfg.type){
+    mat.userData.type = cfg.type;
+    mat.color.set(P.color); mat.size = P.size;
+    mat.map = P.tex === 'streak' ? (wTexStreak || (wTexStreak = weatherSpriteTex('streak')))
+                                 : (wTexSoft || (wTexSoft = weatherSpriteTex('soft')));
+    mat.needsUpdate = true;
+  }
+  mat.opacity = P.opBase + P.opK * WTH.intensity;
+  const n = Math.floor(W_MAX * (0.25 + 0.75 * WTH.intensity));
+  wPts.geometry.setDrawRange(0, n);
+  const cx = game.x, cz = game.z, tt = performance.now() / 1000;
+  for (let i = 0; i < n; i++){
+    const ix = i * 3, iy = ix + 1, iz = ix + 2;
+    if (P.mode === 'fall'){ wPtsPos[iy] -= (15 + (i % 5)) * dt; wPtsPos[ix] -= 2.2 * dt; }
+    else { /* ashfall: ゆっくり落ちながら偏西風で東（+x）へ流れる */
+      wPtsPos[iy] -= (0.85 + (i % 3) * 0.35) * dt;
+      wPtsPos[ix] += (1.15 + (i % 4) * 0.4) * dt;
+      wPtsPos[iz] += Math.sin(tt * 0.9 + i * 1.7) * 0.25 * dt;
+    }
+    if (wPtsPos[ix] - cx > 20) wPtsPos[ix] -= 40; else if (wPtsPos[ix] - cx < -20) wPtsPos[ix] += 40;
+    if (wPtsPos[iz] - cz > 20) wPtsPos[iz] -= 40; else if (wPtsPos[iz] - cz < -20) wPtsPos[iz] += 40;
+    if (wPtsPos[iy] < 0) wPtsPos[iy] += 16; else if (wPtsPos[iy] > 16) wPtsPos[iy] -= 16;
+  }
+  wPts.geometry.attributes.position.needsUpdate = true;
+}
+function updateWeather(dt, playing){
+  if (!WTH.cfg){ if (wPts) wPts.visible = false; updateWeatherLabel(); return; }
+  if (playing){
+    WTH.phaseT += dt;
+    let ph = WTH.cfg.phases[WTH.phaseIdx];
+    if (WTH.phaseT >= ph.dur){ WTH.phaseIdx = (WTH.phaseIdx + 1) % WTH.cfg.phases.length; WTH.phaseT = 0; ph = WTH.cfg.phases[WTH.phaseIdx]; }
+    WTH.phaseName = ph.name; WTH.phaseMul = ph.speedMul;
+    const ease = Math.min(1, dt / 1.5);
+    WTH.intensity += (ph.intensity - WTH.intensity) * ease;
+    WTH.speedMul += (ph.speedMul - WTH.speedMul) * ease;
+    if (Math.abs(ph.intensity - WTH.intensity) < 0.004) WTH.intensity = ph.intensity;
+    if (Math.abs(ph.speedMul - WTH.speedMul) < 0.004) WTH.speedMul = ph.speedMul;
+  }
+  applyWeatherFog();
+  updateWeatherLabel();
+  updateWeatherParticles(dt);
+}
+
 async function startStage(stage){
   show(null);
   if (stage.intro) await playScript(stage.intro);
@@ -648,6 +781,7 @@ async function startStage(stage){
            said40: false, said80: false, over: false, shake: 0, bob: 0,
            dirRow: 2, animT: 0, evPause: false, gateToastT: 0, time: 0, _cs: -1 };
   renderHP(game.hp);
+  resetWeather(stage);
   $('clock').textContent = '発生から ' + fmtHM(baseElapsed(stage.id));
   $('distBar').style.width = '0%';
   banner(stage.no, stage.name, 2400);
@@ -666,6 +800,7 @@ async function startStage(stage){
     game.time += dt;
     const cs = Math.floor(game.time);
     if (game._cs !== cs) { game._cs = cs; $('clock').textContent = '発生から ' + fmtHM(baseElapsed(game.stage.id) + game.time); }
+    updateWeather(dt, !game.evPause);
     if (game.evPause) idleEvents(dt); else stepGame(dt);
     renderer.render(scene, camera);
   };
@@ -682,7 +817,7 @@ function stepGame(dt){
   const g = game, st = g.stage;
   /* 移動 */
   const dash = keys.dash;
-  const sp = dash ? 10.5 : 6;
+  const sp = (dash ? 10.5 : 6) * weatherSpeedMul();
   let mx = 0, mz = 0;
   if (keys.left) mx -= 1; if (keys.right) mx += 1;
   if (keys.up) mz -= 1; if (keys.down) mz += 1;
