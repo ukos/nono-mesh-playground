@@ -102,7 +102,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">✕　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 0.6</div>
+    <div class="ver">MESH ver. 0.7</div>
   </div>
 
   <!-- Stage select -->
@@ -160,7 +160,7 @@
    MESH — When the City Went Silent  ver.0.1
    ステージ制サバイバルアクション＋会話劇（台本JSON方式）
    ================================================================ */
-const VER = '0.6';
+const VER = '0.7';
 const SAVE_KEY = 'mesh-progress-v1';
 
 /* ---------------- 台本（JSON方式） ----------------
@@ -409,7 +409,7 @@ function buildWorld(stage){
     new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true }));
   player.scale.set(.75, 1.4, 1);
   player.position.set(0, .7, 0); scene.add(player);
-  new THREE.TextureLoader().load('assets/brother1-v4.png', tex => {
+  new THREE.TextureLoader().load('assets/brother1-v5.png', tex => {
     player.material.map = tex; player.material.needsUpdate = true;
     const asp = tex.image.width / tex.image.height;
     player.scale.set(1.8 * asp, 1.8, 1);
