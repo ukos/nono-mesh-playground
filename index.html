@@ -977,10 +977,10 @@ function buildWorld(stage){
 
   /* 灰 */
   const ashGeo = new THREE.BufferGeometry();
-  const N = 110, pos = new Float32Array(N*3);
+  const N = 420, pos = new Float32Array(N*3);
   for (let i=0;i<N;i++){ pos[i*3] = Math.random()*90-20; pos[i*3+1] = Math.random()*22; pos[i*3+2] = Math.random()*36-18; }
   ashGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const ash = new THREE.Points(ashGeo, new THREE.PointsMaterial({ color:0xd9d4c8, size:.12, transparent:true, opacity:.5 }));
+  const ash = new THREE.Points(ashGeo, new THREE.PointsMaterial({ color:0xd9d4c8, size:.14, transparent:true, opacity:.8 }));
   scene.add(ash);
 
   /* プレイヤー（8シート歩行アニメ。読めなければ単体アート→仮スプライト） */
@@ -1142,7 +1142,7 @@ const WEATHERS = {
     { name:'降灰',     dur:28, intensity:0.58, speedMul:1 } ]},
 };
 const W_PARTICLES = {
-  ash:  { mode:'ashfall', color:0xbdb8ae, size:0.22, tex:'soft',   opBase:0.02, opK:0.10, countK:0.35 },
+  ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
   rain: { mode:'fall',    color:0xaebfc6, size:0.22, tex:'streak', opBase:0.20, opK:0.55 },
 };
 const WTH = { cfg:null, phaseIdx:0, phaseT:0, intensity:0, speedMul:1, phaseMul:1, phaseName:'', fogNear:26, fogFar:78, label:null };
@@ -1355,7 +1355,7 @@ function stepGame(dt){
   /* 落下物 */
   g.spawnT -= dt;
   if (g.spawnT <= 0 && g.x > 4 && g.x < st.len - 6) {
-    g.spawnT = .9 + Math.random()*.9;
+    g.spawnT = 3.4 + Math.random()*2.8;
     spawnDebris(g.x + 6 + Math.random()*13, g.z + (Math.random()*4 - 2));
   }
   for (let i = g.debris.length - 1; i >= 0; i--) {
