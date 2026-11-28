@@ -1013,6 +1013,9 @@ function buildWorld(stage){
         tex.offset.set(col/3 + .004, 1 - (row+1)/8 + .003);
       };
       player.userData.setFrame(0, 0);
+      player.castShadow = true;
+      player.customDepthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
     }, undefined, () => {
       new THREE.TextureLoader().load(stage.art, tex => {
         player.material.map = tex; player.material.needsUpdate = true;
@@ -1045,6 +1048,9 @@ function buildWorld(stage){
         tex.offset.set(col/3 + .004, 1 - (row+1)/8 + .003);
       };
       follower.userData.setFrame(2, 0);
+      follower.castShadow = true;
+      follower.customDepthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
     });
   }
 
@@ -1474,6 +1480,12 @@ function stepGame(dt){
     g.W.sun.target.position.set(g.x + 4, 0, g.z * .5);
     g.W.sun.target.updateMatrixWorld();
   }
+  /* キャラの板は常にカメラ正面へ向ける。固定したままだと斜めから見る形になり、
+     絵が横に圧縮されて「細い板」に見える（HD-2Dの標準作法はビルボード） */
+  const faceCam = m => { if (m) m.rotation.y =
+    Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z); };
+  faceCam(g.W.player);
+  if (g.W.follower) faceCam(g.W.follower.mesh);
   $('distBar').style.width = Math.max(0, Math.min(100, g.x / st.len * 100)) + '%';
   /* イベントオブジェクト（浮遊・回転・接触で発動） */
   const tNow = performance.now() * .001;
