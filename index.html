@@ -114,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 2.8</div>
+    <div class="ver">MESH ver. 2.9</div>
   </div>
 
   <!-- Stage select -->
@@ -531,6 +531,50 @@ const SCRIPTS = {
       { who:'父',   text:'……次男の声も、よく届いているぞ。そのまま、二人で来い' },
     ]
   },
+  s8_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――御徒町を発ち、ユイは東へ。リュックの中には、店員に託された中継ノード一式。' },
+      { who:'ユイ', text:'中継を置くなら、高い所で、電源のある所。……あのビル、まだ明かりが点いてる' },
+    ]
+  },
+  s8_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 3（父・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'お父さん、中継が生きてる。感度が東へ伸びたよ' },
+      { who:'父',   text:'確認した。よくやった。……長男と次男も、上野の近くまで来ているはずだ' },
+      { who:'ユイ', text:'二人とも無事なのね……！　上野で落ち合える？' },
+      { who:'父',   text:'ああ。次は上野だ。三人で、顔を合わせよう' },
+    ]
+  },
+  s8_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民', text:'あのビルなら、非常用電源がまだ動いてるよ。屋上に給水タンクもある' },
+      { who:'ユイ', text:'屋上……！　そこに通信の中継を置かせてもらえませんか？　みんなの安否が届くようになるんです' },
+      { who:'住民', text:'いいとも。管理室の鍵を貸すから、気をつけて上りなさい' },
+      { who:'ユイ', text:'ありがとうございます！' },
+    ]
+  },
+  s8_evt_story: {
+    type: 'talk', bg: 'assets/bg-rooftop.jpg',
+    lines: [
+      { who:'',     text:'――ビルの屋上。給水タンクと室外機の間から、灰に煙る街と、遠く富士の噴煙が見える。' },
+      { who:'ユイ', text:'ここなら見通しは最高。でも、機材をタンクの台座に固定していいのかな……長男に聞いてみよう' },
+      { who:'長男', text:'（通信）そのタンクはコンクリートの基礎に直結してるはずだ。台座に置くのは正解。室外機の横は振動があるから避けて' },
+      { who:'ユイ', text:'さすが、建物のことは長男だね。……よし、固定完了。電源も確保。スイッチ、オン！' },
+      { who:'ユイ', text:'（ピッ、と小さなランプが緑に点いた。――繋がった！）' },
+    ]
+  },
+  s8_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 3（父・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'中継、受信したよ。アキバから東へ、網が一駅分伸びた' },
+      { who:'ユイ', text:'やった……！　ねえ、上野方面の情報はある？' },
+      { who:'店員', text:'あるよ。犬を連れた大柄な男と、眼鏡の男が二人で上野へ向かってるって、人の噂が回ってきた' },
+      { who:'ユイ', text:'長男と次男だ……！　二人とも、すぐそこまで来てるんだ' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -599,6 +643,15 @@ const STAGES = [
     ],
     mid1:'長男「次男は、この先のどこかにいるはずだ」', mid2:'次男「兄貴と一緒なら、百人力だな」',
     hit:'長男「っ……！　瓦礫だ、気をつけろ」' },
+  { id:'s8', no:'STAGE 8', name:'屋上の中継', who:'ユイ', len:120,
+    intro:'s8_intro', clearMesh:'s8_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x7a7264,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s8_evt_talk' },
+      { x:62, z: 0,   kind:'story', script:'s8_evt_story' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s8_evt_mesh' },
+    ],
+    mid1:'ユイ「高い所、電源のある所。条件はそろってるはず」', mid2:'ユイ「感度が伸びた……！　東の空が見えてきた」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -760,13 +813,15 @@ function buildWorld(stage){
   const rubbles = [];
   const wallCols = ['#6b6259','#5d6066','#71685c','#565a60'];
   const texA = buildingTexture('#6b6259', .12, 7), texB = buildingTexture('#565a60', .05, 23);
-  for (let x = -14; x < stage.len + 16; x += 9 + Math.random()*4) {
-    /* 建物は奥側（-z）のみ。手前側に置くとカメラを塞ぐ */
-    if (Math.random() >= .14) {
-      const bh = 7 + Math.random()*11, bw = 6 + Math.random()*3.5;
+  const texC = buildingTexture('#4c4f55', .04, 41);
+  /* 前列：建物の壁がほぼ切れ目なく続く、東京の街並み（建物は奥側 -z のみ。手前側はカメラを塞ぐ） */
+  for (let x = -14; x < stage.len + 16; ) {
+    const bw = 5.5 + Math.random()*3.5;
+    if (Math.random() >= .06) {
+      const bh = 7 + Math.random()*11;
       const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 6),
         new THREE.MeshLambertMaterial({ map: Math.random()<.5 ? texA : texB }));
-      m.position.set(x, bh/2, -(8.6 + Math.random()*1.6));
+      m.position.set(x + bw/2, bh/2, -(8.6 + Math.random()*1.2));
       m.rotation.z = Math.random() < .18 ? (Math.random()-.5)*.13 : 0;
       scene.add(m);
     }
@@ -786,6 +841,19 @@ function buildWorld(stage){
       r.position.set(rx, .7, rz); scene.add(r);
       rubbles.push({ x: rx, z: rz, r: 1.35 });
     }
+    x += bw + .25 + Math.random()*.7;
+  }
+  /* 後列：ひときわ高いビル群で街の厚みを出す（こちらも隙間なく並べる） */
+  for (let bx = -18; bx < stage.len + 20; ) {
+    const bw2 = 7 + Math.random()*5;
+    if (Math.random() >= .08) {
+      const bh2 = 13 + Math.random()*13;
+      const m2 = new THREE.Mesh(new THREE.BoxGeometry(bw2, bh2, 7),
+        new THREE.MeshLambertMaterial({ map: Math.random()<.5 ? texB : texC }));
+      m2.position.set(bx + bw2/2, bh2/2, -(17 + Math.random()*3));
+      scene.add(m2);
+    }
+    bx += bw2 + .3 + Math.random()*.8;
   }
   /* ゴール（休憩地点の明かり） */
   const goal = new THREE.Group();
@@ -926,6 +994,10 @@ const WEATHERS = {
     { name:'降灰',     dur:28, intensity:0.42, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.62, speedMul:1 },
     { name:'降灰',     dur:26, intensity:0.50, speedMul:1 } ]},
+  s8: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.50, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.72, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.58, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
