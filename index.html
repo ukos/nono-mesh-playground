@@ -114,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 2.5</div>
+    <div class="ver">MESH ver. 2.6</div>
   </div>
 
   <!-- Stage select -->
@@ -385,6 +385,55 @@ const SCRIPTS = {
       { who:'長男', text:'（橋の向こうに明かりが見える。休憩地点だ。もう少し）' },
     ]
   },
+  s5_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――歌舞伎町を後にして、次男は神楽坂方面へ向かう。兄がいるはずの街へ。' },
+      { who:'次男', text:'大通りは倒れた看板だらけか。……よし、裏道を行く。営業で走った道は、体が覚えてる' },
+      { who:'次男', text:'端末も地図アプリもねえけど、土地勘だけは負けねえよ' },
+    ]
+  },
+  s5_clear: {
+    type: 'talk', bg: 'assets/bg-s2-rest.jpg',
+    lines: [
+      { who:'',     text:'――休憩地点。人だかりの中で、次男は耳寄りな話を聞いた。' },
+      { who:'住民', text:'飯田橋の方から来た人の話じゃ、眼鏡の若い男が、橋の安全を見て回ってたらしいよ' },
+      { who:'次男', text:'眼鏡の……！　兄貴だ。兄貴、無事なんだな……！' },
+      { who:'住民', text:'その男、東にいる人を助けて回ってるってさ' },
+      { who:'次男', text:'東か……。分かった、ありがとうよ。兄貴、待ってろ。すぐ行くからな' },
+    ]
+  },
+  s5_evt_dog: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――路地の先から、聞き覚えのある鳴き声。' },
+      { who:'次男', text:'お前……！　歌舞伎町で助けた犬じゃねえか。こんな所までついてきたのか' },
+      { who:'',     text:'――犬は次男の顔を見上げ、それから裏道の奥を向いて、短く吠えた。' },
+      { who:'次男', text:'……そっちに何かあるのか？　（まるで、道を教えてるみたいだ）' },
+      { who:'次男', text:'よし、分かった。お前の勘も信じてみるか' },
+    ]
+  },
+  s5_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――道ばたに、シェアサイクルのポート。電動自転車が、ずらりと並んでいる。' },
+      { who:'次男', text:'おっ、自転車……！　これがあれば一気に――' },
+      { who:'',     text:'――次男はスマホを取り出した。圏外。ロックは、最後まで解除できなかった。' },
+      { who:'次男', text:'……だよな。ロック解除はネット経由だもんな。目の前にあっても、乗れねえのかよ' },
+      { who:'次男', text:'便利なものは全部、ネットが前提だったんだな。……歩くしかねえ。足なら、灰でも止まらねえ' },
+    ]
+  },
+  s5_evt_child: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――建物の陰で、小さな子が泣いている。' },
+      { who:'次男', text:'おっと、どうした。お母さんとはぐれたか？' },
+      { who:'',     text:'――次男は膝をつき、目線を子供に合わせた。その手つきは、驚くほど慣れていた。' },
+      { who:'次男', text:'大丈夫。泣いていいぞ。泣き終わったら、近くの大人の所まで一緒に行こうな' },
+      { who:'',     text:'――しばらくして、子供の泣き声は小さくなり、やがて止んだ。' },
+      { who:'次男', text:'（教員免許、こんな所で役に立つとはな）……よし、行こうか' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -424,6 +473,15 @@ const STAGES = [
     ],
     mid1:'長男「飯田橋はもうすぐだ。……灰、増えてきたな」', mid2:'長男「橋の向こうに明かりが見える。休憩地点だ」',
     hit:'長男「っ……！　瓦礫だ、気をつけろ」' },
+  { id:'s5', no:'STAGE 5', name:'新宿 ― 土地勘の街', who:'次男', len:120,
+    intro:'s5_intro', clearMesh:'s5_clear', art:'assets/brother2.png', sheet:'assets/brother2-sheet.png', ph:1.94, sky:0x6e5f63,
+    events:[
+      { x:32, z: 1.6, kind:'talk',  script:'s5_evt_dog' },
+      { x:58, z: 0,   kind:'story', script:'s5_evt_story' },
+      { x:86, z:-1.2, kind:'talk',  script:'s5_evt_child' },
+    ],
+    mid1:'次男「この辺の道は体が覚えてる。営業で何百回も走った」', mid2:'次男「あの明かりだ。少し休んでいくか」',
+    hit:'次男「っ……！　瓦礫だ、気をつけろ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -719,6 +777,10 @@ const WEATHERS = {
     { name:'降灰',     dur:28, intensity:0.30, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.52, speedMul:1 },
     { name:'降灰',     dur:26, intensity:0.42, speedMul:1 } ]},
+  s5: { type:'ash', phases:[
+    { name:'降灰',     dur:28, intensity:0.38, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.60, speedMul:1 },
+    { name:'降灰',     dur:26, intensity:0.48, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
