@@ -114,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 2.4</div>
+    <div class="ver">MESH ver. 2.5</div>
   </div>
 
   <!-- Stage select -->
@@ -336,6 +336,55 @@ const SCRIPTS = {
       { who:'店員', text:'その意気だ。行け、信号機の子の推し' },
     ]
   },
+  s4_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――神楽坂を出て、東へ。長男は飯田橋を目指す。' },
+      { who:'長男', text:'（駅の案内図は、まだ生きてる。……現在地はここ。橋を渡れば、飯田橋）' },
+      { who:'長男', text:'スマホの地図が無くても、街には標識がある。足で稼ぐしかないな' },
+      { who:'',     text:'――空は灰色に沈み、灰はさっきより濃く舞っている。' },
+    ]
+  },
+  s4_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・長男）',
+    lines: [
+      { who:'長男', text:'父さん、飯田橋に着いた。……でも、さっきから感度が落ちてる' },
+      { who:'父',   text:'距離と灰のせいだ。間に中継が要る。……ユイの信号は秋葉原で強くなった。誰かのノードと繋がったようだ' },
+      { who:'長男', text:'ユイが……！　よし、そっちは任せられる' },
+      { who:'父',   text:'次男の目撃情報はまだない。歌舞伎町方面から、人が東へ流れてきているらしい' },
+      { who:'長男', text:'分かった。まずはこの街の様子を見てくる。次男は、必ず迎えに行く' },
+    ]
+  },
+  s4_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・長男）',
+    lines: [
+      { who:'長男', text:'父さん、感度チェック。飯田橋の手前だ' },
+      { who:'父',   text:'……少し、途切れるな。灰が濃くなると、電波も弱る' },
+      { who:'長男', text:'高い所に中継があれば違うんだろうな' },
+      { who:'父',   text:'その通り。網は、点と点の間に点を増やして強くなる' },
+    ]
+  },
+  s4_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民', text:'すみません……！　避難所って、どっちに行けばいいんでしょう。スマホが使えなくて' },
+      { who:'長男', text:'落ち着いて。あそこの標識、見えますか？　広域避難場所は川向こうです。この橋は大丈夫、渡れます' },
+      { who:'住民', text:'ほ、本当ですか……！' },
+      { who:'長男', text:'橋の造りを見ました。新しい橋です。欄干の側を、ゆっくり渡ってください' },
+      { who:'住民', text:'ありがとうございます！　これ、お礼です。コンビニのおにぎり、余ってて' },
+      { who:'長男', text:'……助かります。大事に食べます。お互い、気をつけましょう' },
+    ]
+  },
+  s4_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――橋の上。灰まじりの風が、一段と強くなった。' },
+      { who:'長男', text:'うわっ……！' },
+      { who:'',     text:'――長男の折り畳み傘が、風にあおられて裏返り、骨が折れた。' },
+      { who:'長男', text:'……傘は、灰には勝てないか。この先は、カッパが要るな' },
+      { who:'長男', text:'（橋の向こうに明かりが見える。休憩地点だ。もう少し）' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -366,6 +415,15 @@ const STAGES = [
     ],
     mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s4', no:'STAGE 4', name:'飯田橋 ― 最初の橋', who:'長男', len:120,
+    intro:'s4_intro', clearMesh:'s4_clear_mesh', art:'assets/brother1-v5.png', sheet:'assets/brother1-sheet.png', ph:1.8, sky:0x8f8271,
+    events:[
+      { x:30, z:-1.2, kind:'mesh',  script:'s4_evt_mesh' },
+      { x:58, z: 1.6, kind:'talk',  script:'s4_evt_talk' },
+      { x:88, z: 0,   kind:'story', script:'s4_evt_story' },
+    ],
+    mid1:'長男「飯田橋はもうすぐだ。……灰、増えてきたな」', mid2:'長男「橋の向こうに明かりが見える。休憩地点だ」',
+    hit:'長男「っ……！　瓦礫だ、気をつけろ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -657,6 +715,10 @@ const WEATHERS = {
     { name:'降灰',     dur:26, intensity:0.40, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.65, speedMul:1 },
     { name:'降灰',     dur:28, intensity:0.50, speedMul:1 } ]},
+  s4: { type:'ash', phases:[
+    { name:'降灰',     dur:28, intensity:0.30, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.52, speedMul:1 },
+    { name:'降灰',     dur:26, intensity:0.42, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
