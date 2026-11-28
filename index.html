@@ -771,11 +771,11 @@ function brotherTexture(){
 
 function buildWorld(stage){
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(stage.sky || 0x9a917e);
-  scene.fog = new THREE.Fog(stage.sky || 0x9a917e, 26, 78);
+  scene.background = new THREE.Color(stage.sky || 0x9a917e).multiplyScalar(0.8);
+  scene.fog = new THREE.Fog(new THREE.Color(stage.sky || 0x9a917e).multiplyScalar(0.8), 26, 78);
   camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 400);
-  scene.add(new THREE.HemisphereLight(0xe2dac8, 0x45413a, 1.25));
-  const sun = new THREE.DirectionalLight(0xffd9a8, 1.05);
+  scene.add(new THREE.HemisphereLight(0xe2dac8, 0x45413a, 0.8));
+  const sun = new THREE.DirectionalLight(0xffd9a8, 0.75);
   sun.position.set(-18, 30, 12); scene.add(sun);
 
   /* 地面（通り） */
@@ -1239,6 +1239,8 @@ async function startStage(stage){
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ antialias:true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
     renderer.domElement.className = 'webgl';
     $('app').prepend(renderer.domElement);
   }
@@ -1264,6 +1266,18 @@ function endStage(){
   $('hud').classList.remove('on'); $('touchUI').classList.remove('on');
 }
 
+/* カメラ前方向（XZ）と画面右方向。クォータービューを約20°浅くし横向き寄りにした角度に合わせる */
+const CAM_FX = 0.9205, CAM_FZ = -0.3907;
+const CAM_RX = -CAM_FZ, CAM_RZ = CAM_FX;
+/* 向きセクターのヒステリシス（境界でのチラつき＝キョロキョロ防止） */
+function sectorHyst(ang, cur){
+  const plain = ((Math.round(ang / (Math.PI/4)) % 8) + 8) % 8;
+  if (cur === undefined || cur === null || cur < 0) return plain;
+  let rel = ang - cur * Math.PI/4;
+  rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+  return Math.abs(rel) <= Math.PI/8 + 0.15 ? cur : plain;
+}
+
 function stepGame(dt){
   const g = game, st = g.stage;
   /* 移動 */
@@ -1276,11 +1290,14 @@ function stepGame(dt){
   const moving = (mx !== 0 || mz !== 0);
   if (moving) {
     const l = Math.hypot(mx, mz);
-    g.x += mx/l * sp * dt; g.z += mz/l * sp * dt;
+    const ux = mx/l, uz = mz/l;
+    g.x += ux * sp * dt; g.z += uz * sp * dt;
     g.bob += dt * (dash ? 13 : 9);
-    /* 向き（8方向→シート行）: sector E,SE,S,SW,W,NW,N,NE → 行 2,1,0,7,6,5,4,3 */
-    const sector = ((Math.round(Math.atan2(mz, mx) / (Math.PI/4)) % 8) + 8) % 8;
-    g.dirRow = [2,1,0,7,6,5,4,3][sector];
+    /* 向き（8方向→シート行）: 移動ベクトルを画面（カメラ）空間へ投影して決める */
+    const svx = ux * CAM_RX + uz * CAM_RZ;
+    const svy = -(ux * CAM_FX + uz * CAM_FZ);
+    g.sector = sectorHyst(Math.atan2(svy, svx), g.sector);
+    g.dirRow = [2,1,0,7,6,5,4,3][g.sector];
     g.animT += dt * (dash ? 11 : 7.5);
   }
   g.x = Math.max(-2, Math.min(st.len + 1.5, g.x));
@@ -1367,8 +1384,10 @@ function stepGame(dt){
     if (dd > .35) {
       const fsp = sp * (dd > 4 ? 1.25 : 1.05);
       fo.x += dx/dd * fsp * dt; fo.z += dz/dd * fsp * dt;
-      const sector = ((Math.round(Math.atan2(dz, dx) / (Math.PI/4)) % 8) + 8) % 8;
-      fo.dirRow = [2,1,0,7,6,5,4,3][sector];
+      const svx = (dx/dd) * CAM_RX + (dz/dd) * CAM_RZ;
+      const svy = -((dx/dd) * CAM_FX + (dz/dd) * CAM_FZ);
+      fo.sector = sectorHyst(Math.atan2(svy, svx), fo.sector);
+      fo.dirRow = [2,1,0,7,6,5,4,3][fo.sector];
       fo.animT += dt * (dash ? 11 : 7.5);
       fo.bob += dt * (dash ? 13 : 9);
       fMoving = true;
@@ -1391,8 +1410,8 @@ function stepGame(dt){
   g.shake = Math.max(0, g.shake - dt);
   const sx = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
   const sy = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
-  camera.position.set(g.x - 9 + sx, 7.4 + sy, 12.6);
-  camera.lookAt(g.x + 4.5, 1.0, 0);
+  camera.position.set(g.x - 12.1 + sx, 7.4 + sy, 6.6);
+  camera.lookAt(g.x + 3.5, 1.0, 0);
   $('distBar').style.width = Math.max(0, Math.min(100, g.x / st.len * 100)) + '%';
   /* イベントオブジェクト（浮遊・回転・接触で発動） */
   const tNow = performance.now() * .001;
