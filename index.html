@@ -114,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 2.6</div>
+    <div class="ver">MESH ver. 2.7</div>
   </div>
 
   <!-- Stage select -->
@@ -434,6 +434,55 @@ const SCRIPTS = {
       { who:'次男', text:'（教員免許、こんな所で役に立つとはな）……よし、行こうか' },
     ]
   },
+  s6_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――秋葉原の部品店。店員から、小さな中継ノードを預かった。' },
+      { who:'店員', text:'頼んだよ。御徒町方面に置いてくれば、網は東へ伸びる。置き場所は、高くて見通しのいい所な' },
+      { who:'ユイ', text:'分かりました。……私が、最初の中継役ですね' },
+      { who:'店員', text:'あんたの端末が、もう一つの心臓になる。行ってらっしゃい、信号機の子' },
+    ]
+  },
+  s6_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 3（父・ユイ・AKIBA-01）',
+    lines: [
+      { who:'ユイ', text:'お父さん、店員さん。御徒町に着きました。中継、生きてます' },
+      { who:'父',   text:'届いたぞ。よくやった、ユイ。網が、東へ伸びた' },
+      { who:'店員', text:'いい感度だ。こっちの情報も流すよ。……あと、長男さんの信号、さっきより近い。西から東へ、動いてる' },
+      { who:'ユイ', text:'お兄ちゃんが、こっちへ……！' },
+      { who:'父',   text:'三人が揃う日は、近いぞ' },
+    ]
+  },
+  s6_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 3（父・ユイ・AKIBA-01）',
+    lines: [
+      { who:'店員', text:'聞こえる？　AKIBA-01 の店員だ。今どの辺？' },
+      { who:'ユイ', text:'御徒町に向かってます。灰が濃くて、感度が落ちたりします' },
+      { who:'店員', text:'灰の日はな。……高い所ほど届く。置き場所は、焦らず選べよ' },
+      { who:'ユイ', text:'はい。ありがとうございます' },
+    ]
+  },
+  s6_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――商店街。倒れた商品棚の前で、店の老主人が途方に暮れている。' },
+      { who:'ユイ', text:'手伝います。私、足だけは速いんです。運ぶのは任せてください' },
+      { who:'主人', text:'おお、助かる……！　若いのに、ありがとうねえ' },
+      { who:'',     text:'――二人で棚を戻し、商品を運び終えた。' },
+      { who:'主人', text:'あんた、通信の仕事かい？　……この店でよければ、屋根の上、使っていいよ。中継ってやつ、置くんだろ' },
+      { who:'ユイ', text:'本当ですか……！　ありがとうございます。その時は、必ず来ます' },
+    ]
+  },
+  s6_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――通りの角。古いビルの非常階段が、屋上まで続いている。' },
+      { who:'ユイ', text:'ここなら、高さがある。……中継、置いてみよう' },
+      { who:'',     text:'――小さなノードを屋上の手すりに固定した。ランプが、緑に点滅し始める。' },
+      { who:'ユイ', text:'……届いた！　感度が、さっきよりずっと強い' },
+      { who:'ユイ', text:'（点と点の間に、点を増やす。お父さんの言ってた通りだ）' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -482,6 +531,15 @@ const STAGES = [
     ],
     mid1:'次男「この辺の道は体が覚えてる。営業で何百回も走った」', mid2:'次男「あの明かりだ。少し休んでいくか」',
     hit:'次男「っ……！　瓦礫だ、気をつけろ」' },
+  { id:'s6', no:'STAGE 6', name:'御徒町 ― 最初の中継', who:'ユイ', len:120,
+    intro:'s6_intro', clearMesh:'s6_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x847e6d,
+    events:[
+      { x:30, z:-1.2, kind:'mesh',  script:'s6_evt_mesh' },
+      { x:58, z: 1.6, kind:'talk',  script:'s6_evt_talk' },
+      { x:86, z: 0,   kind:'story', script:'s6_evt_story' },
+    ],
+    mid1:'ユイ「中継を東へ伸ばす。私が、最初の走者だわ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -781,6 +839,10 @@ const WEATHERS = {
     { name:'降灰',     dur:28, intensity:0.38, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.60, speedMul:1 },
     { name:'降灰',     dur:26, intensity:0.48, speedMul:1 } ]},
+  s6: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.45, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.68, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.55, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
