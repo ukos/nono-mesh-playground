@@ -102,7 +102,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">✕　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 0.1</div>
+    <div class="ver">MESH ver. 0.2</div>
   </div>
 
   <!-- Stage select -->
@@ -160,7 +160,7 @@
    MESH — When the City Went Silent  ver.0.1
    ステージ制サバイバルアクション＋会話劇（台本JSON方式）
    ================================================================ */
-const VER = '0.1';
+const VER = '0.2';
 const SAVE_KEY = 'mesh-progress-v1';
 
 /* ---------------- 台本（JSON方式） ----------------
@@ -404,11 +404,16 @@ function buildWorld(stage){
   const ash = new THREE.Points(ashGeo, new THREE.PointsMaterial({ color:0xd9d4c8, size:.14, transparent:true, opacity:.8 }));
   scene.add(ash);
 
-  /* プレイヤー */
-  const pTex = brotherTexture();
-  const player = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.4),
-    new THREE.MeshBasicMaterial({ map: pTex, transparent:true }));
-  player.position.set(0, .72, 0); scene.add(player);
+  /* プレイヤー（本アートが読めたら差し替え、失敗時は仮スプライト） */
+  const player = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true }));
+  player.scale.set(.75, 1.4, 1);
+  player.position.set(0, .7, 0); scene.add(player);
+  new THREE.TextureLoader().load('assets/brother1.png', tex => {
+    player.material.map = tex; player.material.needsUpdate = true;
+    const asp = tex.image.width / tex.image.height;
+    player.scale.set(1.8 * asp, 1.8, 1);
+  });
 
   return { rubbles, ash, player, lamp };
 }
@@ -523,7 +528,7 @@ function stepGame(dt){
   /* プレイヤー表示 */
   const p = g.W.player;
   p.position.x = g.x; p.position.z = g.z;
-  p.position.y = .72 + (moving ? Math.abs(Math.sin(g.bob)) * .09 : 0);
+  p.position.y = p.scale.y / 2 + (moving ? Math.abs(Math.sin(g.bob)) * .09 : 0);
   p.material.opacity = g.inv > 0 ? (Math.sin(g.inv * 26) > 0 ? .35 : .9) : 1;
   p.rotation.y = 0;
   /* 灰 */
