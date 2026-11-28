@@ -952,7 +952,7 @@ function buildWorld(stage){
 
   /* プレイヤー（8シート歩行アニメ。読めなければ単体アート→仮スプライト） */
   const player = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true }));
+    new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true, color: 0xbcb6ad }));
   player.scale.set(.75, 1.4, 1);
   player.position.set(0, .7, 0); scene.add(player);
   if (stage.sheet) {
@@ -983,7 +983,7 @@ function buildWorld(stage){
   let follower = null;
   if (stage.follow) {
     follower = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ transparent:true }));
+      new THREE.MeshBasicMaterial({ transparent:true, color: 0xbcb6ad }));
     follower.scale.set(stage.follow.ph * (176/224), stage.follow.ph, 1);
     const sev = (stage.events || []).find(e => e.kind === 'story');
     follower.position.set(sev ? sev.x + 2 : 0, stage.follow.ph / 2, sev ? sev.z : 0);
@@ -997,6 +997,37 @@ function buildWorld(stage){
       };
       follower.userData.setFrame(2, 0);
     });
+  }
+
+  /* 接地の演出：足元の楕円シャドウと、歩行で舞う灰の粉塵 */
+  if (!buildWorld._shadowTex) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const cx = cv.getContext('2d');
+    const gr = cx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+    buildWorld._shadowTex = new THREE.CanvasTexture(cv);
+    const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 64;
+    const cx2 = cv2.getContext('2d');
+    const gr2 = cx2.createRadialGradient(32, 32, 2, 32, 32, 30);
+    gr2.addColorStop(0, 'rgba(216,210,198,0.9)'); gr2.addColorStop(1, 'rgba(216,210,198,0)');
+    cx2.fillStyle = gr2; cx2.fillRect(0, 0, 64, 64);
+    buildWorld._puffTex = new THREE.CanvasTexture(cv2);
+  }
+  const mkShadow = ph => {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(ph * 1.05, ph * 0.52),
+      new THREE.MeshBasicMaterial({ map: buildWorld._shadowTex, transparent: true, opacity: .5, depthWrite: false }));
+    s.rotation.x = -Math.PI/2; s.position.y = .02; scene.add(s); return s;
+  };
+  const pShadow = mkShadow(stage.ph);
+  const fShadow = stage.follow ? mkShadow(stage.follow.ph) : null;
+  if (fShadow) fShadow.visible = false;
+  const puffs = [];
+  for (let i = 0; i < 26; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5),
+      new THREE.MeshBasicMaterial({ map: buildWorld._puffTex, transparent: true, opacity: 0, depthWrite: false }));
+    m.visible = false; scene.add(m);
+    puffs.push({ m, life: 0, max: 1, vx: 0, vy: 0, vz: 0 });
   }
 
   /* イベントオブジェクト（ローポリ双四角錐：ピンク=必須/オレンジ=任意/緑=メッシュ） */
@@ -1016,7 +1047,7 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, ash, player, lamp, events, follower };
+  return { rubbles, ash, player, lamp, events, follower, pShadow, fShadow, puffs };
 }
 
 function toast(text, ms){
@@ -1199,7 +1230,7 @@ async function startStage(stage){
   game = { stage, W, x: 0, z: 0, hp: 5, inv: 0, debris: [], spawnT: 1.2,
            said40: false, said80: false, over: false, shake: 0, bob: 0,
            dirRow: 2, animT: 0, evPause: false, gateToastT: 0, time: 0, _cs: -1,
-           fol: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 } };
+           fol: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 }, puffT: 0 };
   renderHP(game.hp);
   resetWeather(stage);
   $('clock').textContent = '発生から ' + fmtHM(baseElapsed(stage.id));
@@ -1302,6 +1333,31 @@ function stepGame(dt){
   p.position.y = p.scale.y / 2 + (moving ? Math.abs(Math.sin(g.bob)) * (p.userData.setFrame ? .03 : .09) : 0);
   p.material.opacity = g.inv > 0 ? (Math.sin(g.inv * 26) > 0 ? .35 : .9) : 1;
   p.rotation.y = 0;
+  p.rotation.z = moving ? -0.05 * (mx / (Math.hypot(mx, mz) || 1)) : 0;
+  /* 影と粉塵 */
+  if (g.W.pShadow) g.W.pShadow.position.set(g.x, .02, g.z);
+  if (moving) {
+    g.puffT -= dt;
+    if (g.puffT <= 0) {
+      g.puffT = .11;
+      const pf = g.W.puffs.find(q => q.life <= 0);
+      if (pf) {
+        pf.max = pf.life = .5 + Math.random() * .15;
+        pf.m.position.set(g.x - mx * .25 + (Math.random()-.5) * .3, .14, g.z - mz * .25 + (Math.random()-.5) * .3);
+        pf.vx = -mx * .5 + .25; pf.vy = .32 + Math.random() * .2; pf.vz = -mz * .5;
+        pf.m.visible = true;
+      }
+    }
+  }
+  for (const pf of g.W.puffs) {
+    if (pf.life <= 0) continue;
+    pf.life -= dt;
+    if (pf.life <= 0) { pf.m.visible = false; pf.m.material.opacity = 0; continue; }
+    const k = 1 - pf.life / pf.max;
+    pf.m.position.x += pf.vx * dt; pf.m.position.y += pf.vy * dt; pf.m.position.z += pf.vz * dt;
+    const sc = .3 + k * .55; pf.m.scale.set(sc, sc, 1);
+    pf.m.material.opacity = .32 * (1 - k);
+  }
   /* 追従キャラ表示 */
   if (g.fol.active && g.W.follower) {
     const f = g.W.follower, fo = g.fol;
@@ -1318,6 +1374,7 @@ function stepGame(dt){
       fMoving = true;
     }
     f.position.x = fo.x; f.position.z = fo.z;
+    if (g.W.fShadow) { g.W.fShadow.visible = true; g.W.fShadow.position.set(fo.x, .02, fo.z); }
     if (f.userData.setFrame) f.userData.setFrame(fo.dirRow, fMoving ? (Math.floor(fo.animT) % 2) + 1 : 0);
     f.position.y = f.scale.y / 2 + (fMoving ? Math.abs(Math.sin(fo.bob)) * .03 : 0);
   }
