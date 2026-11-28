@@ -89,9 +89,10 @@
   #banner .small { font-size:14px; color:#cfd4da; margin-top:6px; text-shadow:0 2px 6px #000; }
   #touchUI { position:absolute; inset:auto 0 0 0; z-index:15; display:none; padding:0 14px 18px; justify-content:space-between; align-items:flex-end; pointer-events:none; }
   #touchUI.on { display:flex; }
-  .pad { display:grid; grid-template-columns:52px 52px 52px; grid-template-rows:52px 52px; gap:6px; pointer-events:auto; }
-  .pad button, #btnDash { font-family:inherit; font-size:19px; color:#e8e6df; background:rgba(30,33,42,.72); border:1px solid #4a5062; border-radius:14px; }
-  .pad button:active, #btnDash:active { background:rgba(70,120,118,.8); }
+  #stick { position:relative; width:124px; height:124px; border-radius:50%; background:rgba(30,33,42,.55); border:1px solid #4a5062; pointer-events:auto; touch-action:none; }
+  #stickKnob { position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:rgba(210,216,226,.5); border:1px solid #6a7284; }
+  #btnDash { font-family:inherit; color:#e8e6df; background:rgba(30,33,42,.72); border:1px solid #4a5062; border-radius:14px; }
+  #btnDash:active { background:rgba(70,120,118,.8); }
   #btnDash { width:74px; height:74px; border-radius:50%; font-size:14px; font-weight:800; pointer-events:auto; }
   #msgToast { position:absolute; left:50%; bottom:132px; transform:translateX(-50%); z-index:16; max-width:88vw; background:rgba(16,18,24,.9); border:1px solid #454b5a; border-radius:12px; padding:9px 14px; font-size:14px; line-height:1.55; display:none; white-space:pre-wrap; }
 </style>
@@ -111,7 +112,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 1.9</div>
+    <div class="ver">MESH ver. 2.0</div>
   </div>
 
   <!-- Stage select -->
@@ -158,10 +159,7 @@
   <div id="banner"><div class="big"></div><div class="small"></div></div>
   <div id="msgToast"></div>
   <div id="touchUI">
-    <div class="pad">
-      <span></span><button data-k="up">▲</button><span></span>
-      <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
-    </div>
+    <div id="stick"><div id="stickKnob"></div></div>
     <button id="btnDash">走る</button>
   </div>
 </div>
@@ -211,6 +209,34 @@ const SCRIPTS = {
       { who:'長男', text:'分かってる。迎えに行く' },
     ]
   },
+  s1_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・長男）',
+    lines: [
+      { who:'長男', text:'父さん、メッシュの感度チェック。神楽坂の真ん中あたりだ' },
+      { who:'父',   text:'よく聞こえる。……その調子だ。端末同士が近いほど、網は強くなる' },
+      { who:'長男', text:'分かった。このまま東へ進む' },
+    ]
+  },
+  s1_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民', text:'あ……！　すみません、シャッターが歪んで、店から出られなかったんです' },
+      { who:'長男', text:'大丈夫ですか。よし、二人で押し上げましょう。……せーの！' },
+      { who:'',     text:'――がらがらと音を立てて、シャッターが少し開いた。' },
+      { who:'住民', text:'ありがとうございます！　これ、お持ちください。店の飲み物です' },
+      { who:'長男', text:'助かります。……気をつけて。東に休憩地点があります' },
+    ]
+  },
+  s1_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――路地の奥から、かすかな音。がれきの向こうで、何かが光っている。' },
+      { who:'長男', text:'……誰か、いるのか？' },
+      { who:'',     text:'――返事はない。ただ、端末の受信ランプが一瞬、強く点滅した。' },
+      { who:'長男', text:'（この方向……次男のいる歌舞伎町に、近い）' },
+      { who:'長男', text:'行こう。休憩地点は、もうすぐそこだ' },
+    ]
+  },
   s2_intro: {
     type: 'talk', bg: 'assets/bg-s2-kabukicho.jpg',
     lines: [
@@ -253,15 +279,20 @@ const SCRIPTS = {
 /* ---------------- ステージ定義 ---------------- */
 const STAGES = [
   { id:'s1', no:'STAGE 1', name:'神楽坂 ― 揺れた街', who:'長男', len:120,
-    intro:'s1_intro', clearMesh:'s1_clear_mesh', art:'assets/brother1-v5.png', ph:1.8,
+    intro:'s1_intro', clearMesh:'s1_clear_mesh', art:'assets/brother1-v5.png', sheet:'assets/brother1-sheet.png', ph:1.8,
+    events:[
+      { x:34, z:-1.2, kind:'mesh',  script:'s1_evt_mesh' },
+      { x:62, z: 1.6, kind:'talk',  script:'s1_evt_talk' },
+      { x:96, z: 0,   kind:'story', script:'s1_evt_story' },
+    ],
     mid1:'長男「灰がすごいな……。富士山が、噴火したんだ」', mid2:'長男「あの明かり……休憩地点だ。もう少し」',
     hit:'長男「っ……！　瓦礫だ、気をつけろ」' },
   { id:'s2', no:'STAGE 2', name:'歌舞伎町 ― 眠らない街', who:'次男', len:120,
-    intro:'s2_intro', clearMesh:'s2_clear', art:'assets/brother2.png', ph:1.94, sky:0x77626e,
+    intro:'s2_intro', clearMesh:'s2_clear', art:'assets/brother2.png', sheet:'assets/brother2-sheet.png', ph:1.94, sky:0x77626e,
     mid1:'次男「灰だらけじゃねえか……。富士山が噴火したってのか」', mid2:'次男「あの明かりだ。少し休んでいくか」',
     hit:'次男「っ……！　瓦礫だ、気をつけろ」' },
   { id:'s3', no:'STAGE 3', name:'秋葉原 ― 電気の街', who:'ユイ', len:120,
-    intro:'s3_intro', clearMesh:'s3_clear_mesh', art:'assets/yui.png', ph:1.75, sky:0x8e8b7c,
+    intro:'s3_intro', clearMesh:'s3_clear_mesh', art:'assets/yui.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x8e8b7c,
     mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
@@ -469,18 +500,53 @@ function buildWorld(stage){
   const ash = new THREE.Points(ashGeo, new THREE.PointsMaterial({ color:0xd9d4c8, size:.14, transparent:true, opacity:.8 }));
   scene.add(ash);
 
-  /* プレイヤー（本アートが読めたら差し替え、失敗時は仮スプライト） */
+  /* プレイヤー（8シート歩行アニメ。読めなければ単体アート→仮スプライト） */
   const player = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
     new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true }));
   player.scale.set(.75, 1.4, 1);
   player.position.set(0, .7, 0); scene.add(player);
-  new THREE.TextureLoader().load(stage.art, tex => {
-    player.material.map = tex; player.material.needsUpdate = true;
-    const asp = tex.image.width / tex.image.height;
-    player.scale.set(stage.ph * asp, stage.ph, 1);
+  if (stage.sheet) {
+    new THREE.TextureLoader().load(stage.sheet, tex => {
+      tex.repeat.set(1/3 - .008, 1/8 - .006);
+      player.material.map = tex; player.material.needsUpdate = true;
+      player.scale.set(stage.ph * (176/224), stage.ph, 1);
+      player.userData.setFrame = (row, col) => {
+        tex.offset.set(col/3 + .004, 1 - (row+1)/8 + .003);
+      };
+      player.userData.setFrame(0, 0);
+    }, undefined, () => {
+      new THREE.TextureLoader().load(stage.art, tex => {
+        player.material.map = tex; player.material.needsUpdate = true;
+        const asp = tex.image.width / tex.image.height;
+        player.scale.set(stage.ph * asp, stage.ph, 1);
+      });
+    });
+  } else {
+    new THREE.TextureLoader().load(stage.art, tex => {
+      player.material.map = tex; player.material.needsUpdate = true;
+      const asp = tex.image.width / tex.image.height;
+      player.scale.set(stage.ph * asp, stage.ph, 1);
+    });
+  }
+
+  /* イベントオブジェクト（ローポリ双四角錐：ピンク=必須/オレンジ=任意/緑=メッシュ） */
+  const EV_COLORS = { story:0xff5da2, talk:0xffa53a, mesh:0x67ea94 };
+  const events = [];
+  (stage.events || []).forEach((ev, i) => {
+    const grp = new THREE.Group();
+    const octa = new THREE.Mesh(new THREE.OctahedronGeometry(.34),
+      new THREE.MeshStandardMaterial({ color: EV_COLORS[ev.kind], emissive: EV_COLORS[ev.kind],
+        emissiveIntensity:.55, flatShading:true, roughness:.4, metalness:.05 }));
+    octa.scale.set(1, 1.7, 1); grp.add(octa);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.5, .68, 28),
+      new THREE.MeshBasicMaterial({ color: EV_COLORS[ev.kind], transparent:true, opacity:.55, side:THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI/2; ring.position.y = -1.02; grp.add(ring);
+    grp.position.set(ev.x, 1.25, ev.z);
+    scene.add(grp);
+    events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, ash, player, lamp };
+  return { rubbles, ash, player, lamp, events };
 }
 
 function toast(text, ms){
@@ -505,7 +571,8 @@ async function startStage(stage){
   $('hud').classList.add('on'); $('touchUI').classList.add('on');
   $('stageName').textContent = stage.no + '　' + stage.who;
   game = { stage, W, x: 0, z: 0, hp: 5, inv: 0, debris: [], spawnT: 1.2,
-           said40: false, said80: false, over: false, shake: 0, bob: 0 };
+           said40: false, said80: false, over: false, shake: 0, bob: 0,
+           dirRow: 2, animT: 0, evPause: false, gateToastT: 0 };
   renderHP(game.hp);
   $('distBar').style.width = '0%';
   banner(stage.no, stage.name, 2400);
@@ -521,7 +588,7 @@ async function startStage(stage){
     if (!game || game.over) return;
     rafId = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last)/1000); last = now;
-    stepGame(dt);
+    if (game.evPause) idleEvents(dt); else stepGame(dt);
     renderer.render(scene, camera);
   };
   rafId = requestAnimationFrame(loop);
@@ -541,11 +608,16 @@ function stepGame(dt){
   let mx = 0, mz = 0;
   if (keys.left) mx -= 1; if (keys.right) mx += 1;
   if (keys.up) mz -= 1; if (keys.down) mz += 1;
+  if (stick.active && Math.hypot(stick.x, stick.y) > .18) { mx = stick.x; mz = stick.y; }
   const moving = (mx !== 0 || mz !== 0);
   if (moving) {
     const l = Math.hypot(mx, mz);
     g.x += mx/l * sp * dt; g.z += mz/l * sp * dt;
     g.bob += dt * (dash ? 13 : 9);
+    /* 向き（8方向→シート行）: sector E,SE,S,SW,W,NW,N,NE → 行 2,1,0,7,6,5,4,3 */
+    const sector = ((Math.round(Math.atan2(mz, mx) / (Math.PI/4)) % 8) + 8) % 8;
+    g.dirRow = [2,1,0,7,6,5,4,3][sector];
+    g.animT += dt * (dash ? 11 : 7.5);
   }
   g.x = Math.max(-2, Math.min(st.len + 1.5, g.x));
   g.z = Math.max(-3.4, Math.min(3.4, g.z));
@@ -593,7 +665,8 @@ function stepGame(dt){
   /* プレイヤー表示 */
   const p = g.W.player;
   p.position.x = g.x; p.position.z = g.z;
-  p.position.y = p.scale.y / 2 + (moving ? Math.abs(Math.sin(g.bob)) * .09 : 0);
+  if (p.userData.setFrame) p.userData.setFrame(g.dirRow, moving ? (Math.floor(g.animT) % 2) + 1 : 0);
+  p.position.y = p.scale.y / 2 + (moving ? Math.abs(Math.sin(g.bob)) * (p.userData.setFrame ? .03 : .09) : 0);
   p.material.opacity = g.inv > 0 ? (Math.sin(g.inv * 26) > 0 ? .35 : .9) : 1;
   p.rotation.y = 0;
   /* 灰 */
@@ -612,8 +685,36 @@ function stepGame(dt){
   camera.position.set(g.x - 9 + sx, 7.4 + sy, 12.6);
   camera.lookAt(g.x + 4.5, 1.0, 0);
   $('distBar').style.width = Math.max(0, Math.min(100, g.x / st.len * 100)) + '%';
-  /* ゴール */
-  if (g.x >= st.len - .4) return clearStage();
+  /* イベントオブジェクト（浮遊・回転・接触で発動） */
+  const tNow = performance.now() * .001;
+  for (const ev of g.W.events) {
+    if (ev.done) continue;
+    ev.grp.position.y = 1.25 + Math.sin(tNow * 2 + ev.phase) * .16;
+    ev.octa.rotation.y += dt * 1.9;
+    if (Math.hypot(g.x - ev.x, g.z - ev.z) < 1.05) {
+      ev.done = true; scene.remove(ev.grp);
+      g.evPause = true;
+      playScript(ev.script).then(() => { if (game === g) g.evPause = false; });
+    }
+  }
+  /* ゴール（必須イベントが残っている間は進めない） */
+  if (g.x >= st.len - .4) {
+    const pending = g.W.events.some(e => e.kind === 'story' && !e.done);
+    if (pending) {
+      g.x = st.len - .55;
+      if (tNow - g.gateToastT > 2.5) { g.gateToastT = tNow; toast('ピンクの光がまだ残っている（必須イベント）', 1800); }
+    } else return clearStage();
+  }
+}
+
+function idleEvents(dt){
+  if (!game) return;
+  const tNow = performance.now() * .001;
+  for (const ev of game.W.events) {
+    if (ev.done) continue;
+    ev.grp.position.y = 1.25 + Math.sin(tNow * 2 + ev.phase) * .16;
+    ev.octa.rotation.y += dt * 1.9;
+  }
 }
 
 function spawnDebris(x, z){
@@ -673,13 +774,22 @@ addEventListener('keyup', e => {
   if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false;
   if (e.key === 'Shift') keys.dash = false;
 });
-document.querySelectorAll('.pad button').forEach(b => {
-  const k = b.dataset.k;
-  const on = e => { e.preventDefault(); keys[k] = true; };
-  const off = e => { e.preventDefault(); keys[k] = false; };
-  b.addEventListener('pointerdown', on);
-  b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
-});
+/* 仮想アナログスティック */
+const stick = { x: 0, y: 0, active: false };
+const stickEl = $('stick'), knobEl = $('stickKnob');
+function stickSet(e){
+  const r = stickEl.getBoundingClientRect();
+  let dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+  let dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+  const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+  stick.x = dx; stick.y = dy; stick.active = true;
+  knobEl.style.transform = 'translate(' + (dx*34) + 'px,' + (dy*34) + 'px)';
+}
+stickEl.addEventListener('pointerdown', e => { e.preventDefault(); try { stickEl.setPointerCapture(e.pointerId); } catch(err) {} stickSet(e); });
+stickEl.addEventListener('pointermove', e => { if (stick.active) stickSet(e); });
+const stickEnd = () => { stick.active = false; stick.x = 0; stick.y = 0; knobEl.style.transform = ''; };
+stickEl.addEventListener('pointerup', stickEnd);
+stickEl.addEventListener('pointercancel', stickEnd);
 const bd = $('btnDash');
 bd.addEventListener('pointerdown', e => { e.preventDefault(); keys.dash = true; });
 bd.addEventListener('pointerup', () => keys.dash = false);
