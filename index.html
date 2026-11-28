@@ -49,6 +49,8 @@
 
   /* ---------- Dialogue ---------- */
   #dlgScreen { justify-content:flex-end; z-index:20; pointer-events:none; }
+  #dlgBg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  #dlgBox { position:relative; z-index:2; }
   #dlgBox { pointer-events:auto; width:min(94vw,640px); margin:0 auto 18px; background:rgba(16,18,24,.92); border:1px solid #454b5a; border-radius:16px; padding:16px 18px 14px; cursor:pointer; display:flex; gap:14px; }
   #dlgFace { width:84px; height:84px; flex:0 0 84px; object-fit:cover; object-position:top center; border-radius:12px; border:1px solid #454b5a; background:#22252d; }
   #dlgMain { flex:1; min-width:0; }
@@ -109,7 +111,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 1.8</div>
+    <div class="ver">MESH ver. 1.9</div>
   </div>
 
   <!-- Stage select -->
@@ -122,6 +124,7 @@
 
   <!-- Dialogue -->
   <div class="screen" id="dlgScreen">
+    <img id="dlgBg" alt="">
     <div id="dlgBox">
       <img id="dlgFace" alt="" style="display:none">
       <div id="dlgMain">
@@ -189,7 +192,7 @@ const SCRIPTS = {
     ]
   },
   s1_intro: {
-    type: 'talk',
+    type: 'talk', bg: 'assets/bg-s1-office.jpg',
     lines: [
       { who:'長男', text:'（実験日和、か。……ん？　今、揺れて――）' },
       { who:'',     text:'――激しい揺れ。続いて、遠くで何かが崩れる音。' },
@@ -209,7 +212,7 @@ const SCRIPTS = {
     ]
   },
   s2_intro: {
-    type: 'talk',
+    type: 'talk', bg: 'assets/bg-s2-kabukicho.jpg',
     lines: [
       { who:'次男', text:'（初出勤だってのに、なんだこの揺れは……！）' },
       { who:'',     text:'――歌舞伎町。激しい揺れと停電。歓楽街のネオンが、一斉に消えた。' },
@@ -219,7 +222,7 @@ const SCRIPTS = {
     ]
   },
   s2_clear: {
-    type: 'talk',
+    type: 'talk', bg: 'assets/bg-s2-rest.jpg',
     lines: [
       { who:'次男', text:'ふう……ここらで一息つけるか' },
       { who:'次男', text:'端末があれば兄貴と連絡が取れるのによ。父さん、あの時オレにも渡してくれりゃ……' },
@@ -227,7 +230,7 @@ const SCRIPTS = {
     ]
   },
   s3_intro: {
-    type: 'talk',
+    type: 'talk', bg: 'assets/bg-s3-akihabara.jpg',
     lines: [
       { who:'ユイ', text:'（秋葉原で買い物中だったのに……すごい揺れ）' },
       { who:'',     text:'――秋葉原。停電で街が静まり、灰が舞い始めた。' },
@@ -287,6 +290,8 @@ function playScript(key){
 }
 function playTalk(sc){
   show('dlgScreen');
+  const bg = $('dlgBg');
+  if (sc.bg) { bg.src = sc.bg; bg.style.display = 'block'; } else { bg.style.display = 'none'; }
   let i = 0;
   const render = () => {
     const ln = sc.lines[i];
