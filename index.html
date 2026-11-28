@@ -100,9 +100,9 @@
     <div class="menu">
       <button class="btn" id="btnStart">▶　はじめる</button>
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
-      <button class="btn sub" id="btnReset">✕　データを消す</button>
+      <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 0.7</div>
+    <div class="ver">MESH ver. 0.8</div>
   </div>
 
   <!-- Stage select -->
@@ -160,7 +160,7 @@
    MESH — When the City Went Silent  ver.0.1
    ステージ制サバイバルアクション＋会話劇（台本JSON方式）
    ================================================================ */
-const VER = '0.7';
+const VER = '0.8';
 const SAVE_KEY = 'mesh-progress-v1';
 
 /* ---------------- 台本（JSON方式） ----------------
@@ -198,14 +198,56 @@ const SCRIPTS = {
       { who:'長男', text:'分かってる。迎えに行く' },
     ]
   },
+  s2_intro: {
+    type: 'talk',
+    lines: [
+      { who:'次男', text:'（初出勤だってのに、なんだこの揺れは……！）' },
+      { who:'',     text:'――歌舞伎町。激しい揺れと停電。歓楽街のネオンが、一斉に消えた。' },
+      { who:'次男', text:'携帯も圏外かよ……。会社どころじゃねえ、こんな時は実家だ。マッドシティまで帰る！' },
+      { who:'次男', text:'兄貴は神楽坂、ユイは秋葉原だったか。……二人とも、無事でいろよ' },
+      { who:'次男', text:'よし、東へ。歩いて行くしかねえ！' },
+    ]
+  },
+  s2_clear: {
+    type: 'talk',
+    lines: [
+      { who:'次男', text:'ふう……ここらで一息つけるか' },
+      { who:'次男', text:'端末があれば兄貴と連絡が取れるのによ。父さん、あの時オレにも渡してくれりゃ……' },
+      { who:'次男', text:'文句言っても始まらねえ。神楽坂は近い。兄貴の事務所、覗いてみるか' },
+    ]
+  },
+  s3_intro: {
+    type: 'talk',
+    lines: [
+      { who:'ユイ', text:'（秋葉原で買い物中だったのに……すごい揺れ）' },
+      { who:'',     text:'――秋葉原。停電で街が静まり、灰が舞い始めた。' },
+      { who:'ユイ', text:'携帯は圏外。でも、私にはこれがある。お父さんにもらった端末……' },
+      { who:'ユイ', text:'実家に帰らなきゃ。まず、この街を出よう' },
+    ]
+  },
+  s3_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・ユイ）※信号は弱い',
+    lines: [
+      { who:'ユイ', text:'お父さん、聞こえる？　ユイだよ' },
+      { who:'父',   text:'ユイ！　無事か。……声が、途切れ途切れだ' },
+      { who:'ユイ', text:'こっちは無事。実家に向かう。お兄ちゃん達は？' },
+      { who:'父',   text:'長男は神楽坂を出た。次男は端末がない。……頼む、皆で帰ってこい' },
+      { who:'ユイ', text:'うん。絶対、皆で帰る' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
 const STAGES = [
   { id:'s1', no:'STAGE 1', name:'神楽坂 ― 揺れた街', who:'長男', len:120,
-    intro:'s1_intro', clearMesh:'s1_clear_mesh' },
-  { id:'s2', no:'STAGE 2', name:'歌舞伎町 ― 眠らない街', who:'次男', len:120, locked:true },
-  { id:'s3', no:'STAGE 3', name:'秋葉原 ― 電気の街', who:'ユイ', len:120, locked:true },
+    intro:'s1_intro', clearMesh:'s1_clear_mesh', art:'assets/brother1-v5.png', ph:1.8,
+    mid1:'長男「灰がすごいな……。富士山が、噴火したんだ」', mid2:'長男「あの明かり……休憩地点だ。もう少し」' },
+  { id:'s2', no:'STAGE 2', name:'歌舞伎町 ― 眠らない街', who:'次男', len:120,
+    intro:'s2_intro', clearMesh:'s2_clear', art:'assets/brother2.png', ph:1.94, sky:0x77626e,
+    mid1:'次男「灰だらけじゃねえか……。富士山が噴火したってのか」', mid2:'次男「あの明かりだ。少し休んでいくか」' },
+  { id:'s3', no:'STAGE 3', name:'秋葉原 ― 電気の街', who:'ユイ', len:120,
+    intro:'s3_intro', clearMesh:'s3_clear_mesh', art:'assets/yui.png', ph:1.75, sky:0x8e8b7c,
+    mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -318,8 +360,8 @@ function brotherTexture(){
 
 function buildWorld(stage){
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9a917e);
-  scene.fog = new THREE.Fog(0x9a917e, 26, 78);
+  scene.background = new THREE.Color(stage.sky || 0x9a917e);
+  scene.fog = new THREE.Fog(stage.sky || 0x9a917e, 26, 78);
   camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 400);
   scene.add(new THREE.HemisphereLight(0xe2dac8, 0x45413a, 1.25));
   const sun = new THREE.DirectionalLight(0xffd9a8, 1.05);
@@ -409,10 +451,10 @@ function buildWorld(stage){
     new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true }));
   player.scale.set(.75, 1.4, 1);
   player.position.set(0, .7, 0); scene.add(player);
-  new THREE.TextureLoader().load('assets/brother1-v5.png', tex => {
+  new THREE.TextureLoader().load(stage.art, tex => {
     player.material.map = tex; player.material.needsUpdate = true;
     const asp = tex.image.width / tex.image.height;
-    player.scale.set(1.8 * asp, 1.8, 1);
+    player.scale.set(stage.ph * asp, stage.ph, 1);
   });
 
   return { rubbles, ash, player, lamp };
@@ -523,8 +565,8 @@ function stepGame(dt){
   }
   g.inv = Math.max(0, g.inv - dt);
   /* 道中の掛け合い */
-  if (!g.said40 && g.x > st.len * .38) { g.said40 = true; toast('長男「灰がすごいな……。富士山が、噴火したんだ」', 3600); }
-  if (!g.said80 && g.x > st.len * .75) { g.said80 = true; toast('長男「あの明かり……休憩地点だ。もう少し」', 3600); }
+  if (!g.said40 && g.x > st.len * .38) { g.said40 = true; toast(st.mid1, 3600); }
+  if (!g.said80 && g.x > st.len * .75) { g.said80 = true; toast(st.mid2, 3600); }
   /* プレイヤー表示 */
   const p = g.W.player;
   p.position.x = g.x; p.position.z = g.z;
