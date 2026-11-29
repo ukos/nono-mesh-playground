@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.9</div>
+    <div class="ver">MESH v5.10</div>
   </div>
 
   <!-- Stage select -->
@@ -378,7 +378,7 @@ const SCRIPTS = {
       { who:'長男', text:'落ち着いて。あそこの標識、見えますか？　広域避難場所は川向こうです。この橋は大丈夫、渡れます' },
       { who:'住民A', text:'ほ、本当ですか……！' },
       { who:'長男', text:'橋の造りを見ました。新しい橋です。欄干の側を、ゆっくり渡ってください' },
-      { who:'住民A', text:'ありがとうございます！　これ、お礼です。コンビニのおにぎり、余ってて' },
+      { who:'住民A', text:'ありがとうございます！　これ、お礼です。コンビニのおにぎり、余ってて', img:'assets/ev-onigiri.jpg' },
       { who:'長男', text:'……助かります。大事に食べます。お互い、気をつけましょう' },
     ]
   },
@@ -423,7 +423,7 @@ const SCRIPTS = {
   s5_evt_story: {
     type: 'talk',
     lines: [
-      { who:'',     text:'――道ばたに、シェアサイクルのポート。電動自転車が、ずらりと並んでいる。' },
+      { who:'',     text:'――道ばたに、シェアサイクルのポート。電動自転車が、ずらりと並んでいる。', img:'assets/ev-sharecycle.jpg' },
       { who:'次男', text:'おっ、自転車……！　これがあれば一気に――' },
       { who:'',     text:'――次男はスマホを取り出した。圏外。ロックは、最後まで解除できなかった。' },
       { who:'次男', text:'……だよな。ロック解除はネット経由だもんな。目の前にあっても、乗れねえのかよ' },
@@ -485,7 +485,7 @@ const SCRIPTS = {
     lines: [
       { who:'',     text:'――通りの角。古いビルの非常階段が、屋上まで続いている。' },
       { who:'ユイ', text:'ここなら、高さがある。……中継、置いてみよう' },
-      { who:'',     text:'――小さなノードを屋上の手すりに固定した。ランプが、緑に点滅し始める。' },
+      { who:'',     text:'――小さなノードを屋上の手すりに固定した。ランプが、緑に点滅し始める。', img:'assets/ev-trial-relay.jpg' },
       { who:'ユイ', text:'……届いた！　感度が、さっきよりずっと強い' },
       { who:'ユイ', text:'（点と点の間に、点を増やす。おとーの言ってた通りだ）' },
     ]
@@ -524,7 +524,7 @@ const SCRIPTS = {
       { who:'長男', text:'この犬……どこかで――' },
       { who:'次男', text:'おい、待てって！　勝手に走るな――って、トモー！？' },
       { who:'長男', text:'ユーマ……！　無事だったか！' },
-      { who:'次男', text:'トモーこそ！　この犬な、俺をずっとこっちへ引っ張ってきやがった。まるでトモーの所へ、案内するみたいに' },
+      { who:'次男', text:'トモーこそ！　この犬な、俺をずっとこっちへ引っ張ってきやがった。まるでトモーの所へ、案内するみたいに', img:'assets/ev-dog-follow.jpg' },
       { who:'長男', text:'……そうか。この犬が、俺たちを会わせたんだな' },
       { who:'次男', text:'へへ。動物には、昔から好かれるんだよな。……よし、ここからは二人だ。ユイを迎えに行こうぜ' },
     ]
@@ -602,9 +602,9 @@ const SCRIPTS = {
   s9_evt_story: {
     type: 'talk', bg: 'assets/bg-ueno.jpg',
     lines: [
-      { who:'',     text:'――商店街の向こうから、聞き覚えのある声がした。' },
+      { who:'',     text:'――商店街の向こうから、聞き覚えのある声がした。', img:'assets/ev-ueno.jpg' },
       { who:'次男', text:'おーい、ユイ！　こっちだ、こっち！' },
-      { who:'ユイ', text:'次男！　長男も……！　二人とも、無事でよかった……！' },
+      { who:'ユイ', text:'ユーマ！　トモーも……！　二人とも、無事でよかった……！' },
       { who:'長男', text:'ユイこそ。……よかった、本当によかった' },
       { who:'次男', text:'心配させやがって。……いや、オレ達もか。はは！' },
       { who:'ユイ', text:'三人、やっと揃ったね。ここから先は一緒に行こう。実家まで、あと少しだよ' },
@@ -710,7 +710,7 @@ const SCRIPTS = {
       { who:'住民B', text:'あんた達のおかげで、配膳が倍の早さだ。……これ、道中の分だよ' },
       { who:'',     text:'――おにぎりと水を分けてもらった。避難所の人達の「東の無事を祈る」という言葉も、一緒に。' },
       { who:'ユイ', text:'情報も食料も、回していくものなんだね' },
-      { who:'',     text:'――夜。寄付の荷物の中から、古いトランペットが見つかった。' },
+      { who:'',     text:'――夜。寄付の荷物の中から、古いトランペットが見つかった。', img:'assets/ev-concert.jpg' },
       { who:'住民B', text:'あんた、吹けるのかい？　……少しだけ、聞かせてくれないか' },
       { who:'次男', text:'へへ、腕は鈍ってるけどよ。……じゃあ、一曲だけな' },
       { who:'',     text:'――小さな音で始まった曲に、体育館のざわめきが少しずつ静まっていく。泣いていた子が、泣き止んだ。' },
@@ -834,6 +834,260 @@ const SCRIPTS = {
       { who:'父',   text:'日が落ちるぞ。足元に気をつけろよ' },
     ]
   },
+  s1_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・長男）',
+    lines: [
+      { who:'長男', text:'おとー、事務所の前まで来た。建物、見てきたけど大丈夫だ。柱にも壁にも、致命的なひびは入ってない' },
+      { who:'父',   text:'さすが、見る目があるな。……中に、誰か残ってなかったか' },
+      { who:'長男', text:'誰もいなかった。机の上に、行き先を書いたメモを置いてきた。……こういう時、紙のメモが一番確実だな' },
+      { who:'父',   text:'ああ。電気が止まれば、紙が最強の通信になる' },
+    ]
+  },
+  s1_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――坂の途中。給水所の前で、小さな人だかりができている。' },
+      { who:'住民B', text:'水はまだ来ないのかい……。いつまで待たせるんだ' },
+      { who:'長男', text:'皆さん、タンク車は坂の下まで来ています。あと少しです。……列を作りましょう。前の人から順に' },
+      { who:'住民B', text:'……あんた、落ち着いてるねえ' },
+      { who:'長男', text:'焦っても、水は早くは来ませんから。……ほら、来ましたよ' },
+    ]
+  },
+  s2_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――倒れた看板が、路地を塞いでいる。何人かが、途方に暮れて立ち止まっていた。' },
+      { who:'次男', text:'おーい、そっちは行き止まりだ！　こっちの路地を抜ければ、大通りに出られるよ' },
+      { who:'住民A', text:'本当かい？　こんな細い路地……' },
+      { who:'次男', text:'営業でこの辺、走り回ってたんだ。任せな！　足元だけ気をつけてな' },
+      { who:'',     text:'――次男の声はよく通った。人々は一列になって、路地を抜けていった。' },
+    ]
+  },
+  s2_evt3_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――路地の段ボール箱の中で、小さな猫が震えている。' },
+      { who:'次男', text:'おっ、猫か。……灰まみれじゃねえか' },
+      { who:'',     text:'――次男は水筒の水を手に垂らし、猫の前に置いた。猫はしばらく様子をうかがい、それから少しだけ舐めた。' },
+      { who:'次男', text:'よしよし。……オレも東へ行くんだ。お互い、生き延びようぜ' },
+    ]
+  },
+  s3_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・ユイ）※信号は弱い',
+    lines: [
+      { who:'ユイ', text:'おとー、聞こえる？　秋葉原の一部、電気が生きてるよ。コンビニの明かりが点いてる' },
+      { who:'父',   text:'本当か。……基地局は灰でやられても、電線は無事な所があるんだな' },
+      { who:'ユイ', text:'うん。充電できる場所、探してる人が多いみたい。私の端末は、まだ大丈夫' },
+      { who:'父',   text:'その情報を、覚えておけ。後で誰かの役に立つ' },
+    ]
+  },
+  s3_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――電気の生きているコンビニの前。充電待ちの列ができている。' },
+      { who:'おばあさん', text:'あの……携帯の充電、したいんだけど、並べばいいのかね' },
+      { who:'ユイ', text:'はい、ここの列です。……あ、私のケーブル、使いますか？　口が合うはずです' },
+      { who:'おばあさん', text:'まあ、ありがとうねえ。家族に、無事だけ伝えたいのよ' },
+      { who:'ユイ', text:'（伝える手段があるって、こんなに大事なんだ……）' },
+    ]
+  },
+  s4_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・長男）',
+    lines: [
+      { who:'長男', text:'おとー、リュックの中身を確認した。水、ライト、携帯ラジオ、全部そろってる' },
+      { who:'父',   text:'……お前が小さい頃に仕込んだ、非常持ち出しだな。まさか、本当に役立つ日が来るとは' },
+      { who:'長男', text:'ズボラな俺が、これだけは欠かしたことがない。おとーのおかげだよ' },
+      { who:'父',   text:'ふん。……そのラジオ、周波数を合わせておけ。街の情報が拾えるかもしれん' },
+    ]
+  },
+  s4_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――通りの先、古いビルの外壁に、斜めのひびが走っている。' },
+      { who:'長男', text:'すみません、その建物の前は通らないでください。外壁が落ちかかっています' },
+      { who:'住民B', text:'えっ……見た目じゃ分からなかったよ' },
+      { who:'長男', text:'ひびの入り方で分かります。向かいの通りを行きましょう。……余震の前に、離れてください' },
+      { who:'住民B', text:'ありがとう。あんた、建物の医者みたいだね' },
+    ]
+  },
+  s5_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――道の先、灰に埋もれたスポーツ用品店。ショーウィンドウに、ローラーブレードが並んでいる。' },
+      { who:'次男', text:'（ローラーブレードか……。オレなら、あれで一気に――）' },
+      { who:'次男', text:'……いや、無理だな。この灰じゃ車輪が埋まる。せっかくの特技も、今日は封印だ' },
+      { who:'住民B', text:'あんたも東かい？　足、速そうだねえ' },
+      { who:'次男', text:'歩きなら任せな。足だけは丈夫なんだ' },
+    ]
+  },
+  s5_evt3_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――通りの掲示板に、無事を知らせる紙が何枚も貼られている。' },
+      { who:'次男', text:'伝言板か……。ネットが無けりゃ、こういうのが命綱だな' },
+      { who:'',     text:'――次男は紙とペンを借り、大きく書いた。「ユーマ、無事。東へ向かう。トモー、ユイ、待ってろ」' },
+      { who:'次男', text:'誰かが見てくれりゃ、それでいい。……よし、行くか' },
+    ]
+  },
+  s6_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',         text:'――通りの角に、大きな伝言板が立てられていた。行き先や安否を書いた紙が、何枚も貼られている。' },
+      { who:'おばあさん', text:'ここはね、街の伝言板だよ。携帯が使えないから、みんなここに書いていくんだ' },
+      { who:'ユイ',     text:'紙の……メッシュ通信ですね' },
+      { who:'おばあさん', text:'ふふ、そうとも言うねえ。あんたも、書いていきな' },
+      { who:'ユイ',     text:'――「家族は無事。東へ向かう。ユイ」。……これで、トモーとユーマにも届くといいな' },
+      { who:'おばあさん', text:'届くよ。人の足と、人の目が運ぶんだからねえ' },
+    ]
+  },
+  s6_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 3（父・ユイ・AKIBA-01）',
+    lines: [
+      { who:'店員', text:'ユイちゃん、聞こえる？　いい報せだ。あんたに触発されてか、アキバの連中が動き出した' },
+      { who:'ユイ', text:'え、どういうこと？' },
+      { who:'店員', text:'北へ伸ばす奴、南へ伸ばす奴。それぞれの地元へ、中継を持ち帰り始めた。網は、あんた一人じゃない' },
+      { who:'ユイ', text:'私は、東担当ですね。……負けませんよ' },
+      { who:'店員', text:'その意気だ。信号機の子' },
+    ]
+  },
+  s7_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 2（父・長男）',
+    lines: [
+      { who:'長男', text:'おとー、ユイの方はどうだ？　こっちはまだ、ユーマに会えてない' },
+      { who:'父',   text:'ユイは御徒町で中継を置いた。網が東へ伸びて、感度が上がっている' },
+      { who:'長男', text:'さすがだな、ユイは。……俺も、早くユーマを見つけないと' },
+      { who:'父',   text:'噂では、次男は東へ向かっている。すれ違うなよ' },
+    ]
+  },
+  s7_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――商店の前。半分降りたシャッターが歪んで、店主が中に入れずにいる。' },
+      { who:'住民A', text:'だめだ、びくともしない……。薬だけでも取り出したいのに' },
+      { who:'長男', text:'見せてください。……枠が歪んでるだけです。無理に引くと崩れますよ。ユーマ、下を支えて' },
+      { who:'次男', text:'おう、任せろ！　……よいしょっと！' },
+      { who:'',     text:'――二人でシャッターを持ち上げ、店主が薬の箱を取り出した。' },
+      { who:'住民A', text:'ありがとう、本当に助かった……！' },
+    ]
+  },
+  s8_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 3（父・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'ノード一式、確認した？　小さいソーラーパネルが付いてるだろ' },
+      { who:'ユイ', text:'見ました。これで充電もできるんですね' },
+      { who:'店員', text:'ただし、灰が積もると発電しない。置いたら、パネルの向きと掃除だけ忘れるな' },
+      { who:'ユイ', text:'高さと、電源と、灰対策。……分かりました' },
+    ]
+  },
+  s8_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'観光客', text:'あの、すみません……。ツアーの皆とはぐれて、電話も通じなくて' },
+      { who:'ユイ',   text:'大丈夫ですよ。近くの避難所なら、私が案内できます。さっき通信で、場所を確認したばかりです' },
+      { who:'観光客', text:'本当ですか……！　ありがとうございます' },
+      { who:'ユイ',   text:'（中継が繋がると、街の情報が届く。届いた情報は、こうして人の役に立つんだ）' },
+      { who:'観光客', text:'あなたは、東へ？　気をつけてくださいね' },
+    ]
+  },
+  s9_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'ユイちゃん、二人の噂がまた入った。眼鏡と大柄の二人連れ、上野の商店街に入ったって' },
+      { who:'ユイ', text:'本当！？　もう、すぐそこなんだ' },
+      { who:'父',   text:'落ち着け、ユイ。合流するまでは、その場を動くな。網の感度も、そこが一番いい' },
+      { who:'ユイ', text:'分かった。ここで待つよ。……二人とも、早く来て' },
+    ]
+  },
+  s9_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――休憩所の前。水の入ったポリタンクを前に、住民が列を作っている。' },
+      { who:'住民B', text:'一人一つまでだよ。慌てないで、順番にな' },
+      { who:'次男', text:'タンク、重そうだな。オレが運ぶよ。子供と年寄りは先に座ってな' },
+      { who:'長男', text:'列はこっち側に寄せましょう。日陰に沿えば、灰も避けられます' },
+      { who:'ユイ', text:'次の配布は入谷の避難所でもあるそうです。通信で確認しました' },
+      { who:'住民B', text:'おお、兄ちゃん達も姉ちゃんも、よく気がつくなあ。助かるよ' },
+    ]
+  },
+  s10_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',       text:'――一軒の家の前。年配の女性が、灰に埋もれた玄関先で立ち往生していた。' },
+      { who:'おばあさん', text:'あらまあ、若い人達。すまないねえ、灰が積もって戸が開かなくて' },
+      { who:'次男',   text:'任せな、ばあちゃん。灰くらい、オレが掻き出すからよ' },
+      { who:'長男',   text:'ユーマ、塀のそばは避けて。ひびが入っている。……ユイ、隣の家に声をかけてきてくれ。様子を見に来てもらおう' },
+      { who:'ユイ',   text:'うん、すぐ行ってくる！' },
+      { who:'おばあさん', text:'ありがとうねえ。……東へ行くのかい？　気をつけるんだよ' },
+    ]
+  },
+  s10_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'おとー、オカーとは連絡ついた？　マッドシティは無事なの？' },
+      { who:'父',   text:'まだ直接はついていない。だが、向こうの避難所の情報は、人の伝言で少しずつ届いている' },
+      { who:'父',   text:'オカーは向こうで働いている。あの人のことだ、避難所で人を助ける側に回っているはずだ' },
+      { who:'長男', text:'分かりました。僕達が着けば、全部つながりますね' },
+    ]
+  },
+  s11_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg',
+    lines: [
+      { who:'',     text:'――避難所の壁一面の伝言板。家族へのメモが、所狭しと貼られている。' },
+      { who:'住民A', text:'ここに書けば、誰かが読んで、誰かが運んでくれる。携帯より遅いけど、確かだよ' },
+      { who:'次男', text:'お、小さいのが届いてないな。オレが貼ってやるよ。……何て書くんだ？' },
+      { who:'',     text:'――次男に抱え上げられた子が、一文字ずつ、家族へのメモを書き足した。' },
+      { who:'長男', text:'地区ごとに並べ替えましょう。探す人の目に、早く入るように' },
+      { who:'ユイ', text:'私達の網でも、この伝言を東へ運べるよ。紙と電波、両方で届けよう' },
+    ]
+  },
+  s11_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'西側のノードから続報。新宿方面は灰が一段と厚いって。風向きも変わってきた' },
+      { who:'ユイ', text:'風が変わると、こっちの灰も増える？' },
+      { who:'父',   text:'増えるだろうな。……それに、この空気の湿り気だ。雨の前触れかもしれん' },
+      { who:'長男', text:'雨と灰が一緒になると、道はもっと悪くなる。備えだけはしておきます' },
+    ]
+  },
+  s12_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――橋のたもと。荷車を引いた男性が、傷んだ橋を前に足を止めていた。' },
+      { who:'住民A', text:'対岸の親戚に、食料を届けたいんだがね。この坂と荷物じゃ、渡りきれるかどうか' },
+      { who:'次男', text:'坂はオレが押すよ。あんたは車の前を引いてな' },
+      { who:'長男', text:'路面のひびは右側が深い。左寄りを、まっすぐ進んでください' },
+      { who:'住民A', text:'助かるよ。……お礼にこれを。丈夫なロープだ。東の川で、役に立つかもしれん' },
+      { who:'ユイ', text:'ありがとうございます。橋の向こうで、親戚の方と会えますように' },
+    ]
+  },
+  s12_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'あれ……今、一瞬だけ、知らないノードが見えた。北東の方角から' },
+      { who:'店員', text:'北東？　北千住の避難所にも、誰かノードを立ててるのかもね' },
+      { who:'長男', text:'近づけば届くはずです。人のいる所に、網は伸びていくんですね' },
+      { who:'父',   text:'その通りだ。北千住で、確かめてくるといい' },
+    ]
+  },
+  s13_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',       text:'――避難所の入口わき。三毛猫が一匹、行き交う人をじっと眺めていた。' },
+      { who:'おばあさん', text:'この子はね、避難所が開く前からここにいるんだよ。皆の顔を、覚えてるみたいだねえ' },
+      { who:'次男',   text:'誰か来るたびに、耳が動くな。……言葉じゃねえけど、分かる気がする。見張り番だってよ' },
+      { who:'ユイ',   text:'ユーマ、猫と目が合ってる。気に入られたんじゃない？' },
+      { who:'長男',   text:'人も動物も、ここでは同じ避難者だな。……行こう、猫殿も見送ってくれている' },
+    ]
+  },
+  s13_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'アキバの仲間が、それぞれの地元へ中継を伸ばし始めたよ。網はあちこちに広がってる' },
+      { who:'ユイ', text:'こっちは東担当だね。……あ、今、東の遠くから、弱い信号を一瞬だけ拾った' },
+      { who:'長男', text:'金町の方角でしょうか。まだ届かなくても、向こうにも誰かいる' },
+      { who:'父',   text:'焦るな。まずは目の前の一歩だ。綾瀬を越えてから考えよう' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -842,7 +1096,9 @@ const STAGES = [
     intro:'s1_intro', clearMesh:'s1_clear_mesh', art:'assets/brother1-v5.png', sheet:'assets/brother1-sheet.png', ph:1.8,
     events:[
       { x:34, z:-1.2, kind:'mesh',  script:'s1_evt_mesh' },
+      { x:46, z:-1.2, kind:'mesh',  script:'s1_evt2_mesh' },
       { x:62, z: 1.6, kind:'talk',  script:'s1_evt_talk' },
+      { x:78, z: 1.6, kind:'talk',  script:'s1_evt2_talk' },
       { x:96, z: 0,   kind:'story', script:'s1_evt_story' },
     ],
     mid1:'長男「灰がすごいな……。富士山が、噴火したんだ」', mid2:'長男「あの明かり……休憩地点だ。もう少し」',
@@ -851,6 +1107,8 @@ const STAGES = [
     intro:'s2_intro', clearMesh:'s2_clear', art:'assets/brother2.png', sheet:'assets/brother2-sheet.png', ph:1.94, sky:0x77626e,
     events:[
       { x:40, z: 1.6, kind:'talk',  script:'s2_evt_talk' },
+      { x:56, z:-1.2, kind:'talk',  script:'s2_evt2_talk' },
+      { x:78, z: 1.6, kind:'talk',  script:'s2_evt3_talk' },
       { x:90, z: 0,   kind:'story', script:'s2_evt_story' },
     ],
     mid1:'次男「灰だらけじゃねえか……。富士山が噴火したってのか」', mid2:'次男「あの明かりだ。少し休んでいくか」',
@@ -859,7 +1117,9 @@ const STAGES = [
     intro:'s3_intro', clearMesh:'s3_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x8e8b7c,
     events:[
       { x:30, z:-1.2, kind:'mesh',  script:'s3_evt_mesh' },
+      { x:46, z:-1.2, kind:'mesh',  script:'s3_evt2_mesh' },
       { x:58, z: 1.6, kind:'talk',  script:'s3_evt_talk' },
+      { x:78, z:-1.2, kind:'talk',  script:'s3_evt2_talk' },
       { x:88, z: 0,   kind:'story', script:'s3_evt_story' },
     ],
     mid1:'ユイ「灰が舞ってる……。富士山、噴火したんだ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
@@ -868,7 +1128,9 @@ const STAGES = [
     intro:'s4_intro', clearMesh:'s4_clear_mesh', art:'assets/brother1-v5.png', sheet:'assets/brother1-sheet.png', ph:1.8, sky:0x8f8271,
     events:[
       { x:30, z:-1.2, kind:'mesh',  script:'s4_evt_mesh' },
+      { x:46, z:-1.2, kind:'mesh',  script:'s4_evt2_mesh' },
       { x:58, z: 1.6, kind:'talk',  script:'s4_evt_talk' },
+      { x:78, z: 1.6, kind:'talk',  script:'s4_evt2_talk' },
       { x:88, z: 0,   kind:'story', script:'s4_evt_story' },
     ],
     mid1:'長男「飯田橋はもうすぐだ。……灰、増えてきたな」', mid2:'長男「橋の向こうに明かりが見える。休憩地点だ」',
@@ -877,7 +1139,9 @@ const STAGES = [
     intro:'s5_intro', clearMesh:'s5_clear', art:'assets/brother2.png', sheet:'assets/brother2-sheet.png', ph:1.94, sky:0x6e5f63,
     events:[
       { x:32, z: 1.6, kind:'talk',  script:'s5_evt_dog' },
+      { x:46, z:-1.2, kind:'talk',  script:'s5_evt2_talk' },
       { x:58, z: 0,   kind:'story', script:'s5_evt_story' },
+      { x:72, z: 1.6, kind:'talk',  script:'s5_evt3_talk' },
       { x:86, z:-1.2, kind:'talk',  script:'s5_evt_child' },
     ],
     mid1:'次男「この辺の道は体が覚えてる。営業で何百回も走った」', mid2:'次男「あの明かりだ。少し休んでいくか」',
@@ -886,7 +1150,9 @@ const STAGES = [
     intro:'s6_intro', clearMesh:'s6_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x847e6d,
     events:[
       { x:30, z:-1.2, kind:'mesh',  script:'s6_evt_mesh' },
+      { x:46, z:-1.4, kind:'talk',  script:'s6_evt2_talk' },
       { x:58, z: 1.6, kind:'talk',  script:'s6_evt_talk' },
+      { x:78, z: 1.2, kind:'mesh',  script:'s6_evt2_mesh' },
       { x:86, z: 0,   kind:'story', script:'s6_evt_story' },
     ],
     mid1:'ユイ「中継を東へ伸ばす。私が、最初の走者だわ」', mid2:'ユイ「あの明かり、休憩地点だわ。もう少し」',
@@ -897,7 +1163,9 @@ const STAGES = [
     followToast:'次男が仲間に加わった',
     events:[
       { x:30, z: 1.6, kind:'talk',  script:'s7_evt_talk' },
+      { x:46, z:-1.4, kind:'mesh',  script:'s7_evt2_mesh' },
       { x:64, z: 0,   kind:'story', script:'s7_evt_story' },
+      { x:78, z: 1.2, kind:'talk',  script:'s7_evt2_talk' },
       { x:92, z:-1.2, kind:'mesh',  script:'s7_evt_mesh' },
     ],
     mid1:'長男「ユーマは、この先のどこかにいるはずだ」', mid2:'次男「トモーと一緒なら、百人力だな」',
@@ -906,7 +1174,9 @@ const STAGES = [
     intro:'s8_intro', clearMesh:'s8_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x7a7264,
     events:[
       { x:30, z: 1.4, kind:'talk',  script:'s8_evt_talk' },
+      { x:46, z:-1.4, kind:'mesh',  script:'s8_evt2_mesh' },
       { x:62, z: 0,   kind:'story', script:'s8_evt_story' },
+      { x:78, z: 1.2, kind:'talk',  script:'s8_evt2_talk' },
       { x:92, z:-1.4, kind:'mesh',  script:'s8_evt_mesh' },
     ],
     mid1:'ユイ「高い所、電源のある所。条件はそろってるはず」', mid2:'ユイ「感度が伸びた……！　東の空が見えてきた」',
@@ -918,7 +1188,9 @@ const STAGES = [
     followToast:'長男と次男が仲間に加わった',
     events:[
       { x:30, z: 1.4, kind:'talk',  script:'s9_evt_talk' },
+      { x:46, z:-1.4, kind:'mesh',  script:'s9_evt2_mesh' },
       { x:62, z: 0,   kind:'story', script:'s9_evt_story' },
+      { x:78, z: 1.2, kind:'talk',  script:'s9_evt2_talk' },
       { x:92, z:-1.4, kind:'mesh',  script:'s9_evt_mesh' },
     ],
     mid1:'ユイ「トモーとユーマ、もう近くまで来てるはず」', mid2:'ユイ「三人揃った。ここからが本番だね」',
@@ -930,7 +1202,9 @@ const STAGES = [
     followFromStart:true,
     events:[
       { x:30, z: 1.4, kind:'talk',  script:'s10_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s10_evt2_talk' },
       { x:62, z: 0,   kind:'story', script:'s10_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s10_evt2_mesh' },
       { x:92, z:-1.4, kind:'mesh',  script:'s10_evt_mesh' },
     ],
     mid1:'ユイ「三人で歩くと、足音がにぎやかだね」', mid2:'ユイ「入谷は抜けた。次は浅草だよ」',
@@ -942,7 +1216,9 @@ const STAGES = [
     followFromStart:true,
     events:[
       { x:30, z: 1.4, kind:'talk',  script:'s11_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s11_evt2_talk' },
       { x:62, z: 0,   kind:'story', script:'s11_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s11_evt2_mesh' },
       { x:92, z:-1.4, kind:'mesh',  script:'s11_evt_mesh' },
     ],
     mid1:'ユイ「浅草の避難所、もうすぐだよ」', mid2:'ユイ「お腹も満たされた。川まで行こう」',
@@ -954,7 +1230,9 @@ const STAGES = [
     followFromStart:true,
     events:[
       { x:30, z: 1.4, kind:'talk',  script:'s12_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s12_evt2_talk' },
       { x:62, z: 0,   kind:'story', script:'s12_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s12_evt2_mesh' },
       { x:92, z:-1.4, kind:'mesh',  script:'s12_evt_mesh' },
     ],
     mid1:'ユイ「橋が見えてきた……。思ったより、傷んでる」', mid2:'ユイ「渡れた……！　対岸だよ」',
@@ -966,7 +1244,9 @@ const STAGES = [
     followFromStart:true,
     events:[
       { x:30, z: 1.4, kind:'talk',  script:'s13_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s13_evt2_talk' },
       { x:62, z: 0,   kind:'story', script:'s13_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s13_evt2_mesh' },
       { x:92, z:-1.4, kind:'mesh',  script:'s13_evt_mesh' },
     ],
     mid1:'ユイ「避難所の明かりだ。少し休んでいこう」', mid2:'ユイ「カッパももらった。雨が来る前に進もう」',
