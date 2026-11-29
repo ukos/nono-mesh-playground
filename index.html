@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.12.1</div>
+    <div class="ver">MESH v5.13</div>
   </div>
 
   <!-- Stage select -->
@@ -1214,6 +1214,74 @@ const SCRIPTS = {
       { who:'ユイ', text:'届いた。途切れ途切れでも、声が届いたよ' },
     ]
   },
+
+  s16_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――雨は小降りになったが、端末の感度は、とうとう圏外を示した。メッシュの届かない区間に入ったのだ。' },
+      { who:'ユイ', text:'感度、ゼロ……。おとーとも、店員さんとも繋がらない' },
+      { who:'長男', text:'焦るな。地図は頭に入ってる。東へ進むだけなら、できる' },
+      { who:'次男', text:'……なあ、今の音。何か来る' },
+    ]
+  },
+  s16_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――泥の中を、小さな犬が駆けてきた。首に付けた筒には、避難所の印が付いている。' },
+      { who:'ユイ', text:'この子、北千住の避難所から来たんだ。伝言の犬だ' },
+      { who:'次男', text:'おい、こっちだ。……うん、大丈夫。怖くない、怖くない' },
+      { who:'',     text:'――犬は次男の前で止まり、小さく震えながらも、じっと東の方角を見つめた。' },
+    ]
+  },
+  s16_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――筒の中のメモには、こうあった。「この先の低い道は水没。北の高台を回れ。避難所より」' },
+      { who:'長男', text:'助かった……。この情報がなければ、低い道へ入ってた' },
+      { who:'ユイ', text:'メモだけじゃない。この子、さっきから北の方を気にしてる' },
+      { who:'次男', text:'……分かるんだ。言葉じゃないけど。あっちに行きたい、急いでるって。……何でか分からねえけど、オレには分かる' },
+      { who:'ユイ', text:'次男……？' },
+      { who:'次男', text:'気のせいかもな。でも、信じてみようぜ。この子の言い分を' },
+      { who:'',     text:'――三人は犬に先導され、高台への脇道に入った。犬は時々振り返り、三人が付いてくるのを確かめていた。' },
+    ]
+  },
+  s16_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'……た？　……聞こえたら、返事を……' },
+      { who:'ユイ', text:'店員さん！　聞こえる、やっと繋がった' },
+      { who:'父',   text:'無事か。……そちらへ、伝言は届いたか？' },
+      { who:'ユイ', text:'届いたよ、犬が運んできてくれた。低い道は水没だって' },
+      { who:'父',   text:'そうか。……生きた網に、助けられたな' },
+    ]
+  },
+  s16_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'長男', text:'空白域を抜けた。感度も戻ってきた' },
+      { who:'ユイ', text:'電子の網と、生きた網。どっちかだけじゃ、ここまで来れなかったね' },
+      { who:'父',   text:'ああ。……だが次男、お前のその「分かる」は、ただの勘ではなさそうだな' },
+      { who:'父',   text:'……いや、今はいい。先を急ぎなさい' },
+    ]
+  },
+  s16_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――伝言の犬は、三人の足元で立ち止まり、泥だらけの体を小さく震わせた。' },
+      { who:'次男', text:'こいつ、ずっと走ってきたんだ。……ほら、水だ。飲めよ' },
+      { who:'ユイ', text:'私達の大事な水だけど……ううん、いいの。この子の伝言に、助けられたんだもん' },
+      { who:'長男', text:'地図では、高台への脇道はこの先だ。犬が休んだら、出発しよう' },
+      { who:'',     text:'――犬は水を飲み干すと、東を向いて、短く一度だけ鳴いた。' },
+    ]
+  },
+  s16_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'送信テスト。空白域に入った。全員無事。犬の伝言で、高台へ迂回する' },
+      { who:'長男', text:'返信はないか。……やはり圏外だな' },
+      { who:'ユイ', text:'メッセージは端末に残した。感度が戻った瞬間に、まとめて届くはず' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -1405,6 +1473,20 @@ const STAGES = [
     ],
     mid1:'ユイ「前が見えない……。声を掛け合って行こう」', mid2:'ユイ「もう少しで抜けられるはず……！」',
     hit:'ユイ「っ……！　滑る、気をつけて」' },
+  { id:'s16', no:'STAGE 16', name:'動物の伝言', who:'ユイ＋長男＋次男', len:120,
+    intro:'s16_intro', clearMesh:'s16_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x61584d,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s16_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s16_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s16_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s16_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s16_evt_mesh' },
+    ],
+    mid1:'ユイ「感度ゼロ……。ここはメッシュが届かない」', mid2:'ユイ「あの子の伝言が、正しかったんだね」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -2143,6 +2225,10 @@ const WEATHERS = {
     { name:'雨と灰',     dur:28, intensity:0.80, speedMul:0.85 },
     { name:'雨と灰・強', dur:22, intensity:0.95, speedMul:0.80 },
     { name:'雨と灰',     dur:28, intensity:0.85, speedMul:0.85 } ]},
+  s16: { type:'rain', phases:[
+    { name:'小雨',       dur:28, intensity:0.30, speedMul:0.92 },
+    { name:'雨',         dur:24, intensity:0.42, speedMul:0.90 },
+    { name:'小雨',       dur:28, intensity:0.34, speedMul:0.92 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
