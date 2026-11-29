@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.56</div>
+    <div class="ver">MESH v5.57</div>
   </div>
 
   <!-- Stage select -->
@@ -5542,39 +5542,40 @@ function bgmEndingChord(G, t, ci) {
     fmBell(ctx, [G.delaySend], t + bt, mf(n + 12), { ratio: 5.43, index: 200, dur: 1.2, gain: .006 });
   }
 }
-/* インターミッション（避難所）：タンゴ（A minor。ハバネラの低音＋マルカート＋バンドネオン風リード） */
+/* インターミッション（避難所）：タンゴ（A major・速め。ハバネラの低音＋マルカート＋バンドネオン風リード） */
+const TANGO_BEAT = .78;
 const TANGO_CHORDS = [
-  { root: 45, tones: [57, 60, 64] }, { root: 45, tones: [57, 60, 64] },
+  { root: 45, tones: [57, 61, 64] }, { root: 45, tones: [57, 61, 64] },
   { root: 40, tones: [52, 56, 59, 62] }, { root: 40, tones: [52, 56, 59, 62] },
-  { root: 45, tones: [57, 60, 64] }, { root: 38, tones: [50, 53, 57] },
-  { root: 40, tones: [52, 56, 59, 62] }, { root: 45, tones: [57, 60, 64] },
+  { root: 45, tones: [57, 61, 64] }, { root: 38, tones: [50, 54, 57] },
+  { root: 40, tones: [52, 56, 59, 62] }, { root: 45, tones: [57, 61, 64] },
 ];
 const TANGO_MELODY = [
-  [[76, 0, 1], [74, 1, .5], [72, 1.5, .5], [71, 2, 1], [69, 3, 1]],
-  [[71, 0, 1], [72, 1, 1], [74, 2, 1], [76, 3, 1]],
+  [[76, 0, 1], [74, 1, .5], [73, 1.5, .5], [71, 2, 1], [69, 3, 1]],
+  [[71, 0, 1], [73, 1, 1], [74, 2, 1], [76, 3, 1]],
   [[80, 0, 1.5], [71, 1.5, .5], [76, 2, 2]],
   [[74, 0, 1], [71, 1, 1], [68, 2, 1], [71, 3, 1]],
-  [[69, 0, 1], [72, 1, 1], [76, 2, 1.5], [74, 3.5, .5]],
-  [[77, 0, 1.5], [76, 1.5, .5], [74, 2, 1], [69, 3, 1]],
-  [[71, 0, 1], [74, 1, 1], [80, 2, 1], [77, 3, 1]],
-  [[76, 0, .5], [74, .5, .5], [72, 1, .5], [71, 1.5, .5], [69, 2, 2]],
+  [[69, 0, 1], [73, 1, 1], [76, 2, 1.5], [74, 3.5, .5]],
+  [[78, 0, 1.5], [76, 1.5, .5], [74, 2, 1], [69, 3, 1]],
+  [[71, 0, 1], [74, 1, 1], [80, 2, 1], [78, 3, 1]],
+  [[76, 0, .5], [74, .5, .5], [73, 1, .5], [71, 1.5, .5], [69, 2, 2]],
 ];
 function bgmTangoChord(G, t, ci) {
-  const ctx = G.ctx, ch = TANGO_CHORDS[ci % 8], D = 4;
+  const ctx = G.ctx, ch = TANGO_CHORDS[ci % 8], D = 4 * TANGO_BEAT, B = TANGO_BEAT;
   for (const tone of ch.tones)
-    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2, index: 70, attack: 1.6, dur: D, gain: .013 });
-  fmVoice(ctx, [G.bus], t, mf(ch.root - 12), { ratio: 1, index: 40, attack: 1, dur: D, gain: .07 });
+    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2, index: 70, attack: 1.3, dur: D, gain: .013 });
+  fmVoice(ctx, [G.bus], t, mf(ch.root - 12), { ratio: 1, index: 40, attack: .8, dur: D, gain: .07 });
   const hab = [[0, 0], [.75, 0], [1, 7], [2, 0], [3, 7]];
-  for (const [bt, off] of hab) fmBell(ctx, [G.bus], t + bt, mf(ch.root + off), { ratio: 1, index: 240, dur: .34, gain: .105 });
-  for (const bt of [1, 3.5]) for (const tone of ch.tones) fmBell(ctx, [G.bus, G.verbSend], t + bt, mf(tone + 12), { ratio: 2, index: 200, dur: .18, gain: .02 });
+  for (const [bt, off] of hab) fmBell(ctx, [G.bus], t + bt * B, mf(ch.root + off), { ratio: 1, index: 240, dur: .34 * B, gain: .105 });
+  for (const bt of [1, 3.5]) for (const tone of ch.tones) fmBell(ctx, [G.bus, G.verbSend], t + bt * B, mf(tone + 12), { ratio: 2, index: 200, dur: .18 * B, gain: .02 });
   for (const [n, bt, len] of TANGO_MELODY[ci % 8])
-    fmLead(ctx, [G.bus, G.verbSend], t + bt, mf(n), { ratio: 3.01, index: 320, attack: .09, dur: len * .94, gain: .042 });
+    fmLead(ctx, [G.bus, G.verbSend], t + bt * B, mf(n), { ratio: 3.01, index: 320, attack: .09, dur: len * .94 * B, gain: .042 });
 }
 const BGM_TRACKS = {
   main: { dur: 8, schedule: bgmChord },
   opening: { dur: 6, schedule: bgmOpeningChord },
   ending: { dur: 4, schedule: bgmEndingChord },
-  intermission: { dur: 4, schedule: bgmTangoChord },
+  intermission: { dur: 4 * TANGO_BEAT, schedule: bgmTangoChord },
 };
 const BGM_SHELTER = new Set(['s11', 's13', 's24']);
 const BGM = { ctx: null, G: null, timer: null, nextT: 0, ci: 0, on: true, track: 'main', stageTrack: null, endingLatch: false };
