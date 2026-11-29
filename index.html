@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.2</div>
+    <div class="ver">MESH v5.3</div>
   </div>
 
   <!-- Stage select -->
@@ -621,9 +621,60 @@ const SCRIPTS = {
     type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
     lines: [
       { who:'長男', text:'全員、怪我なし。荷物も問題なし。このまま東へ行ける' },
-      { who:'次男', text:'よっしゃ、三人なら何とかなるだろ！' },
+      { who:'長男', text:'次男も「三人なら何とかなる」と言っている' },
       { who:'ユイ', text:'次は入谷方面。川のことは、着いてから考えよう' },
       { who:'父',   text:'頼んだぞ、三人とも。父さんはここで見ている' },
+    ]
+  },
+  s10_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――上野を発ち、入谷の住宅街へ。三人で歩く、最初の道。' },
+      { who:'ユイ', text:'住宅街に入ったね。灰、さっきより積もってる気がする' },
+      { who:'長男', text:'標識は読める。大通りを避けて、一本南の道を行こう。そっちが浅草への近道だ' },
+      { who:'次男', text:'地図は兄貴、足はオレ、通信はユイ。……いい布陣じゃねえか' },
+    ]
+  },
+  s10_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民A', text:'おや、三人も連れ立って。どこまで行くんだい？' },
+      { who:'ユイ', text:'浅草まで行きたいんです。この先の道、通れますか？' },
+      { who:'住民A', text:'大通りは倒れた看板で半分塞がってる。住宅街の中を抜ける方が早いよ' },
+      { who:'住民A', text:'浅草の避難所なら、食料も水もあるって聞いたよ。あんた達も寄っていくといい' },
+      { who:'長男', text:'助かります。……この辺りで困っている人はいますか' },
+      { who:'住民A', text:'それなら、角の家の前に倒れた標識があってね。女手じゃ動かせなくて' },
+    ]
+  },
+  s10_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――角の家。倒れた標識が道を塞ぎ、住民が途方に暮れていた。' },
+      { who:'次男', text:'よし、力仕事はオレに任せろ。せーの……っ！' },
+      { who:'長男', text:'待て、そっちから持ち上げると足場が崩れる。……こっち側、支点はここだ' },
+      { who:'次男', text:'お、軽い軽い！　兄貴の言う通りだわ' },
+      { who:'ユイ', text:'私、その間に向こうの家にも声をかけてくる。道が開いたって' },
+      { who:'住民A', text:'ありがとう、本当に助かったよ。……これ、お礼に持っていきなさい' },
+      { who:'',     text:'――住民から水とカッパを受け取った。灰まじりの雨が来ても、これで少しはましになる。' },
+      { who:'ユイ', text:'助け合いだね。私達も、浅草の避難所の場所を教えてもらえたし' },
+    ]
+  },
+  s10_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'入谷まで届いたね。そっちの様子はどう？' },
+      { who:'ユイ', text:'住宅街は思ったより落ち着いてる。人は助け合ってるよ' },
+      { who:'店員', text:'いいね、その情報が網の価値だ。浅草の避難所は食料の備蓄があるって、別のノードからも入ってる' },
+      { who:'長男', text:'灰が強くなってきた。感度も少し落ちている。中継の間隔、詰めた方がいいかもしれない' },
+      { who:'父',   text:'よく気づいたな。その調子で、目と耳を澄まして進め' },
+    ]
+  },
+  s10_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'長男', text:'入谷を抜けた。三人とも異常なし。次男も元気だ、と横で言っている' },
+      { who:'ユイ', text:'次は浅草。避難所で食料を分けてもらって、川の情報も集めよう' },
+      { who:'父',   text:'うむ。休める時に休め。道はまだ長いぞ' },
     ]
   },
 };
@@ -714,6 +765,18 @@ const STAGES = [
       { x:92, z:-1.4, kind:'mesh',  script:'s9_evt_mesh' },
     ],
     mid1:'ユイ「お兄ちゃん達、もう近くまで来てるはず」', mid2:'ユイ「三人揃った。ここからが本番だね」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s10', no:'STAGE 10', name:'入谷 ― 三人の第一歩', who:'ユイ＋長男＋次男', len:120,
+    intro:'s10_intro', clearMesh:'s10_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x766c57,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s10_evt_talk' },
+      { x:62, z: 0,   kind:'story', script:'s10_evt_story' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s10_evt_mesh' },
+    ],
+    mid1:'ユイ「三人で歩くと、足音がにぎやかだね」', mid2:'ユイ「入谷は抜けた。次は浅草だよ」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
@@ -1424,6 +1487,10 @@ const WEATHERS = {
     { name:'降灰',     dur:26, intensity:0.52, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.70, speedMul:1 },
     { name:'降灰',     dur:28, intensity:0.60, speedMul:1 } ]},
+  s10: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.55, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.72, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.62, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
@@ -1549,6 +1616,10 @@ async function startStage(stage){
            dirRow: 2, animT: 0, evPause: false, gateToastT: 0, time: 0, _cs: -1,
            fol: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 },
            fol2: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 }, puffT: 0 };
+  if (stage.followFromStart) {
+    if (W.follower) { game.fol.active = true; game.fol.x = -1.7; game.fol.z = 1.1; W.follower.visible = true; }
+    if (W.follower2) { game.fol2.active = true; game.fol2.x = -3.4; game.fol2.z = 2.2; W.follower2.visible = true; }
+  }
   renderHP(game.hp);
   resetWeather(stage);
   $('clock').textContent = '発生から ' + fmtHM(baseElapsed(stage.id));
