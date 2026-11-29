@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.17</div>
+    <div class="ver">MESH v5.18</div>
   </div>
 
   <!-- Stage select -->
@@ -1590,6 +1590,87 @@ const SCRIPTS = {
       { who:'店員', text:'約束だよ。三人の無事が、こっちの皆の願いなんだから' },
     ]
   },
+
+  s21_intro: {
+    type: 'talk', bg: 'assets/bg-river.jpg',
+    lines: [
+      { who:'',     text:'――朝。灰の晴れた川辺に、三人が立った。一晩休んだ体に、川風が冷たい。' },
+      { who:'ユイ', text:'おはよう、二人とも。……よく眠れた？' },
+      { who:'次男', text:'ぐっすりだ。……なあ、川、見たか？　朝の川は、夜よりずっと静かだぜ' },
+      { who:'長男', text:'ああ。水位も下がっている。……決めるなら、今の川を見てからだ' },
+      { who:'ユイ', text:'うん。行こう、橋の所まで' },
+    ]
+  },
+  s21_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民A', text:'あんた達、昨夜の若い衆だね。……橋、見たかい' },
+      { who:'ユイ', text:'これから見に行くんです。対岸に、私達の家があって' },
+      { who:'住民A', text:'道路の橋は、真ん中から落ちたよ。……線路の橋は残っちゃいるが、あれも途中が傷んでる' },
+      { who:'長男', text:'線路橋の傷みは、どの辺りですか' },
+      { who:'住民A', text:'半分より、少し先だね。……昔から言うんだよ。この川は、朝がいちばん穏やかだって' },
+      { who:'ユイ', text:'ありがとうございます。朝のうちに、決めます' },
+    ]
+  },
+  s21_evt_story: {
+    type: 'talk', bg: 'assets/bg-river.jpg',
+    lines: [
+      { who:'',     text:'――落ちた橋。道路橋は真ん中から崩れ落ち、鉄骨が水に突き刺さっていた。' },
+      { who:'ユイ', text:'……本当に、落ちてる' },
+      { who:'次男', text:'うわ……。これじゃ、車どころか人も通れねえ' },
+      { who:'長男', text:'……線路の橋は、架かっている。だが、見ろ。向こう三分の一、枕木が落ちて、レールが捻れている' },
+      { who:'ユイ', text:'途中までは行けても、渡り切れないってこと？' },
+      { who:'長男', text:'ああ。人は渡れない。……だが、途中まででも進めれば、泳ぐ距離は半分以下になる' },
+      { who:'次男', text:'二段構えってわけだ。橋の残骸を伝って、ダメな所から水に入る' },
+      { who:'長男', text:'ロープを三人で結ぶ。荷物は防水袋に入れて、浮き荷台に乗せて引く。……流れは朝のうちが穏やかだ。今、決めよう' },
+      { who:'ユイ', text:'……怖くないって言ったら、嘘になる。でも、ここまで来たんだ' },
+      { who:'次男', text:'決まりだな！　三人で泳いで渡る。オレが流れを見るぜ' },
+      { who:'長男', text:'先頭は俺だ。構造と流れは俺が読む。ユーマは真ん中で荷台を、ユイは最後尾で端末を守れ' },
+      { who:'ユイ', text:'うん。……三人で決めた。三人で越える' },
+    ]
+  },
+  s21_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'おとー、決めたよ。線路橋の残骸を途中まで伝って、そこから泳いで渡る' },
+      { who:'父',   text:'……二段構えか。悪くない判断だ' },
+      { who:'長男', text:'ロープを命綱にする。荷物は防水で守る。流れは、朝の穏やかなうちに' },
+      { who:'父',   text:'三人とも、泳ぎは達者だったな。……無理だけはするな。引き返す勇気も、持て' },
+      { who:'ユイ', text:'うん。……行ってきます、おとー' },
+      { who:'父',   text:'ああ。……向こう岸で、声を聞かせろ' },
+    ]
+  },
+  s21_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'これから線路橋に取り付くよ。ロープの結び、確認した' },
+      { who:'店員', text:'了解。網の皆が、成功を祈ってる' },
+      { who:'長男', text:'全員、足元注意。……行こう' },
+      { who:'父',   text:'……いい朝だ。行ってこい' },
+    ]
+  },
+  s21_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――川辺の木陰。長男がリュックを開け、荷物を確かめ始めた。' },
+      { who:'次男', text:'トモー、その袋、なんだ？' },
+      { who:'長男', text:'防水袋。非常持ち出しに入れてあった。……端末と大事な物は、これで守れる' },
+      { who:'ユイ', text:'さすが、おとー仕込みだね。……私の分も入れて' },
+      { who:'長男', text:'ああ。泳ぐことになっても、荷物だけは濡らさない工夫が要る' },
+      { who:'次男', text:'泳ぐ、か。……オレは平気だぜ。1キロくらい、余裕で泳げる' },
+      { who:'ユイ', text:'私もだよ。鍛えた脚、見せてあげる' },
+    ]
+  },
+  s21_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'川辺まで感度良好。金町の塔が、しっかり拾ってるよ' },
+      { who:'ユイ', text:'ありがとう。……ねえ、この先、川の向こうには中継がないよね' },
+      { who:'店員', text:'ああ。川を越えたら、しばらく網の外だ。……向こう岸にノードが立つまではね' },
+      { who:'長男', text:'承知した。越えたら、まず無事を知らせる。それまでは、待っていてくれ' },
+      { who:'店員', text:'任せな。アキバは、ずっと聞き耳を立ててる' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -1854,6 +1935,21 @@ const STAGES = [
     ],
     mid1:'ユイ「柴又……。川の音が、もう聞こえる」', mid2:'ユイ「明日、必ず越える。……今日は休もう」',
     hit:'ユイ「っ……！　瓦礫だわ、足元に気をつけて」' },
+  { id:'s21', no:'STAGE 21', name:'落ちた橋 ― 朝の川', who:'ユイ＋長男＋次男', len:120,
+    intro:'s21_intro', clearMesh:'s21_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x8a7f6a,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s21_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s21_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s21_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s21_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s21_evt_mesh' },
+    ],
+    mid1:'ユイ「朝の川……。水の音が、近い」', mid2:'ユイ「決めたよ。あとは、やるだけ」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -2612,6 +2708,10 @@ const WEATHERS = {
     { name:'夕凪',       dur:26, intensity:0.25, speedMul:1 },
     { name:'降灰・弱',   dur:24, intensity:0.30, speedMul:1 },
     { name:'夕凪',       dur:28, intensity:0.22, speedMul:1 } ]},
+  s21: { type:'ash', phases:[
+    { name:'朝の降灰',   dur:26, intensity:0.30, speedMul:1 },
+    { name:'降灰',       dur:24, intensity:0.38, speedMul:1 },
+    { name:'朝の降灰',   dur:28, intensity:0.32, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
