@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.0</div>
+    <div class="ver">MESH v5.1</div>
   </div>
 
   <!-- Stage select -->
@@ -878,21 +878,134 @@ function buildWorld(stage){
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun); scene.add(sun.target);
 
-  /* 地面（通り） */
-  const groundTex = makeCanvas(256, 256, (g,w,h) => {
+  /* 地面（通り）：均一なタイル繰り返しに見えないよう、大きめのテクスチャに
+     濃淡のムラ・ひび・骨材を描き込み、繰り返し間隔も広げる */
+  const groundTex = makeCanvas(512, 512, (g,w,h) => {
     g.fillStyle = '#4c4a46'; g.fillRect(0,0,w,h);
-    g.fillStyle = 'rgba(0,0,0,.16)';
-    for (let i=0;i<380;i++) g.fillRect(Math.random()*w, Math.random()*h, 3, 3);
-    g.strokeStyle = 'rgba(15,15,16,.5)'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(0, 40); g.lineTo(90,120); g.lineTo(150,90); g.lineTo(w,180); g.stroke();
-    g.fillStyle = 'rgba(210,205,195,.35)'; g.fillRect(0,0,w,10); g.fillRect(0,h-10,w,10);
+    const wrap9 = fn => { for (const ox of [-w,0,w]) for (const oy of [-h,0,h]) fn(ox, oy); };
+    /* 大きな濃淡ムラ（タイル境界をまたいでも継ぎ目が出ないよう wrap 描画） */
+    for (let i=0;i<42;i++) {
+      const x = Math.random()*w, y = Math.random()*h, r = 26 + Math.random()*80;
+      const dark = Math.random() < .55;
+      const a = .04 + Math.random()*.08;
+      wrap9((ox, oy) => {
+        const gr = g.createRadialGradient(x+ox, y+oy, 2, x+ox, y+oy, r);
+        gr.addColorStop(0, dark ? `rgba(18,17,15,${a})` : `rgba(198,192,180,${a})`);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(x+ox-r, y+oy-r, r*2, r*2);
+      });
+    }
+    /* 砂利・汚れの粒（大きさと濃さをばらつかせる） */
+    for (let i=0;i<2400;i++) {
+      const x = Math.random()*w, y = Math.random()*h;
+      const s = Math.random() < .85 ? 1 + Math.random()*2 : 3 + Math.random()*3;
+      const light = Math.random() < .3;
+      g.fillStyle = light ? `rgba(205,200,190,${.05 + Math.random()*.1})` : `rgba(0,0,0,${.06 + Math.random()*.13})`;
+      wrap9((ox, oy) => g.fillRect(x+ox, y+oy, s, s));
+    }
+    /* 骨材が剥き出しになった小さい斑点 */
+    for (let i=0;i<9;i++) {
+      const x = 30 + Math.random()*(w-60), y = 30 + Math.random()*(h-60);
+      for (let j=0;j<26;j++) {
+        g.fillStyle = `rgba(178,170,158,${.12 + Math.random()*.2})`;
+        g.fillRect(x + (Math.random()-.5)*22, y + (Math.random()-.5)*22, 1.6, 1.6);
+      }
+    }
+    /* ひび（端に寄せない。継ぎ目で不自然に繋がらないように） */
+    g.strokeStyle = 'rgba(14,14,15,.5)'; g.lineCap = 'round';
+    for (let i=0;i<6;i++) {
+      let x = 70 + Math.random()*(w-140), y = 70 + Math.random()*(h-140);
+      g.lineWidth = 1.2 + Math.random()*1.4;
+      g.beginPath(); g.moveTo(x, y);
+      const segs = 3 + Math.floor(Math.random()*3);
+      for (let s2=0;s2<segs;s2++) { x += (Math.random()-.5)*90; y += (Math.random()-.5)*90; g.lineTo(x, y); }
+      g.stroke();
+    }
   });
-  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(30, 6);
+  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(16, 4);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 80, 44),
     new THREE.MeshLambertMaterial({ map: groundTex }));
   ground.rotation.x = -Math.PI/2; ground.position.set(stage.len/2, 0, 0);
   ground.receiveShadow = true;
   scene.add(ground);
+
+  /* 地面の汚れデカール：ステージごとにランダム配置し、タイルの繰り返し感を消す */
+  if (!buildWorld._decalTex) {
+    const mkDecal = painter => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      painter(cv.getContext('2d'));
+      return new THREE.CanvasTexture(cv);
+    };
+    buildWorld._decalTex = {
+      ash: mkDecal(g => {
+        const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+        gr.addColorStop(0, 'rgba(206,200,188,0.85)'); gr.addColorStop(0.65, 'rgba(206,200,188,0.4)'); gr.addColorStop(1, 'rgba(206,200,188,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        g.fillStyle = 'rgba(160,154,144,0.35)';
+        for (let i=0;i<160;i++) g.fillRect(14 + Math.random()*100, 14 + Math.random()*100, 2, 2);
+      }),
+      stain: mkDecal(g => {
+        const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+        gr.addColorStop(0, 'rgba(16,15,14,0.8)'); gr.addColorStop(0.7, 'rgba(16,15,14,0.35)'); gr.addColorStop(1, 'rgba(16,15,14,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      }),
+      patch: mkDecal(g => {
+        g.fillStyle = 'rgba(52,50,47,0.9)'; g.fillRect(8, 8, 112, 112);
+        g.strokeStyle = 'rgba(20,19,18,0.9)'; g.lineWidth = 5; g.strokeRect(8, 8, 112, 112);
+        g.fillStyle = 'rgba(0,0,0,0.25)';
+        for (let i=0;i<200;i++) g.fillRect(12 + Math.random()*104, 12 + Math.random()*104, 2.4, 2.4);
+        g.fillStyle = 'rgba(190,184,172,0.16)';
+        for (let i=0;i<90;i++) g.fillRect(12 + Math.random()*104, 12 + Math.random()*104, 2, 2);
+      }),
+      manhole: mkDecal(g => {
+        g.fillStyle = 'rgba(30,29,28,0.95)';
+        g.beginPath(); g.arc(64, 64, 46, 0, Math.PI*2); g.fill();
+        g.strokeStyle = 'rgba(88,85,80,0.9)'; g.lineWidth = 5;
+        g.beginPath(); g.arc(64, 64, 40, 0, Math.PI*2); g.stroke();
+        g.fillStyle = 'rgba(96,93,88,0.8)';
+        for (let i=0;i<12;i++) { const a = i/12*Math.PI*2; g.fillRect(64 + Math.cos(a)*26 - 2, 64 + Math.sin(a)*26 - 2, 4, 4); }
+        g.fillRect(58, 58, 12, 12);
+      }),
+    };
+  }
+  {
+    const kinds = [
+      { tex: 'stain',   n: 11, sMin: 2.2, sMax: 6,   op: .34 },
+      { tex: 'ash',     n: 9,  sMin: 2.6, sMax: 6.5, op: .30 },
+      { tex: 'patch',   n: 5,  sMin: 1.7, sMax: 3.2, op: .8 },
+      { tex: 'manhole', n: 3,  sMin: .95, sMax: 1.2, op: .9 },
+    ];
+    let di = 0;
+    for (const k of kinds) {
+      for (let i = 0; i < k.n; i++) {
+        const s = k.sMin + Math.random() * (k.sMax - k.sMin);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s * (k.tex === 'ash' ? .62 : 1)),
+          new THREE.MeshBasicMaterial({ map: buildWorld._decalTex[k.tex], transparent: true,
+            opacity: k.op * (0.7 + Math.random() * .5), depthWrite: false }));
+        m.rotation.x = -Math.PI/2; m.rotation.z = Math.random() * Math.PI;
+        m.position.set(2 + Math.random() * (stage.len - 4), .012 + (di % 6) * .0025, (Math.random()*12.4 - 4.6));
+        m.renderOrder = 1;
+        scene.add(m);
+        di++;
+      }
+    }
+    /* 中央線（破線）：擦れて所々消えた白線 */
+    const lineTex = makeCanvas(256, 32, (g,w,h) => {
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = 'rgba(216,211,201,.55)'; g.fillRect(6, 11, 118, 10);
+      g.globalCompositeOperation = 'destination-out';
+      for (let i=0;i<130;i++) g.fillRect(Math.random()*w, 9 + Math.random()*14, 2 + Math.random()*4, 2 + Math.random()*3);
+      g.globalCompositeOperation = 'source-over';
+    });
+    lineTex.wrapS = THREE.RepeatWrapping; lineTex.repeat.set(Math.round((stage.len + 40) / 9), 1);
+    const centerLine = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 40, .34),
+      new THREE.MeshBasicMaterial({ map: lineTex, transparent: true, opacity: .55, depthWrite: false }));
+    centerLine.rotation.x = -Math.PI/2;
+    centerLine.position.set(stage.len/2, .011, .4);
+    centerLine.renderOrder = 1;
+    scene.add(centerLine);
+  }
 
   /* 富士山と噴煙（遠景） */
   const fujiTex = makeCanvas(512, 256, (g,w,h) => {
