@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.55</div>
+    <div class="ver">MESH v5.56</div>
   </div>
 
   <!-- Stage select -->
@@ -3230,8 +3230,10 @@ const NAMES = { '住民A':'住民', '住民B':'住民' };
 let dlgResolve = null;
 function playScript(key){
   const sc = SCRIPTS[key];
+  if (key === 'opening_mesh') bgmSetTrack('opening');
+  if (key === 's29_clear') { bgmSetTrack('ending'); BGM.endingLatch = true; }
   return new Promise(res => {
-    dlgResolve = res;
+    dlgResolve = () => { res(); bgmSetTrack(bgmAutoTrack()); };
     if (sc.type === 'mesh') playMesh(sc); else playTalk(sc);
   });
 }
@@ -4817,6 +4819,9 @@ function updateWeather(dt, playing){
 
 async function startStage(stage){
   show(null);
+  BGM.endingLatch = false;
+  BGM.stageTrack = BGM_SHELTER.has(stage.id) ? 'intermission' : 'main';
+  bgmSetTrack(BGM.stageTrack);
   if (stage.intro) await playScript(stage.intro);
   const W = buildWorld(stage);
   $('hud').classList.add('on'); $('touchUI').classList.add('on');
@@ -5235,13 +5240,14 @@ async function clearStage(){
   banner('到着', g.stage.name + '　クリア　' + fmtMS(t) + (isBest ? '　★最速' : ''), 2200);
   await new Promise(r => setTimeout(r, 1400));
   if (g.stage.clearMesh) await playScript(g.stage.clearMesh);
+  bgmToMenu();
   renderSelect(); show('selectScreen');
 }
 function failStage(){
   const g = game; if (!g || g.over) return; g.over = true;
   endStage();
   banner('力尽きた……', 'タップでステージ選択へ', 2600);
-  const back = () => { removeEventListener('pointerdown', back); renderSelect(); show('selectScreen'); };
+  const back = () => { removeEventListener('pointerdown', back); bgmToMenu(); renderSelect(); show('selectScreen'); };
   setTimeout(() => addEventListener('pointerdown', back), 600);
 }
 
@@ -5398,7 +5404,10 @@ function bgmGraph(ctx) {
   const fb = ctx.createGain(); fb.gain.value = .34; delay.connect(fb); fb.connect(delay);
   const delayOut = ctx.createGain(); delayOut.gain.value = .5; delay.connect(delayOut); delayOut.connect(master);
   const delaySend = ctx.createGain(); delaySend.connect(delay);
-  return { ctx, master, bus, verbSend, delaySend };
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  return { ctx, master, bus, verbSend, delaySend, noiseBuf, windGain: null };
 }
 function bgmWind(G) {
   const ctx = G.ctx, len = 2 * ctx.sampleRate;
@@ -5413,6 +5422,7 @@ function bgmWind(G) {
   const lfo2 = ctx.createOscillator(); lfo2.frequency.value = .043;
   const lfo2G = ctx.createGain(); lfo2G.gain.value = .018; lfo2.connect(lfo2G); lfo2G.connect(g.gain);
   src.connect(bp); bp.connect(g); g.connect(G.master);
+  G.windGain = g;
   src.start(); lfo.start(); lfo2.start();
 }
 function bgmChord(G, t, ci) {
@@ -5437,7 +5447,151 @@ function bgmChord(G, t, ci) {
       fmBell(ctx, [G.delaySend, G.verbSend], t + times[i] + (i * 37 % 10) / 20, mf(n), { ratio: 5.43, index: 260, dur: 2.8, gain: .015 });
   });
 }
-const BGM = { ctx: null, G: null, timer: null, nextT: 0, ci: 0, on: true };
+function fmBrass(ctx, outs, t, freq, o) {
+  const { index = 520, dur = 1, gain = .05, attack = .08 } = o || {};
+  const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq;
+  const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = freq;
+  const mg = ctx.createGain();
+  mg.gain.setValueAtTime(index * .25, t);
+  mg.gain.exponentialRampToValueAtTime(index, t + attack);
+  mg.gain.exponentialRampToValueAtTime(Math.max(1, index * .3), t + dur);
+  mod.connect(mg); mg.connect(car.frequency);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + attack);
+  g.gain.setValueAtTime(gain, Math.max(t + attack, t + dur - .12));
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  car.connect(g); for (const d of outs) g.connect(d);
+  car.start(t); mod.start(t); car.stop(t + dur + .1); mod.stop(t + dur + .1);
+}
+function fmLead(ctx, outs, t, freq, o) {
+  const { ratio = 2, index = 240, dur = 1, gain = .045, attack = .12 } = o || {};
+  const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq;
+  const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = freq * ratio;
+  const mg = ctx.createGain();
+  mg.gain.setValueAtTime(Math.max(1, index * .4), t);
+  mg.gain.exponentialRampToValueAtTime(index, t + attack);
+  mg.gain.exponentialRampToValueAtTime(Math.max(1, index * .45), t + dur);
+  mod.connect(mg); mg.connect(car.frequency);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + attack);
+  g.gain.setValueAtTime(gain, Math.max(t + attack, t + dur - .09));
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  car.connect(g); for (const d of outs) g.connect(d);
+  car.start(t); mod.start(t); car.stop(t + dur + .1); mod.stop(t + dur + .1);
+}
+function noiseHit(G, t, o) {
+  const { dur = .07, gain = .015, freq = 5200 } = o || {};
+  const ctx = G.ctx;
+  const src = ctx.createBufferSource(); src.buffer = G.noiseBuf;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = .9;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(bp); bp.connect(g); g.connect(G.bus);
+  src.start(t); src.stop(t + dur + .05);
+}
+/* オープニング：ゴジラ風の不安（Dm―Dm―Ebm―Dm。重いブラスのモチーフ＋半音のうなり＋ティンパニ風パルス） */
+const OPEN_CHORDS = [38, 38, 39, 38];
+function bgmOpeningChord(G, t, ci) {
+  const ctx = G.ctx, root = OPEN_CHORDS[ci % 4], D = 6;
+  fmVoice(ctx, [G.bus], t, mf(root - 12), { ratio: 1, index: 70, attack: 2, dur: D, gain: .16 });
+  fmVoice(ctx, [G.bus, G.verbSend], t, mf(root + 12), { ratio: 2, index: 60, attack: 3, dur: D, gain: .012 });
+  fmVoice(ctx, [G.bus, G.verbSend], t, mf(root + 13), { ratio: 2, index: 60, attack: 3.5, dur: D, gain: .012 });
+  const motif = [[0, 0, 2.3], [2.5, 0, .75], [3.5, 0, .75], [4.5, 6, 1.1]];
+  for (const [bt, off, len] of motif) {
+    fmBrass(ctx, [G.bus, G.verbSend], t + bt, mf(root + off), { dur: len, gain: .055, index: 520 });
+    fmBrass(ctx, [G.bus], t + bt, mf(root + off - 12), { dur: len, gain: .04, index: 380 });
+  }
+  for (const bt of [0, 1.5, 3, 4.5]) fmBell(ctx, [G.bus], t + bt, mf(root - 12), { ratio: 1, index: 260, dur: .5, gain: .09 });
+  if (ci % 2 === 1) fmBell(ctx, [G.delaySend, G.verbSend], t + 3.2, mf(root + 30), { ratio: 5.43, index: 240, dur: 2.4, gain: .011 });
+}
+/* エンディング：重厚だが明るい行進曲（F major。メロディ＋オムパパ＋スネア風チック） */
+const END_CHORDS = [
+  { root: 41, tones: [53, 57, 60, 64] }, { root: 36, tones: [48, 52, 55, 59] },
+  { root: 38, tones: [50, 53, 57, 60] }, { root: 34, tones: [46, 50, 53, 57] },
+  { root: 41, tones: [53, 57, 60, 64] }, { root: 36, tones: [48, 52, 55, 59] },
+  { root: 41, tones: [53, 57, 60, 64] }, { root: 41, tones: [53, 57, 60, 65] },
+];
+const END_MELODY = [
+  [[65, 0, 1], [69, 1, 1], [72, 2, 1], [69, 3, 1]],
+  [[67, 0, 1], [64, 1, 1], [67, 2, 1], [72, 3, 1]],
+  [[74, 0, 1], [72, 1, 1], [69, 2, 1], [65, 3, 1]],
+  [[74, 0, 1.5], [70, 1.5, .5], [74, 2, 2]],
+  [[77, 0, 1], [76, 1, 1], [74, 2, 1], [72, 3, 1]],
+  [[74, 0, 1], [71, 1, 1], [72, 2, 2]],
+  [[69, 0, 1], [72, 1, 1], [77, 2, 1], [81, 3, 1]],
+  [[79, 0, 1], [77, 1, 3]],
+];
+function bgmEndingChord(G, t, ci) {
+  const ctx = G.ctx, ch = END_CHORDS[ci % 8], D = 4;
+  for (const tone of ch.tones) {
+    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2, index: 90, attack: 1.1, dur: D, gain: .02, detune: -3 });
+    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2.01, index: 70, attack: 1.4, dur: D, gain: .02, detune: 3 });
+  }
+  fmVoice(ctx, [G.bus], t, mf(ch.root), { ratio: 1, index: 50, attack: .8, dur: D, gain: .09 });
+  fmBell(ctx, [G.bus], t, mf(ch.root), { ratio: 1, index: 220, dur: .5, gain: .11 });
+  fmBell(ctx, [G.bus], t + 2, mf(ch.root + 7), { ratio: 1, index: 220, dur: .5, gain: .1 });
+  for (const bt of [1, 3]) {
+    for (const tone of ch.tones) fmBell(ctx, [G.bus], t + bt, mf(tone), { ratio: 2, index: 160, dur: .22, gain: .016 });
+    noiseHit(G, t + bt, { gain: .014, freq: 5200 });
+  }
+  for (const [n, bt, len] of END_MELODY[ci % 8]) {
+    fmLead(ctx, [G.bus, G.verbSend], t + bt, mf(n), { ratio: 2, index: 240, dur: len * .96, gain: .05 });
+    fmBell(ctx, [G.delaySend], t + bt, mf(n + 12), { ratio: 5.43, index: 200, dur: 1.2, gain: .006 });
+  }
+}
+/* インターミッション（避難所）：タンゴ（A minor。ハバネラの低音＋マルカート＋バンドネオン風リード） */
+const TANGO_CHORDS = [
+  { root: 45, tones: [57, 60, 64] }, { root: 45, tones: [57, 60, 64] },
+  { root: 40, tones: [52, 56, 59, 62] }, { root: 40, tones: [52, 56, 59, 62] },
+  { root: 45, tones: [57, 60, 64] }, { root: 38, tones: [50, 53, 57] },
+  { root: 40, tones: [52, 56, 59, 62] }, { root: 45, tones: [57, 60, 64] },
+];
+const TANGO_MELODY = [
+  [[76, 0, 1], [74, 1, .5], [72, 1.5, .5], [71, 2, 1], [69, 3, 1]],
+  [[71, 0, 1], [72, 1, 1], [74, 2, 1], [76, 3, 1]],
+  [[80, 0, 1.5], [71, 1.5, .5], [76, 2, 2]],
+  [[74, 0, 1], [71, 1, 1], [68, 2, 1], [71, 3, 1]],
+  [[69, 0, 1], [72, 1, 1], [76, 2, 1.5], [74, 3.5, .5]],
+  [[77, 0, 1.5], [76, 1.5, .5], [74, 2, 1], [69, 3, 1]],
+  [[71, 0, 1], [74, 1, 1], [80, 2, 1], [77, 3, 1]],
+  [[76, 0, .5], [74, .5, .5], [72, 1, .5], [71, 1.5, .5], [69, 2, 2]],
+];
+function bgmTangoChord(G, t, ci) {
+  const ctx = G.ctx, ch = TANGO_CHORDS[ci % 8], D = 4;
+  for (const tone of ch.tones)
+    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2, index: 70, attack: 1.6, dur: D, gain: .013 });
+  fmVoice(ctx, [G.bus], t, mf(ch.root - 12), { ratio: 1, index: 40, attack: 1, dur: D, gain: .07 });
+  const hab = [[0, 0], [.75, 0], [1, 7], [2, 0], [3, 7]];
+  for (const [bt, off] of hab) fmBell(ctx, [G.bus], t + bt, mf(ch.root + off), { ratio: 1, index: 240, dur: .34, gain: .105 });
+  for (const bt of [1, 3.5]) for (const tone of ch.tones) fmBell(ctx, [G.bus, G.verbSend], t + bt, mf(tone + 12), { ratio: 2, index: 200, dur: .18, gain: .02 });
+  for (const [n, bt, len] of TANGO_MELODY[ci % 8])
+    fmLead(ctx, [G.bus, G.verbSend], t + bt, mf(n), { ratio: 3.01, index: 320, attack: .09, dur: len * .94, gain: .042 });
+}
+const BGM_TRACKS = {
+  main: { dur: 8, schedule: bgmChord },
+  opening: { dur: 6, schedule: bgmOpeningChord },
+  ending: { dur: 4, schedule: bgmEndingChord },
+  intermission: { dur: 4, schedule: bgmTangoChord },
+};
+const BGM_SHELTER = new Set(['s11', 's13', 's24']);
+const BGM = { ctx: null, G: null, timer: null, nextT: 0, ci: 0, on: true, track: 'main', stageTrack: null, endingLatch: false };
+function bgmSetTrack(name) {
+  if (!BGM_TRACKS[name]) name = 'main';
+  BGM.track = name;
+  if (BGM.G && BGM.G.windGain && BGM.ctx) {
+    const w = { main: .045, opening: .06, ending: .012, intermission: .01 }[name];
+    BGM.G.windGain.gain.setTargetAtTime(w, BGM.ctx.currentTime, .8);
+  }
+}
+function bgmAutoTrack() {
+  if (BGM.stageTrack) return BGM.stageTrack;
+  if (game && game.stage) return BGM_SHELTER.has(game.stage.id) ? 'intermission' : 'main';
+  return BGM.endingLatch ? 'ending' : 'main';
+}
+function bgmToMenu() { BGM.stageTrack = null; bgmSetTrack(BGM.endingLatch ? 'ending' : 'main'); }
 try { BGM.on = localStorage.getItem('mesh-bgm') !== 'off'; } catch (e) {}
 function bgmStart() {
   if (!BGM.on) return;
@@ -5447,7 +5601,8 @@ function bgmStart() {
   bgmWind(BGM.G);
   BGM.nextT = ctx.currentTime + .1; BGM.ci = 0;
   BGM.timer = setInterval(() => {
-    while (BGM.nextT < ctx.currentTime + 1.4) { bgmChord(BGM.G, BGM.nextT, BGM.ci++); BGM.nextT += BGM_DUR; }
+    const tr = BGM_TRACKS[BGM.track] || BGM_TRACKS.main;
+    while (BGM.nextT < ctx.currentTime + 1.4) { tr.schedule(BGM.G, BGM.nextT, BGM.ci++); BGM.nextT += tr.dur; }
   }, 200);
 }
 function bgmSetOn(on) {
@@ -5476,8 +5631,8 @@ $('btnStart').onclick = async () => {
   }
   renderSelect(); show('selectScreen');
 };
-$('btnContinue').onclick = () => { renderSelect(); show('selectScreen'); };
-$('btnBackTitle').onclick = () => show('titleScreen');
+$('btnContinue').onclick = () => { bgmToMenu(); renderSelect(); show('selectScreen'); };
+$('btnBackTitle').onclick = () => { BGM.endingLatch = false; BGM.stageTrack = null; bgmSetTrack('main'); show('titleScreen'); };
 $('btnReset').onclick = () => {
   if (confirm('セーブデータを消しますか？')) {
     save = { cleared: [], times: {}, events: {}, net: {}, hidden: [] }; persist(); renderSelect();
