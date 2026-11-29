@@ -59,6 +59,11 @@
   .slotbtn img.slotimg { width:46px; height:46px; border-radius:9px; object-fit:cover; background:#14161c; flex:none; }
   .catchip { display:inline-flex; align-items:center; gap:6px; margin:2px 8px 2px 0; white-space:nowrap; }
   .catchip img { width:30px; height:30px; border-radius:6px; object-fit:cover; background:#14161c; }
+  .catlabel { font-size:12px; font-weight:800; letter-spacing:.1em; color:#67ea94; margin:10px 0 6px; }
+  .catgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .catcell { display:flex; flex-direction:column; align-items:center; gap:5px; background:#262a35; border:1px solid #3a3f4d; border-radius:10px; padding:8px 4px 7px; }
+  .catcell img, .catcell .noimg { width:44px; height:44px; border-radius:8px; object-fit:cover; background:#14161c; }
+  .catcell .cn { font-size:11px; color:#e8e6df; text-align:center; line-height:1.35; }
   .netinfo { font-size:13px; color:#e8e6df; background:#232833; border:1px solid #3a3f4d; border-radius:12px; padding:11px 14px; margin-top:4px; line-height:1.7; }
   .netinfo .dim { color:#9aa1ab; }
   #mapScreen .foot { margin-top:14px; width:min(92vw,430px); }
@@ -139,7 +144,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.43</div>
+    <div class="ver">MESH v5.44</div>
   </div>
 
   <!-- Stage select -->
@@ -2994,8 +2999,16 @@ function renderNetPanel(){
     h += '<button class="slotbtn" data-slot="' + i + '"><span class="sl">' + NET_SLOTS[i].name + '（+' + NET_SLOTS[i].bonus + '）</span>' +
       (c ? (c.img ? '<img class="slotimg" src="' + c.img + '" alt="">' : '') + c.name + '［届く' + c.range + '］' : '<span class="emp">（空き）タップで配置</span>') + '</button>';
   });
-  h += '<div class="netinfo"><span class="dim">手持ち（タップで枠を切り替え）： ' +
-    (netAvailable().length ? netAvailable().map(c => '<span class="catchip">' + (c.img ? '<img src="' + c.img + '" alt="">' : '') + c.name + '</span>').join('') : 'なし') + '</span></div>';
+  const av = netAvailable();
+  h += '<div class="netinfo"><span class="dim">手持ち（タップで枠を切り替え）</span>';
+  if (!av.length) h += '<br><span class="dim">なし</span>';
+  ['機器', '動物'].forEach(kind => {
+    const cs = av.filter(c => c.kind === kind);
+    if (!cs.length) return;
+    h += '<div class="catlabel">' + kind + '</div><div class="catgrid">' +
+      cs.map(c => '<span class="catcell">' + (c.img ? '<img src="' + c.img + '" alt="">' : '<span class="noimg"></span>') + '<span class="cn">' + c.name + '</span></span>').join('') + '</div>';
+  });
+  h += '</div>';
   HIDDEN_EVENTS.forEach(ev => {
     if (!netLinked(ev.gap)) return;
     if ((save.hidden || []).includes(ev.id)) h += '<div class="netinfo">隠しイベント「' + ev.label + '」達成済み</div>';
