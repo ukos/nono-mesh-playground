@@ -136,7 +136,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.34</div>
+    <div class="ver">MESH v5.35</div>
   </div>
 
   <!-- Stage select -->
@@ -3437,7 +3437,7 @@ function buildWorld(stage){
 
   /* プレイヤー（8シート歩行アニメ。読めなければ単体アート→仮スプライト） */
   const player = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true, color: 0xbcb6ad }));
+    new THREE.MeshBasicMaterial({ map: brotherTexture(), transparent:true, alphaTest:.45, color: 0xbcb6ad }));
   player.scale.set(.75, 1.4, 1);
   player.position.set(0, .7, 0); scene.add(player);
   if (stage.sheet) {
@@ -3470,7 +3470,7 @@ function buildWorld(stage){
   /* 追従キャラ（合流ステージ用。必須イベント完了で出現し、プレイヤーを追う。最大2人） */
   const mkFollower = spec => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ transparent:true, color: 0xbcb6ad }));
+      new THREE.MeshBasicMaterial({ transparent:true, alphaTest:.45, color: 0xbcb6ad }));
     m.scale.set(spec.ph * (176/224), spec.ph, 1);
     const sev = (stage.events || []).find(e => e.kind === 'story');
     m.position.set(sev ? sev.x + 2 : 0, spec.ph / 2, sev ? sev.z : 0);
