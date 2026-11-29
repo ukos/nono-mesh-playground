@@ -139,7 +139,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.42</div>
+    <div class="ver">MESH v5.43</div>
   </div>
 
   <!-- Stage select -->
@@ -2871,19 +2871,19 @@ const NET_BASE = { s3: 3, s8: 3, s13: 3, s19: 3, s24: 3, s29: 2 };
 const NET_BASE_NAME = { s3: 'AKIBA-01', s8: '屋上の中継ノード', s13: '避難所の拠点ノード', s19: '金町の中継ノード', s24: '避難所の屋上ノード', s29: '実家の受信機' };
 const NET_SLOTS = [ { name: '高所', bonus: 1 }, { name: '地面', bonus: 0 } ];
 const CARRIERS = [
-  { id: 'cp_tomo', name: 'Cardputer（トモ）', kind: '機器', range: 2, unlock: 's1', note: 'トモの端末。標準的な届き方' },
+  { id: 'cp_tomo', name: 'Cardputer（トモ）', kind: '機器', range: 2, unlock: 's1', note: 'トモの端末。標準的な届き方' , img: 'assets/icon-cardputer.png' },
   { id: 'shiba',   name: '柴犬',             kind: '動物', range: 2, unlock: 's2', note: 'ついて回る犬。近くの様子を聞いて回る' , img: 'assets/portrait-shiba.png' },
-  { id: 'cp_yui',  name: 'Cardputer（ユイ）', kind: '機器', range: 2, unlock: 's3', note: 'ユイの端末。標準的な届き方' },
-  { id: 'rak',     name: '中継ノード（RAK）', kind: '機器', range: 3, unlock: 's6', note: '御徒町で託された中継ノード。よく届く' },
+  { id: 'cp_yui',  name: 'Cardputer（ユイ）', kind: '機器', range: 2, unlock: 's3', note: 'ユイの端末。標準的な届き方' , img: 'assets/icon-cardputer.png' },
+  { id: 'rak',     name: '中継ノード（RAK）', kind: '機器', range: 3, unlock: 's6', note: '御徒町で託された中継ノード。よく届く' , img: 'assets/icon-node.png' },
   { id: 'crow',    name: 'カラス',           kind: '動物', range: 2, unlock: 's10', note: '街の観察者。高い所から様子を見て回る' , img: 'assets/portrait-crow.png' },
   { id: 'pug',     name: 'パグ',             kind: '動物', range: 2, unlock: 's11', note: '避難所で出会った犬。人懐っこく、近所の話を集める' , img: 'assets/portrait-pug.png' },
   { id: 'husky',   name: 'シベリアンハスキー', kind: '動物', range: 2, unlock: 's13', note: '大きな避難所で出会った犬。大きくて頼りになる' , img: 'assets/portrait-husky.png' },
   { id: 'pigeon',  name: '鳩',               kind: '動物', range: 3, unlock: 's16', note: '伝言筒を付けた鳩。遠くの地域まで伝言を届ける' , img: 'assets/portrait-pigeon.png' },
-  { id: 'node2',   name: '予備ノード（避難所）', kind: '機器', range: 3, unlock: 's24', note: '対岸の避難所で託された予備の中継ノード。よく届く' },
+  { id: 'node2',   name: '予備ノード（避難所）', kind: '機器', range: 3, unlock: 's24', note: '対岸の避難所で託された予備の中継ノード。よく届く' , img: 'assets/icon-node.png' },
   { id: 'pigeon2', name: '対岸の鳩',           kind: '動物', range: 2, unlock: 's24', note: '対岸の避難所で伝言を運ぶ鳩。川を越えて届ける' },
   { id: 'calico',  name: '三毛猫',             kind: '動物', range: 2, unlock: 's27', note: '避難所の見守り役の猫。住宅地の様子を見て回る' , img: 'assets/portrait-calico.png' },
   { id: 'dog2',    name: '丘の犬',             kind: '動物', range: 2, unlock: 's27', note: '丘の住宅地で出会った犬。三毛猫と一緒に見回りをしている' },
-  { id: 'cp_spare', name: '父の予備端末',       kind: '機器', range: 3, unlock: 's29', note: '実家にあった父の予備の端末。アンテナが長く、よく届く' },
+  { id: 'cp_spare', name: '父の予備端末',       kind: '機器', range: 3, unlock: 's29', note: '実家にあった父の予備の端末。アンテナが長く、よく届く' , img: 'assets/icon-spare.png' },
 ];
 const HIDDEN_EVENTS = [
   { id: 'hev_parts',  gap: 2,  label: '配達 ― アキバの部品を飯田橋へ' },
