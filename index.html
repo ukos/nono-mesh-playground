@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.54</div>
+    <div class="ver">MESH v5.55</div>
   </div>
 
   <!-- Stage select -->
@@ -4962,6 +4962,33 @@ function stepGame(dt){
         g.z += dir * sp * dt * .85;
         g.z = Math.max(Z_MIN, Math.min(Z_MAX, g.z));
       }
+    }
+  }
+  /* 陥没・亀裂は実際に通れない（2026-11-30 ユーザー決定）：瓦礫と同じ押し出しで塞ぐ */
+  for (const d of g.W.dips || []) {
+    const dx = g.x - d.x, dz = g.z - d.z, dist = Math.hypot(dx, dz);
+    if (dist < d.r && dist > .001) {
+      g.x = d.x + dx / dist * d.r; g.z = d.z + dz / dist * d.r;
+      if (moving && Math.abs(dz) < d.r * .8) {
+        const dir = dz !== 0 ? Math.sign(dz) : (d.z > 0 ? -1 : 1);
+        g.z += dir * sp * dt * .85;
+        g.z = Math.max(Z_MIN, Math.min(Z_MAX, g.z));
+      }
+    }
+  }
+  for (const c of g.W.cracks || []) {
+    let best = null;
+    for (const seg of [[c.x1, c.z1, c.x2, c.z2], [c.x2, c.z2, c.x3, c.z3]]) {
+      const vx = seg[2] - seg[0], vz = seg[3] - seg[1], wx = g.x - seg[0], wz = g.z - seg[1];
+      const t = Math.max(0, Math.min(1, (wx * vx + wz * vz) / (vx * vx + vz * vz)));
+      const px = seg[0] + vx * t, pz = seg[1] + vz * t;
+      const dd = Math.hypot(g.x - px, g.z - pz);
+      if (!best || dd < best.d) best = { d: dd, px, pz };
+    }
+    if (best && best.d < c.edge && best.d > .001) {
+      g.x = best.px + (g.x - best.px) / best.d * c.edge;
+      g.z = best.pz + (g.z - best.pz) / best.d * c.edge;
+      g.z = Math.max(Z_MIN, Math.min(Z_MAX, g.z));
     }
   }
   /* 落下物 */
