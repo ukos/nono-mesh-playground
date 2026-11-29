@@ -157,7 +157,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.48</div>
+    <div class="ver">MESH v5.49</div>
   </div>
 
   <!-- Stage select -->
@@ -3942,7 +3942,42 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks };
+  /* 全体マップで配置した動物は、この地域のフィールドにも姿を出す（2026-11-29 ユーザー案）。
+     機器の担い手は出さない（ユーザー決定）。高所枠も地面枠も同じく地面に並べる最小構成。
+     小さな当たり判定つき（瓦礫と同じ押し出しに相乗りする） */
+  const ANIMAL_BODY = { shiba:['assets/shiba.png',.78], pug:['assets/pug.png',.55], husky:['assets/husky.png',.95],
+    calico:['assets/calico.png',.5], crow:['assets/crow.png',.42], pigeon:['assets/pigeon.png',.38],
+    pigeon2:['assets/pigeon2.png',.38], dog2:['assets/dog2.png',.72] };
+  const animals = [];
+  {
+    let n = 0;
+    netPlacedAt(stage.id).forEach(cid => {
+      const spec = cid && ANIMAL_BODY[cid];
+      if (!spec) return;
+      const [srcA, ah] = spec;
+      let ax = 5.2 + n * 1.8; const az = n % 2 === 0 ? -2.1 : 2.2;
+      while (rubbles.some(r => Math.hypot(r.x - ax, r.z - az) < r.r + .8)) ax += 1.3;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshLambertMaterial({ transparent:true, alphaTest:.45 }));
+      m.position.set(ax, ah / 2, az);
+      m.scale.set(ah, ah, 1);
+      m.visible = false;
+      scene.add(m);
+      new THREE.TextureLoader().load(srcA, tex => {
+        m.material.map = tex; m.material.needsUpdate = true;
+        m.visible = true;
+        m.scale.set(ah * tex.image.width / tex.image.height, ah, 1);
+        m.castShadow = true;
+        m.customDepthMaterial = new THREE.MeshDepthMaterial({
+          depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
+      });
+      animals.push({ mesh: m, x: ax, z: az });
+      rubbles.push({ x: ax, z: az, r: .34 });
+      n++;
+    });
+  }
+
+  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks, animals };
 }
 
 function toast(text, ms){
@@ -4514,6 +4549,7 @@ function stepGame(dt){
   faceCam(g.W.player);
   faceCam(g.W.follower);
   faceCam(g.W.follower2);
+  for (const a of g.W.animals || []) faceCam(a.mesh);
   $('distBar').style.width = Math.max(0, Math.min(100, g.x / st.len * 100)) + '%';
   /* イベントオブジェクト（浮遊・回転・接触で発動） */
   const tNow = performance.now() * .001;
