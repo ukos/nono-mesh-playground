@@ -114,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v4.2</div>
+    <div class="ver">MESH v4.3</div>
   </div>
 
   <!-- Stage select -->
@@ -866,12 +866,12 @@ function buildWorld(stage){
         heap.position.set(x + bw/2, 0, -5.4); scene.add(heap);
       }
     }
-    /* 手前側は低い倒壊壁だけ（視界を塞がない高さ。カメラより手前には置かない） */
+    /* 手前側は低い倒壊壁だけ（視界を塞がない高さ） */
     if (Math.random() < .55) {
-      const wh = .5 + Math.random()*.4, ww = 3 + Math.random()*3;
+      const wh = .9 + Math.random()*.7, ww = 3 + Math.random()*3;
       const wgeo = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, .8),
         new THREE.MeshLambertMaterial({ color: 0x6a655c }));
-      wgeo.position.set(x + 2, wh/2, 9.8);
+      wgeo.position.set(x + 2, wh/2, 8.8);
       wgeo.rotation.y = (Math.random()-.5)*.2;
       wgeo.castShadow = true; wgeo.receiveShadow = true;
       scene.add(wgeo);
@@ -1346,8 +1346,10 @@ function endStage(){
 }
 
 /* カメラ前方向（XZ）と画面右方向。クォータービューを約20°浅くし横向き寄りにした角度に合わせる */
-const CAM_FX = 0, CAM_FZ = -1;
+const CAM_FX = 0.9205, CAM_FZ = -0.3907;
 const CAM_RX = -CAM_FZ, CAM_RZ = CAM_FX;
+/* 通りの深さ方向の移動範囲。奥（-z）は建物の前面と倒壊瓦礫の山、手前（+z）は低い倒壊壁のラインが実質の端 */
+const Z_MIN = -4.6, Z_MAX = 7.6;
 /* 向きセクターのヒステリシス（境界でのチラつき＝キョロキョロ防止） */
 function sectorOf(ang){
   const d = (ang * 180/Math.PI + 360) % 360; // 0=E, 90=S, 180=W, 270=N
@@ -1395,9 +1397,9 @@ function stepGame(dt){
     g.animT += dt * (dash ? 11 : 7.5);
   }
   g.x = Math.max(-2, Math.min(st.len + 1.5, g.x));
-  g.z = Math.max(-4.6, Math.min(4.6, g.z));
+  g.z = Math.max(Z_MIN, Math.min(Z_MAX, g.z));
   /* 通りの端で下（手前）方向が塞がれたら、はみ出し分を右（進行方向）へ逃がす */
-  if (ix > 0.25 && Math.abs(g.z) >= 4.6 && mz * g.z > 0) g.x += Math.abs(mz) * sp * dt * .55;
+  if (ix > 0.25 && g.z >= Z_MAX && mz > 0) g.x += Math.abs(mz) * sp * dt * .55;
   /* 瓦礫との当たり（押し出し＋滑りで、正面からでも回り込める） */
   for (const r of g.W.rubbles) {
     const dx = g.x - r.x, dz = g.z - r.z, d = Math.hypot(dx, dz);
@@ -1406,7 +1408,7 @@ function stepGame(dt){
       if (moving && Math.abs(dz) < r.r * .8) {
         const dir = dz !== 0 ? Math.sign(dz) : (r.z > 0 ? -1 : 1);
         g.z += dir * sp * dt * .85;
-        g.z = Math.max(-4.6, Math.min(4.6, g.z));
+        g.z = Math.max(Z_MIN, Math.min(Z_MAX, g.z));
       }
     }
   }
@@ -1506,8 +1508,8 @@ function stepGame(dt){
   g.shake = Math.max(0, g.shake - dt);
   const sx = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
   const sy = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
-  camera.position.set(g.x + 1.5 + sx, 9.8 + sy, 16 + g.z * .5);
-  camera.lookAt(g.x + 1.5, 1.0, g.z * .5);
+  camera.position.set(g.x - 12.1 + sx, 9.8 + sy, 6.6 + g.z * .5);
+  camera.lookAt(g.x + 3.5, 1.0, g.z * .5);
   /* 太陽（影）もプレイヤーに追随させる */
   if (g.W.sun) {
     g.W.sun.position.set(g.x - 26, 17, 14 + g.z * .5);
