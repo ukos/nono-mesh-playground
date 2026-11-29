@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.19</div>
+    <div class="ver">MESH v5.20</div>
   </div>
 
   <!-- Stage select -->
@@ -1747,6 +1747,82 @@ const SCRIPTS = {
       { who:'店員', text:'渡り切ったら、真っ先に声を聞かせて。それが、皆への返事だ' },
     ]
   },
+
+  s23_intro: {
+    type: 'talk', bg: 'assets/bg-river.jpg',
+    lines: [
+      { who:'',     text:'――水の中。冷たさが、灰の匂いを洗い流していく。流れは、思ったより速かった。' },
+      { who:'ユイ', text:'つ、冷たい……！　でも、泳げる。大丈夫' },
+      { who:'次男', text:'よし、その調子だ！　ロープ、たるませるなよ' },
+      { who:'長男', text:'流れに逆らうな。体を斜めに。……向こう岸の、赤い屋根を目印にしろ' },
+      { who:'ユイ', text:'うん。……行くよ、二人とも' },
+    ]
+  },
+  s23_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'次男', text:'ははっ、どうだ！　オレ達、結構速いんじゃねえか？' },
+      { who:'ユイ', text:'ユーマ、喋ると水が入るよ……！　でも、ほんと、進んでる' },
+      { who:'長男', text:'荷台、安定してる。端末も無事だ。……このまま行けば――' },
+      { who:'',     text:'――その時、流れが変わった。川の中ほど、見えない渦が三人を下流へ引いた。' },
+      { who:'ユイ', text:'っ……！　流れ、強くなってる……！' },
+    ]
+  },
+  s23_evt_story: {
+    type: 'talk', bg: 'assets/bg-river.jpg',
+    lines: [
+      { who:'',     text:'――鳥の示した上流側。流れは、確かに緩んだ。だが、最後の深みが残っていた。' },
+      { who:'ユイ', text:'あと少し……！　あと少しで、岸が……！' },
+      { who:'',     text:'――大きな波が荷台を叩いた。防水袋が跳ね、ユイの端末が水を被る。画面が、消えた。' },
+      { who:'ユイ', text:'端末……！　おとーの端末が……！' },
+      { who:'次男', text:'端末は後だ！　ユイ、岸だ、掴め！' },
+      { who:'長男', text:'ロープを引け、ユーマ！　俺は荷台を押す。……今だ！' },
+      { who:'',     text:'――次男の腕が、三人と荷台を、最後の流れから引き上げた。手のひらに、岸の草の感触があった。' },
+      { who:'ユイ', text:'着いた……。向こう岸に、着いた……！' },
+      { who:'次男', text:'はは……ははは！　渡った！　オレ達、川を渡ったぞ！' },
+      { who:'長男', text:'……ああ。渡った。……全員、無事だ' },
+    ]
+  },
+  s23_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'聞こえた！　長男、ユイ！　川の向こうから、届いてるよ！' },
+      { who:'ユイ', text:'店員さん……！　あ、私の端末、今ついた。乾いたら、息を吹き返したみたい' },
+      { who:'店員', text:'よかった……！　アキバ中が、息を詰めて聞いてたんだからな' },
+      { who:'父',   text:'……よくやった。三人とも、よく渡った' },
+      { who:'ユイ', text:'おとー！　渡ったよ、私達。……マッドシティ側に、着いたよ' },
+      { who:'父',   text:'ああ。……あとは、家までだ。気をつけて、帰ってこい' },
+    ]
+  },
+  s23_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'川越え、完了。マッドシティ側に到着したよ' },
+      { who:'店員', text:'了解！　この報せ、網の皆に流すね。……おかえり、って言っていい？' },
+      { who:'長男', text:'ああ。……ただいま、だな' },
+      { who:'父',   text:'……おかえり。待っているからな' },
+    ]
+  },
+  s23_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――頭上を、一羽の鳥が横切った。白い首を伸ばし、川の上流側へ、低く飛んでいく。' },
+      { who:'次男', text:'……待て。あの鳥……上流側に、逃げた' },
+      { who:'ユイ', text:'ユーマ？　どうしたの' },
+      { who:'次男', text:'分かるんだ。あいつ、水の緩い方を知ってる。……トモー、上流側に寄せろ！　あっちが浅くて、緩い！' },
+      { who:'長男', text:'……鳥の飛ぶ先か。よし、信じよう。上流側へ、三人で寄る' },
+      { who:'ユイ', text:'（ユーマの力……。今度は、川で私達を助けてくれる）' },
+    ]
+  },
+  s23_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'長男', text:'こちら長男。……聞こえるか。川を渡った。全員、無事だ' },
+      { who:'長男', text:'……返事がない。感度が弱いのか、届いていないのか' },
+      { who:'ユイ', text:'私の端末、水を被って……画面がつかない。ごめん、おとーの端末なのに' },
+      { who:'長男', text:'気にするな。岸で乾かせば、直るかもしれない。……まずは、岸に上がろう' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -2041,6 +2117,21 @@ const STAGES = [
     ],
     mid1:'ユイ「レールの上を、一歩ずつ……」', mid2:'ユイ「向こう岸が、見えてきた……！」',
     hit:'ユイ「っ……！　足元、滑る……！」' },
+  { id:'s23', no:'STAGE 23', name:'川越え ― 後編', who:'ユイ＋長男＋次男', len:120,
+    intro:'s23_intro', clearMesh:'s23_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x968b78,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s23_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s23_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s23_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s23_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s23_evt_mesh' },
+    ],
+    mid1:'ユイ「流れに逆らうな、斜めに……！」', mid2:'ユイ「あと少し……！　岸はすぐそこ……！」',
+    hit:'ユイ「っ……！　流れが、強い……！」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -2807,6 +2898,10 @@ const WEATHERS = {
     { name:'降灰',       dur:26, intensity:0.35, speedMul:1 },
     { name:'降灰・弱',   dur:24, intensity:0.30, speedMul:1 },
     { name:'降灰',       dur:28, intensity:0.34, speedMul:1 } ]},
+  s23: { type:'ash', phases:[
+    { name:'降灰',       dur:26, intensity:0.30, speedMul:1 },
+    { name:'晴れ間',     dur:24, intensity:0.24, speedMul:1 },
+    { name:'降灰・弱',   dur:28, intensity:0.28, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
