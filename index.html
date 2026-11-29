@@ -51,6 +51,8 @@
   /* ---------- Dialogue ---------- */
   #dlgScreen { justify-content:flex-end; z-index:20; pointer-events:none; }
   #dlgBg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  #dlgImgWrap { position:relative; z-index:2; width:min(88vw,560px); margin:0 auto 10px; padding:5px; background:#e8ecf2; border-radius:16px; box-shadow:0 0 0 1px #454b5a, 0 10px 24px rgba(0,0,0,.5); pointer-events:none; }
+  #dlgImg { display:block; width:100%; max-height:32vh; object-fit:cover; border-radius:11px; }
   #dlgBox { position:relative; z-index:2; }
   #dlgBustWrap { position:relative; z-index:2; width:min(94vw,640px); margin:0 auto; pointer-events:none; }
   #dlgBust { display:block; height:min(30vh,290px); width:auto; margin-left:6px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
@@ -117,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.7</div>
+    <div class="ver">MESH v5.8</div>
   </div>
 
   <!-- Stage select -->
@@ -132,6 +134,7 @@
   <!-- Dialogue -->
   <div class="screen" id="dlgScreen">
     <img id="dlgBg" alt="">
+    <div id="dlgImgWrap" style="display:none"><img id="dlgImg" alt=""></div>
     <div id="dlgBustWrap" style="display:none"><img id="dlgBust" alt=""></div>
     <div id="dlgBox">
       <img id="dlgFace" alt="" style="display:none">
@@ -328,7 +331,7 @@ const SCRIPTS = {
     lines: [
       { who:'',     text:'――電気街の電子部品店。シャッターは半分降りているが、中に人の気配がある。' },
       { who:'ユイ', text:'あの……開いてますか？　この端末、電波が弱くて' },
-      { who:'店員', text:'ん？　……って、それ Meshtastic の端末じゃん！　しかもカード型！' },
+      { who:'店員', text:'ん？　……って、それ Meshtastic の端末じゃん！　しかもカード型！', img:'assets/ev-parts.jpg' },
       { who:'ユイ', text:'え、知ってるんですか？　おとーにもらった実験機で……' },
       { who:'店員', text:'知ってるも何も、俺はこの店でノード立ててる側。……あ、君のそのキーホルダー、信号機の擬人化キャラだろ？' },
       { who:'ユイ', text:'えっ、分かります！？　マイナーなのに……！' },
@@ -517,10 +520,10 @@ const SCRIPTS = {
   s7_evt_story: {
     type: 'talk', bg: 'assets/bg-street.jpg',
     lines: [
-      { who:'',     text:'――路地の向こうから、犬の鳴き声。瓦礫を駆け上がり、一匹の犬が飛び出してきた。' },
+      { who:'',     text:'――路地の向こうから、犬の鳴き声。瓦礫を駆け上がり、一匹の犬が飛び出してきた。', img:'assets/ev-dog-rubble.jpg' },
       { who:'長男', text:'この犬……どこかで――' },
       { who:'次男', text:'おい、待てって！　勝手に走るな――って、オニー！？' },
-      { who:'長男', text:'次男……！　無事だったか！' },
+      { who:'長男', text:'ユーマ……！　無事だったか！' },
       { who:'次男', text:'オニーこそ！　この犬な、俺をずっとこっちへ引っ張ってきやがった。まるでオニーの所へ、案内するみたいに' },
       { who:'長男', text:'……そうか。この犬が、俺たちを会わせたんだな' },
       { who:'次男', text:'へへ。動物には、昔から好かれるんだよな。……よし、ここからは二人だ。ユイを迎えに行こうぜ' },
@@ -566,7 +569,7 @@ const SCRIPTS = {
       { who:'',     text:'――ビルの屋上。給水タンクと室外機の間から、灰に煙る街と、遠く富士の噴煙が見える。' },
       { who:'ユイ', text:'ここなら見通しは最高。でも、機材をタンクの台座に固定していいのかな……長男に聞いてみよう' },
       { who:'長男', text:'（通信）そのタンクはコンクリートの基礎に直結してるはずだ。台座に置くのは正解。室外機の横は振動があるから避けて' },
-      { who:'ユイ', text:'さすが、建物のことは長男だね。……よし、固定完了。電源も確保。スイッチ、オン！' },
+      { who:'ユイ', text:'さすが、建物のことはオニーだね。……よし、固定完了。電源も確保。スイッチ、オン！', img:'assets/ev-relay-rooftop.jpg' },
       { who:'ユイ', text:'（ピッ、と小さなランプが緑に点いた。――繋がった！）' },
     ]
   },
@@ -756,7 +759,7 @@ const SCRIPTS = {
   s12_evt_story: {
     type: 'talk', bg: 'assets/bg-street.jpg',
     lines: [
-      { who:'',     text:'――横断開始。まずユイが渡り、対岸を確保する。' },
+      { who:'',     text:'――横断開始。まずユイが渡り、対岸を確保する。', img:'assets/ev-bridge.jpg' },
       { who:'ユイ', text:'対岸、着いたよ！　こっちは大丈夫。次、長男！' },
       { who:'長男', text:'……行く。真ん中は、踏む場所を選んで――' },
       { who:'',     text:'――その時、余震。橋が小さく軋み、三人が息を呑んだ。' },
@@ -764,7 +767,7 @@ const SCRIPTS = {
       { who:'次男', text:'最後はオレだ。……うおっ、真ん中、思ったより沈むな！' },
       { who:'ユイ', text:'ユーマ、急がないで！　いつもの足で、一歩ずつ！' },
       { who:'次男', text:'……着いた！　はは、渡り切ったぞ、三人とも！' },
-      { who:'',     text:'――小さな川越えは終わった。だが東には、橋の落ちた大きな川が待っている。' },
+      { who:'',     text:'――小さな川越えは終わった。だが東には、橋の落ちた大きな川が待っている。', img:'' },
     ]
   },
   s12_evt_mesh: {
@@ -939,9 +942,14 @@ function playTalk(sc){
   show('dlgScreen');
   const bg = $('dlgBg');
   if (sc.bg) { bg.src = sc.bg; bg.style.display = 'block'; } else { bg.style.display = 'none'; }
+  const iw = $('dlgImgWrap'), im = $('dlgImg');
+  iw.style.display = 'none';
   let i = 0;
   const render = () => {
     const ln = sc.lines[i];
+    if (ln.img) { im.src = ln.img; iw.style.display = 'block'; }
+    else if (ln.img === '') { iw.style.display = 'none'; }
+    else if (i === 0 && sc.img) { im.src = sc.img; iw.style.display = 'block'; }
     $('dlgName').textContent = ln.who ? (NAMES[ln.who] || ln.who) : '　';
     $('dlgName').style.color = ln.who ? '#67ea94' : '#454b5a';
     $('dlgText').textContent = ln.text;
