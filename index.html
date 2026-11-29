@@ -72,6 +72,19 @@
   .stagebtn:disabled { opacity:.42; cursor:default; }
   #selectScreen .foot { margin-top:auto; width:min(92vw,430px); }
   #btnBackTitle { text-align:center; }
+  #btnSettings { text-align:center; margin-bottom:10px; }
+
+  /* ---------- Settings (camera) ---------- */
+  #settingsScreen { background:linear-gradient(180deg,#1d2029,#14161c); padding:22px 18px; justify-content:flex-start; overflow-y:auto; }
+  #settingsScreen h2 { font-size:21px; letter-spacing:.18em; margin:8px 0 4px; }
+  #settingsScreen .hint { font-size:13px; color:#9aa1ab; margin-bottom:12px; }
+  #settingsScreen .foot { margin-top:auto; width:min(92vw,430px); }
+  #pvCanvas { width:min(92vw,430px); height:auto; border-radius:10px; background:#0e1013; }
+  .sliderRow { display:flex; align-items:center; gap:10px; width:min(92vw,430px); margin:9px 0; font-size:14px; }
+  .sliderRow label { width:6.4em; color:#cfd4da; text-align:left; }
+  .sliderRow input { flex:1; accent-color:#67ea94; }
+  .sliderRow span { width:2.8em; text-align:right; color:#9aa1ab; font-variant-numeric:tabular-nums; }
+  #camReset { margin:12px 0 4px; }
 
   /* ---------- Dialogue ---------- */
   #dlgScreen { justify-content:flex-end; z-index:20; pointer-events:none; }
@@ -144,7 +157,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.46</div>
+    <div class="ver">MESH v5.47</div>
   </div>
 
   <!-- Stage select -->
@@ -153,7 +166,7 @@
     <div class="hint">帰る場所は、東のマッドシティ。</div>
     <div id="stageList"></div>
     <div class="hint" id="totalTime" style="margin-top:10px"></div>
-    <div class="foot"><button class="btn sub" id="btnMap">全体マップ（情報ネットワーク）</button><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
+    <div class="foot"><button class="btn sub" id="btnMap">全体マップ（情報ネットワーク）</button><button class="btn sub" id="btnSettings">設定（カメラ・視点）</button><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
   </div>
 
   <!-- Overall map / information network -->
@@ -163,6 +176,18 @@
     <div id="mapWrap"><div id="mapSvg"></div></div>
     <div id="netPanel"></div>
     <div class="foot"><button class="btn sub" id="btnMapBack">←　ステージ選択へ</button></div>
+  </div>
+
+  <!-- Settings (camera / viewpoint, same spec as HD-2D lite) -->
+  <div class="screen" id="settingsScreen">
+    <h2>設定</h2>
+    <div class="hint">カメラ・視点（プレビューは設定中の視点で表示されます）</div>
+    <canvas id="pvCanvas" width="600" height="380"></canvas>
+    <div class="sliderRow"><label>距離</label><input type="range" id="camDist" min="5" max="14" step="0.1"><span id="camDistV"></span></div>
+    <div class="sliderRow"><label>高さ</label><input type="range" id="camHeight" min="3" max="12" step="0.1"><span id="camHeightV"></span></div>
+    <div class="sliderRow"><label>角度（注視点）</label><input type="range" id="camLook" min="0" max="4" step="0.05"><span id="camLookV"></span></div>
+    <button class="btn sub" id="camReset">カメラを初期値に戻す</button>
+    <div class="foot"><button class="btn sub" id="btnSettingsBack">←　ステージ選択へ</button></div>
   </div>
 
   <!-- Dialogue -->
@@ -3026,6 +3051,72 @@ function renderNetPanel(){
   }));
 }
 $('btnMap').onclick = () => { renderMap(); renderNetPanel(); show('mapScreen'); };
+
+/* 設定画面：カメラ・視点（HD-2D lite と同じ仕様。プレビュー付き） */
+let pvRenderer = null, pvScene = null, pvCam = null, pvChar = null;
+function buildPreview() {
+  if (pvRenderer) return;
+  pvRenderer = new THREE.WebGLRenderer({ canvas: $('pvCanvas'), antialias: true });
+  pvRenderer.setSize(600, 380, false);
+  pvRenderer.shadowMap.enabled = true; pvRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  pvRenderer.toneMapping = THREE.ACESFilmicToneMapping; pvRenderer.toneMappingExposure = 0.92;
+  pvScene = new THREE.Scene();
+  pvScene.background = new THREE.Color(0x9a917e).multiplyScalar(0.8);
+  pvScene.fog = new THREE.Fog(new THREE.Color(0x9a917e).multiplyScalar(0.8), 26, 78);
+  pvScene.add(new THREE.HemisphereLight(0xe2dac8, 0x45413a, 0.52));
+  const sun = new THREE.DirectionalLight(0xffd9a8, 1.05);
+  sun.position.set(-26, 17, 14); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -20; sun.shadow.camera.right = 20; sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
+  pvScene.add(sun); pvScene.add(sun.target);
+  const gtex = makeCanvas(256, 256, (g2, w, h) => {
+    g2.fillStyle = '#57534b'; g2.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { const v = 70 + Math.random() * 40 | 0; g2.fillStyle = `rgba(${v},${v - 3},${v - 10},.5)`; g2.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  });
+  gtex.wrapS = gtex.wrapT = THREE.RepeatWrapping; gtex.repeat.set(10, 5);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 44), new THREE.MeshLambertMaterial({ map: gtex }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; pvScene.add(ground);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(60, .02, .18), new THREE.MeshLambertMaterial({ color: 0xb9b4a6 }));
+  line.position.set(4, .012, 0); pvScene.add(line);
+  const btex = [buildingTexture('#6b6259', .12, 7), buildingTexture('#565a60', .05, 23), buildingTexture('#4c4f55', .04, 41)];
+  [[-9, 9], [-2.5, 13], [4.5, 10], [11, 15]].forEach(([bx, bh], i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(6, bh, 6), new THREE.MeshLambertMaterial({ map: btex[i % 3] }));
+    b.position.set(bx, bh / 2, -9.5); b.castShadow = true; b.receiveShadow = true; pvScene.add(b);
+  });
+  const heap = debrisPile(1.7); heap.position.set(4.2, 0, -3.4); pvScene.add(heap);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.2, .8), new THREE.MeshLambertMaterial({ color: 0x6a655c }));
+  wall.position.set(2.5, .6, 5.2); wall.castShadow = true; wall.receiveShadow = true; pvScene.add(wall);
+  pvChar = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshLambertMaterial({ transparent: true, alphaTest: .45 }));
+  pvChar.scale.set(1.41, 1.8, 1); pvChar.position.set(0, .9, 0); pvChar.castShadow = true;
+  pvScene.add(pvChar);
+  new THREE.TextureLoader().load('assets/brother1-sheet.png', tex => {
+    tex.repeat.set(1 / 3 - .008, 1 / 8 - .006);
+    tex.offset.set(.004, 1 - 1 / 8 + .003);
+    pvChar.material.map = tex; pvChar.material.needsUpdate = true;
+    pvChar.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
+    renderPreview();
+  });
+  pvCam = new THREE.PerspectiveCamera(48, 600 / 380, .1, 400);
+}
+function renderPreview() {
+  if (!pvRenderer || !pvCam) return;
+  pvCam.position.set(CAM_DIRX * CAMSET.dist, CAMSET.height, CAM_DIRZ * CAMSET.dist);
+  pvCam.lookAt(3.5, CAMSET.look, 0);
+  if (pvChar) pvChar.rotation.y = Math.atan2(pvCam.position.x, pvCam.position.z);
+  pvRenderer.render(pvScene, pvCam);
+}
+function syncCamUI() {
+  const set = (id, v, vid) => { $(id).value = v; $(vid).textContent = Number(v).toFixed(1); };
+  set('camDist', CAMSET.dist, 'camDistV'); set('camHeight', CAMSET.height, 'camHeightV'); set('camLook', CAMSET.look, 'camLookV');
+  renderPreview();
+}
+for (const [id, key] of [['camDist', 'dist'], ['camHeight', 'height'], ['camLook', 'look']]) {
+  $(id).addEventListener('input', e => { CAMSET[key] = parseFloat(e.target.value); saveCam(); syncCamUI(); });
+}
+$('camReset').onclick = () => { CAMSET = { ...CAM_DEFAULTS }; saveCam(); syncCamUI(); };
+$('btnSettings').onclick = () => { buildPreview(); syncCamUI(); show('settingsScreen'); };
+$('btnSettingsBack').onclick = () => { renderSelect(); show('selectScreen'); };
 $('btnMapBack').onclick = () => { renderSelect(); show('selectScreen'); };
 </script>
 <script>
@@ -3042,6 +3133,32 @@ function makeCanvas(w, h, draw){
   const t = new THREE.CanvasTexture(c); return t;
 }
 /* 建物の壁テクスチャ（灰色・窓・ひび） */
+let OBJ_GRIME = 0;
+const mixAsh = (hex, amt) => {
+  const c = new THREE.Color(hex);
+  c.lerp(new THREE.Color(0x8a8478), Math.min(1, amt * 0.42));
+  c.multiplyScalar(1 - amt * 0.1);
+  return c.getHex();
+};
+let CUR_GRIME_TEX = null;
+function makeAshGrimeTexture(amount){
+  const tex = makeCanvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    let s = 777;
+    const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    const n = Math.floor(430 * amount);
+    for (let i = 0; i < n; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 2 + rnd() * 7, v = 118 + rnd() * 36 | 0;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(${v},${v - 5},${v - 17},${.25 + rnd() * .4})`);
+      gr.addColorStop(1, 'rgba(130,124,110,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    g.fillStyle = `rgba(120,114,102,${(amount * .14).toFixed(3)})`; g.fillRect(0, 0, w, h);
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
 function buildingTexture(base, litRatio, seed){
   return makeCanvas(128, 256, (g,w,h) => {
     g.fillStyle = base; g.fillRect(0,0,w,h);
@@ -3059,6 +3176,20 @@ function buildingTexture(base, litRatio, seed){
     const grd = g.createLinearGradient(0,h*.72,0,h);
     grd.addColorStop(0,'rgba(60,58,55,0)'); grd.addColorStop(1,'rgba(60,58,55,.75)');
     g.fillStyle = grd; g.fillRect(0,h*.72,w,h*.28);
+    if (OBJ_GRIME > 0.01) {
+      g.fillStyle = `rgba(112,106,96,${(OBJ_GRIME*0.26).toFixed(3)})`; g.fillRect(0,0,w,h);
+      for (let i=0;i<30*OBJ_GRIME;i++){ const sx=rnd()*w, sy=rnd()*h*.45, ln=24+rnd()*80;
+        g.fillStyle=`rgba(50,48,44,${.06+rnd()*.13})`; g.fillRect(sx, sy, 1+rnd()*2.5, ln); }
+      for (let i=0;i<340*OBJ_GRIME;i++){ const v=140+rnd()*40|0;
+        g.fillStyle=`rgba(${v},${v-6},${v-20},${.08+rnd()*.2})`; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*2, 1+rnd()*2); }
+      const grd2 = g.createLinearGradient(0,h*.78,0,h);
+      grd2.addColorStop(0,'rgba(40,38,35,0)'); grd2.addColorStop(1,`rgba(40,38,35,${(OBJ_GRIME*.5).toFixed(3)})`);
+      g.fillStyle = grd2; g.fillRect(0,h*.78,w,h*.22);
+      for (let i=0;i<150*OBJ_GRIME;i++){ const sx=rnd()*w, sy=h*.22+Math.pow(rnd(),.6)*h*.78, sr=1.5+rnd()*4.5, v=132+rnd()*30|0;
+        const gr3=g.createRadialGradient(sx,sy,0,sx,sy,sr);
+        gr3.addColorStop(0,`rgba(${v},${v-5},${v-18},${.16+rnd()*.26})`); gr3.addColorStop(1,'rgba(140,134,120,0)');
+        g.fillStyle=gr3; g.beginPath(); g.arc(sx,sy,sr,0,7); g.fill(); }
+    }
   });
 }
 /* 長男の仮スプライト（アートは指示文→生成→差し替え予定） */
@@ -3085,7 +3216,7 @@ function debrisPile(scale){
     const s = (0.5 + Math.random()*0.55) * scale;
     const chunk = new THREE.Mesh(
       i % 2 ? new THREE.DodecahedronGeometry(s, 0) : new THREE.BoxGeometry(s*1.5, s*0.9, s*1.1),
-      new THREE.MeshLambertMaterial({ color: cols[Math.floor(Math.random()*cols.length)] }));
+      new THREE.MeshLambertMaterial({ color: mixAsh(cols[Math.floor(Math.random()*cols.length)], OBJ_GRIME * (0.85 + Math.random() * 0.3)), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
     const a = (i / n) * Math.PI * 2 + Math.random();
     const rr = i === 0 ? 0 : 0.5 * scale;
     chunk.position.set(Math.cos(a)*rr, s*0.4, Math.sin(a)*rr);
@@ -3094,7 +3225,7 @@ function debrisPile(scale){
     grp.add(chunk);
   }
   const slab = new THREE.Mesh(new THREE.BoxGeometry(1.35*scale, 0.16*scale, 0.95*scale),
-    new THREE.MeshLambertMaterial({ color: 0x77736a }));
+    new THREE.MeshLambertMaterial({ color: mixAsh(0x77736a, OBJ_GRIME), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
   slab.position.y = 0.72 * scale;
   slab.rotation.set((Math.random()-.5)*.5, Math.random()*3, (Math.random()-.5)*.5);
   slab.castShadow = true; slab.receiveShadow = true;
@@ -3103,6 +3234,19 @@ function debrisPile(scale){
 }
 
 function buildWorld(stage){
+  { const _i = Math.max(0, STAGES.indexOf(stage));
+    let _g = 0.3 + 0.62 * Math.pow(_i / (STAGES.length - 1), 0.9);
+    const _w = WEATHERS[stage.id];
+    if (_w && _w.type === 'rain') _g += 0.05;
+    OBJ_GRIME = Math.min(0.92, _g); }
+  CUR_GRIME_TEX = OBJ_GRIME > 0.03 ? makeAshGrimeTexture(OBJ_GRIME) : null;
+  /* 透過対象（大迷宮方式）：カメラとプレイヤーの間に割り込むオブジェクトを登録する */
+  const occluders = [];
+  const regOcc = (root, x, z, r) => {
+    const mats = [];
+    root.traverse(o => { if (o.isMesh && !mats.includes(o.material)) mats.push(o.material); });
+    occluders.push({ mats, x, z, r, op: 1 });
+  };
   scene = new THREE.Scene();
   scene.background = new THREE.Color(stage.sky || 0x9a917e).multiplyScalar(0.8);
   scene.fog = new THREE.Fog(new THREE.Color(stage.sky || 0x9a917e).multiplyScalar(0.8), 26, 78);
@@ -3161,6 +3305,16 @@ function buildWorld(stage){
       const segs = 3 + Math.floor(Math.random()*3);
       for (let s2=0;s2<segs;s2++) { x += (Math.random()-.5)*90; y += (Math.random()-.5)*90; g.lineTo(x, y); }
       g.stroke();
+    }
+    /* 積灰：段階（ティア）ごとに用意する、ふわふわした柔らかい灰の広がり */
+    const tier = OBJ_GRIME < 0.42 ? 0 : OBJ_GRIME < 0.6 ? 1 : OBJ_GRIME < 0.78 ? 2 : 3;
+    const blobs = [10, 34, 68, 118][tier];
+    for (let i = 0; i < blobs; i++) {
+      const bx = Math.random()*w, by = Math.random()*h, br = 13 + Math.random()*46;
+      const gr2 = g.createRadialGradient(bx, by, 0, bx, by, br);
+      gr2.addColorStop(0, `rgba(170,164,150,${.05 + Math.random()*.09})`);
+      gr2.addColorStop(1, 'rgba(170,164,150,0)');
+      g.fillStyle = gr2; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill();
     }
   });
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(16, 4);
@@ -3292,18 +3446,18 @@ function buildWorld(stage){
       scene.add(m);
       if (collapsed) { /* 倒壊した建物の前には瓦礫の山 */
         const heap = debrisPile(2.1 + Math.random()*.5);
-        heap.position.set(x + bw/2, 0, -5.4); scene.add(heap);
+        heap.position.set(x + bw/2, 0, -5.4); scene.add(heap); regOcc(heap, x + bw/2, -5.4, 2.3);
       }
     }
     /* 手前側は低い倒壊壁だけ（視界を塞がない高さ） */
     if (Math.random() < .55) {
       const wh = .9 + Math.random()*.7, ww = 3 + Math.random()*3;
       const wgeo = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, .8),
-        new THREE.MeshLambertMaterial({ color: 0x6a655c }));
+        new THREE.MeshLambertMaterial({ color: mixAsh(0x6a655c, OBJ_GRIME), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
       wgeo.position.set(x + 2, wh/2, 8.8);
       wgeo.rotation.y = (Math.random()-.5)*.2;
       wgeo.castShadow = true; wgeo.receiveShadow = true;
-      scene.add(wgeo);
+      scene.add(wgeo); regOcc(wgeo, x + 2, 8.8, ww / 2);
     }
     x += bw + .25 + Math.random()*.7;
   }
@@ -3327,7 +3481,7 @@ function buildWorld(stage){
   for (let i = 0; i < 3; i++) {
     const px = 14 + Math.random() * (stage.len - 28), pw = 2.2 + Math.random()*1.2;
     const pit = new THREE.Mesh(new THREE.BoxGeometry(pw, .3, 4.4),
-      new THREE.MeshLambertMaterial({ color: 0x3a372f }));
+      new THREE.MeshLambertMaterial({ color: mixAsh(0x3a372f, OBJ_GRIME * 0.5) }));
     pit.position.set(px, -.19, (Math.random()*3 - 1.5));
     pit.rotation.y = (Math.random()-.5) * .12;
     pit.receiveShadow = true;
@@ -3371,7 +3525,7 @@ function buildWorld(stage){
     const pile = debrisPile(s);
     pile.position.set(rx, 0, rz);
     pile.rotation.y = Math.random()*Math.PI*2;
-    scene.add(pile);
+    scene.add(pile); regOcc(pile, rx, rz, 1.3 * s);
     rubbles.push({ x: rx, z: rz, r: 1.3 * s });
   }
   /* 乗り捨てられた車（灰で動けなくなった。当たり判定つきの障害物） */
@@ -3397,15 +3551,15 @@ function buildWorld(stage){
     planned.push({ x: cx, z: cz, r: cr });
   }
   for (const [cx, cz, t] of carSpots) {
-    const col = t.colors[Math.floor(Math.random()*t.colors.length)];
+    const col = mixAsh(t.colors[Math.floor(Math.random()*t.colors.length)], OBJ_GRIME * (0.75 + Math.random() * 0.4));
     const car = new THREE.Group();
-    const mat = new THREE.MeshLambertMaterial({ color: col });
+    const mat = new THREE.MeshLambertMaterial({ color: col, ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) });
     const dark = new THREE.MeshLambertMaterial({ color: 0x2c2e30 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(t.len, t.bodyH, t.wid), mat);
     body.position.y = .35 + t.bodyH/2; car.add(body);
     if (t.cargo) {
       const cargo = new THREE.Mesh(new THREE.BoxGeometry(t.len*.62, 1.5, t.wid*.96),
-        new THREE.MeshLambertMaterial({ color: 0xb9bcbe }));
+        new THREE.MeshLambertMaterial({ color: mixAsh(0xb9bcbe, OBJ_GRIME), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
       cargo.position.set(-t.len*.16, .35 + .75 + .3, 0); car.add(cargo);
       const cab = new THREE.Mesh(new THREE.BoxGeometry(t.cabLen, .8, t.wid*.94), mat);
       cab.position.set(t.len*.36, .35 + t.bodyH + .3, 0); car.add(cab);
@@ -3419,11 +3573,20 @@ function buildWorld(stage){
       wheel.rotation.x = Math.PI/2;
       wheel.position.set(wx * t.len*.32, .34, wz * t.wid*.5); car.add(wheel);
     }
+    if (OBJ_GRIME > 0.05) { /* 屋根・ボンネットの積灰 */
+      const dustMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xa8a294), 0.3 + 0.6 * OBJ_GRIME) });
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(t.len * .96, .035, t.wid * .96), dustMat);
+      cap.position.y = .35 + t.bodyH + .018; car.add(cap);
+      if (t.cargo) {
+        const cap2 = new THREE.Mesh(new THREE.BoxGeometry(t.len * .6, .035, t.wid * .93), dustMat);
+        cap2.position.set(-t.len * .16, .35 + .75 + .3 + .75 + .018, 0); car.add(cap2);
+      }
+    }
     car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     /* 灰に埋もれ気味に沈め、少し斜めに乗り捨てる */
     car.position.set(cx, -.12 - Math.random()*.1, cz);
     car.rotation.y = (Math.random()<.5 ? 0 : Math.PI) + (Math.random()-.5)*.6;
-    scene.add(car);
+    scene.add(car); regOcc(car, cx, cz, Math.max(t.len, t.wid)/2 * .82);
     rubbles.push({ x: cx, z: cz, r: Math.max(t.len, t.wid)/2 * .82 });
   }
   /* 地面の隆起：山型（ローポリの盛り上がり）・斜め板・平らな隆起の3種。
@@ -3661,7 +3824,7 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun };
+  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders };
 }
 
 function toast(text, ms){
@@ -4165,8 +4328,23 @@ function stepGame(dt){
   g.shake = Math.max(0, g.shake - dt);
   const sx = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
   const sy = g.shake > 0 ? (Math.random()-.5) * g.shake * .9 : 0;
-  camera.position.set(g.x - 12.1 + sx, 9.8 + sy, 6.6 + g.z * .5);
-  camera.lookAt(g.x + 3.5, 1.0, g.z * .5);
+  camera.position.set(g.x + CAM_DIRX * CAMSET.dist + sx, CAMSET.height + sy, g.z * .5 + CAM_DIRZ * CAMSET.dist);
+  camera.lookAt(g.x + 3.5, CAMSET.look, g.z * .5);
+  /* 手前のオブジェクトの透過（大迷宮方式）：カメラとプレイヤーの間に割り込むものだけ半透明にする */
+  for (const oc of (g.W.occluders || [])) {
+    const rx = oc.x - g.x, rz = oc.z - g.z;
+    const along = rx * CAM_DIRX + rz * CAM_DIRZ;
+    const perp = Math.abs(rx * CAM_DIRZ - rz * CAM_DIRX);
+    const target = (along > 0.4 && along < CAMSET.dist + 1 && perp < 1.5 + oc.r * 0.75) ? 0.3 : 1;
+    if (oc.op !== target) {
+      oc.op += Math.sign(target - oc.op) * Math.min(Math.abs(target - oc.op), dt * 5);
+      for (const m of oc.mats) {
+        m.opacity = oc.op;
+        const tr = oc.op < 1;
+        if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+      }
+    }
+  }
   /* 太陽（影）もプレイヤーに追随させる */
   if (g.W.sun) {
     g.W.sun.position.set(g.x - 26, 17, 14 + g.z * .5);
@@ -4341,6 +4519,18 @@ bd.addEventListener('pointerleave', () => keys.dash = false);
 addEventListener('resize', () => {
   if (renderer && camera) { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
 });
+
+/* ---------------- カメラ設定（HD-2D lite と同じ仕様） ---------------- */
+const CAM_DEFAULTS = { dist: 13.78, height: 9.8, look: 1.0 };
+let CAMSET = { ...CAM_DEFAULTS };
+try {
+  const c = JSON.parse(localStorage.getItem('mesh-cam'));
+  if (c && isFinite(c.dist) && isFinite(c.height) && isFinite(c.look))
+    CAMSET = { dist: Math.min(14, Math.max(5, c.dist)), height: Math.min(12, Math.max(3, c.height)), look: Math.min(4, Math.max(0, c.look)) };
+} catch (e) {}
+function saveCam() { try { localStorage.setItem('mesh-cam', JSON.stringify(CAMSET)); } catch (e) {} }
+const CAM_LEN0 = Math.hypot(12.1, 6.6);
+const CAM_DIRX = -12.1 / CAM_LEN0, CAM_DIRZ = 6.6 / CAM_LEN0;
 
 /* ---------------- タイトル ---------------- */
 $('btnStart').onclick = async () => {
