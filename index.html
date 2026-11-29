@@ -18,7 +18,7 @@
   .screen.on { display:flex; }
 
   /* ---------- Title ---------- */
-  #titleScreen { background:#1e1e22; padding:24px 24px 15vh; text-align:center; }
+  #titleScreen { background:#1e1e22; padding:5vh 24px 24px; justify-content:flex-start; text-align:center; }
   #titleScreen .logoimg { max-width:min(88vw,560px); max-height:46vh; display:none; padding:6px; background:#22252d; border:3px solid #e8ecf2; border-radius:18px; box-shadow:0 0 0 3px #0c0e13, 0 0 24px rgba(200,210,225,.22); box-sizing:border-box; }
   #titleScreen .logotext { display:block; }
   #titleScreen .logotext .main { font-size:min(19vw,96px); font-weight:800; letter-spacing:.14em; color:#e8e6df; line-height:1; text-shadow:0 0 22px rgba(103,234,148,.35), 0 4px 0 #3a3f4d; }
@@ -114,7 +114,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
       <button class="btn sub" id="btnReset">×　データを消す</button>
     </div>
-    <div class="ver">MESH ver. 3.9.1</div>
+    <div class="ver">MESH ver. 4.0</div>
   </div>
 
   <!-- Stage select -->
@@ -917,16 +917,35 @@ function buildWorld(stage){
     scene.add(rim);
   }
   /* 瓦礫（障害物）：通りの全体にランダムに散らす（等間隔にしない） */
+  const planned = [];
+  const laneOpen = (x, z, r) => {
+    const all = planned.concat([{ x, z, r }]);
+    for (let sx = x - r; sx <= x + r; sx += 0.25) {
+      const iv = [];
+      for (const o of all) {
+        const d = Math.abs(o.x - sx);
+        if (d < o.r) { const h = Math.sqrt(o.r*o.r - d*d); iv.push([o.z - h, o.z + h]); }
+      }
+      iv.sort((a, b) => a[0] - b[0]);
+      let free = -4.5, ok = false;
+      for (const seg of iv) { if (seg[0] - free >= 1.15) { ok = true; break; } free = Math.max(free, seg[1]); }
+      if (!ok && 4.5 - free >= 1.15) ok = true;
+      if (!ok) return false;
+    }
+    return true;
+  };
   const rubbleSpots = [];
   for (let tries = 0; tries < 90 && rubbleSpots.length < 13; tries++) {
     const rx = 6 + Math.random() * (stage.len - 12);
     const rz = (Math.random()*5.6 - 2.8);
+    const rs = 0.85 + Math.random()*0.55;
     if ((stage.events || []).some(e => Math.abs(e.x - rx) < 3.5)) continue;
     if (rubbleSpots.some(s => Math.hypot(s[0]-rx, s[1]-rz) < 5)) continue;
-    rubbleSpots.push([rx, rz]);
+    if (!laneOpen(rx, rz, 1.3 * rs)) continue;
+    rubbleSpots.push([rx, rz, rs]);
+    planned.push({ x: rx, z: rz, r: 1.3 * rs });
   }
-  for (const [rx, rz] of rubbleSpots) {
-    const s = 0.85 + Math.random()*0.55;
+  for (const [rx, rz, s] of rubbleSpots) {
     const pile = debrisPile(s);
     pile.position.set(rx, 0, rz);
     pile.rotation.y = Math.random()*Math.PI*2;
@@ -946,13 +965,16 @@ function buildWorld(stage){
   for (let tries = 0; tries < 60 && carSpots.length < 8; tries++) {
     const cx = 8 + Math.random() * (stage.len - 16);
     const cz = (Math.random()*4.6 - 2.3);
+    const ct = CAR_TYPES[Math.floor(Math.random()*CAR_TYPES.length)];
+    const cr = Math.max(ct.len, ct.wid)/2 * .82;
     if (evXs.some(ex => Math.abs(ex - cx) < 4)) continue;
     if (carSpots.some(s => Math.hypot(s[0]-cx, s[1]-cz) < 6)) continue;
     if (rubbles.some(r => Math.hypot(r.x-cx, r.z-cz) < 3)) continue;
-    carSpots.push([cx, cz]);
+    if (!laneOpen(cx, cz, cr)) continue;
+    carSpots.push([cx, cz, ct]);
+    planned.push({ x: cx, z: cz, r: cr });
   }
-  for (const [cx, cz] of carSpots) {
-    const t = CAR_TYPES[Math.floor(Math.random()*CAR_TYPES.length)];
+  for (const [cx, cz, t] of carSpots) {
     const col = t.colors[Math.floor(Math.random()*t.colors.length)];
     const car = new THREE.Group();
     const mat = new THREE.MeshLambertMaterial({ color: col });
@@ -1327,12 +1349,24 @@ function endStage(){
 const CAM_FX = 0, CAM_FZ = -1;
 const CAM_RX = -CAM_FZ, CAM_RZ = CAM_FX;
 /* 向きセクターのヒステリシス（境界でのチラつき＝キョロキョロ防止） */
+function sectorOf(ang){
+  const d = (ang * 180/Math.PI + 360) % 360; // 0=E, 90=S, 180=W, 270=N
+  if (d < 30 || d >= 330) return 0;
+  if (d < 60) return 1;
+  if (d < 120) return 2;
+  if (d < 150) return 3;
+  if (d < 210) return 4;
+  if (d < 240) return 5;
+  if (d < 300) return 6;
+  return 7;
+}
 function sectorHyst(ang, cur){
-  const plain = ((Math.round(ang / (Math.PI/4)) % 8) + 8) % 8;
+  const plain = sectorOf(ang);
   if (cur === undefined || cur === null || cur < 0) return plain;
   let rel = ang - cur * Math.PI/4;
   rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-  return Math.abs(rel) <= Math.PI/8 + 0.15 ? cur : plain;
+  const half = (cur % 2 === 0) ? Math.PI/6 : Math.PI/12;
+  return Math.abs(rel) <= half + 0.14 ? cur : plain;
 }
 
 function stepGame(dt){
@@ -1361,9 +1395,9 @@ function stepGame(dt){
     g.animT += dt * (dash ? 11 : 7.5);
   }
   g.x = Math.max(-2, Math.min(st.len + 1.5, g.x));
-  g.z = Math.max(-3.8, Math.min(3.8, g.z));
+  g.z = Math.max(-4.6, Math.min(4.6, g.z));
   /* 通りの端で下（手前）方向が塞がれたら、はみ出し分を右（進行方向）へ逃がす */
-  if (ix > 0.25 && Math.abs(g.z) >= 3.8 && mz * g.z > 0) g.x += Math.abs(mz) * sp * dt * .55;
+  if (ix > 0.25 && Math.abs(g.z) >= 4.6 && mz * g.z > 0) g.x += Math.abs(mz) * sp * dt * .55;
   /* 瓦礫との当たり（押し出し＋滑りで、正面からでも回り込める） */
   for (const r of g.W.rubbles) {
     const dx = g.x - r.x, dz = g.z - r.z, d = Math.hypot(dx, dz);
@@ -1372,7 +1406,7 @@ function stepGame(dt){
       if (moving && Math.abs(dz) < r.r * .8) {
         const dir = dz !== 0 ? Math.sign(dz) : (r.z > 0 ? -1 : 1);
         g.z += dir * sp * dt * .85;
-        g.z = Math.max(-3.8, Math.min(3.8, g.z));
+        g.z = Math.max(-4.6, Math.min(4.6, g.z));
       }
     }
   }
