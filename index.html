@@ -136,7 +136,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.30</div>
+    <div class="ver">MESH v5.31</div>
   </div>
 
   <!-- Stage select -->
@@ -151,7 +151,7 @@
   <!-- Overall map / information network -->
   <div class="screen" id="mapScreen">
     <h2>全体マップ</h2>
-    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（試作：第1章）</div>
+    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（第2章まで対応）</div>
     <div id="mapWrap"><div id="mapSvg"></div></div>
     <div id="netPanel"></div>
     <div class="foot"><button class="btn sub" id="btnMapBack">←　ステージ選択へ</button></div>
@@ -225,6 +225,23 @@ const SCRIPTS = {
       { who: '店員', text: '頼んだよ。……網ってのは、こうやって人の役に立つんだな' },
       { who: '住民A', text: '明かりが戻った……！　ありがとう、本当に' },
       { who: 'ユイ', text: 'アキバからの届け物。網の向こうの人が、心配してたよ' },
+    ] },
+  hev_bridge: {
+    type: 'talk', bg: 'assets/bg-ueno.jpg', img: 'assets/ev-s10-intro.jpg',
+    lines: [
+      { who: '住民A', text: '橋が落ちたって話と、橋は無事だって話と、両方回ってきて混乱してたんだ' },
+      { who: 'ユイ', text: '入谷側の情報と繋がったよ。落ちたのは線路橋の一部で、場所もはっきりした' },
+      { who: '長男', text: '情報は、繋がって初めて確かになる。……ありがとう、助かった' },
+      { who: '住民A', text: 'お礼を言うのはこっちさ。これで皆に、正しく伝えられる' },
+      { who: 'ユイ', text: '川越えの計画も、これで立てられるね' },
+    ] },
+  hev_food: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg', img: 'assets/ev-s11-evt-story.jpg',
+    lines: [
+      { who: '住民B', text: '浅草の避難所、食料が余ってるって本当かい？　川岸の人達が困っててね' },
+      { who: '次男', text: '任せろ、運ぶのは得意だ。重いほど燃えるんだよ、オレは' },
+      { who: 'ユイ', text: 'リンクが繋がったから、余りと困りごとが噛み合ったんだね' },
+      { who: '住民B', text: 'ありがとう。川岸まで、皆でリレーして届けるよ' },
     ] },
   opening_mesh: {
     type: 'mesh', sub: '接続中ノード： 2（父・長男）',
@@ -2805,15 +2822,23 @@ function playMesh(sc){
 }
 
 /* ---------------- 全体マップ／情報ネットワーク（試作：第1章） ---------------- */
-const NET_LAST = 6;
-const NET_GAPS = [4, 5, 3, 5, 4];
-const NET_BASE = { s3: 3 };
+const NET_LAST = 12;
+const NET_GAPS = [4, 5, 3, 5, 4, 2, 2, 2, 3, 3, 3];
+const NET_BASE = { s3: 3, s8: 3 };
+const NET_BASE_NAME = { s3: 'AKIBA-01', s8: '屋上の中継ノード' };
 const NET_SLOTS = [ { name: '高所', bonus: 1 }, { name: '地面', bonus: 0 } ];
 const CARRIERS = [
   { id: 'cp_tomo', name: 'Cardputer（トモ）', kind: '機器', range: 2, unlock: 's1', note: 'トモの端末。標準的な届き方' },
   { id: 'shiba',   name: '柴犬',             kind: '動物', range: 2, unlock: 's2', note: 'ついて回る犬。近くの様子を聞いて回る' },
   { id: 'cp_yui',  name: 'Cardputer（ユイ）', kind: '機器', range: 2, unlock: 's3', note: 'ユイの端末。標準的な届き方' },
   { id: 'rak',     name: '中継ノード（RAK）', kind: '機器', range: 3, unlock: 's6', note: '御徒町で託された中継ノード。よく届く' },
+  { id: 'crow',    name: 'カラス',           kind: '動物', range: 2, unlock: 's10', note: '街の観察者。高い所から様子を見て回る' },
+  { id: 'pug',     name: 'パグ',             kind: '動物', range: 2, unlock: 's11', note: '避難所で出会った犬。人懐っこく、近所の話を集める' },
+];
+const HIDDEN_EVENTS = [
+  { id: 'hev_parts',  gap: 2,  label: '配達 ― アキバの部品を飯田橋へ' },
+  { id: 'hev_bridge', gap: 8,  label: '解決 ― 橋の情報の照合' },
+  { id: 'hev_food',   gap: 10, label: '配達 ― 浅草の食料を川岸へ' },
 ];
 const NET_INFO = {
   s1: '余っている： 飲料水　／　困りごと： 特になし',
@@ -2822,6 +2847,12 @@ const NET_INFO = {
   s4: '困りごと： 避難所の照明が落ちた。部品が要る',
   s5: '余っている： おにぎり',
   s6: '困りごと： 屋根の修理に人手が要る',
+  s7: '困りごと： 上野方面の道の様子が知りたい',
+  s8: '余っている： 屋上の見通し（街の観察情報）',
+  s9: '困りごと： 川の橋の情報が錯綜している',
+  s10: '余っている： 住宅街の井戸水',
+  s11: '余っている： 避難所の食料　／　困りごと： 毛布が足りない',
+  s12: '困りごと： 川を渡る手段と、対岸の様子が知りたい',
 };
 let netSel = 's1';
 const carrierById = id => CARRIERS.find(c => c.id === id);
@@ -2881,10 +2912,10 @@ function renderNetPanel(){
   const el = $('netPanel');
   let h = '<div class="netinfo"><b>' + st.no + '　' + st.name + '</b>（操作：' + st.who + '）';
   if (!save.cleared.includes(st.id)) { el.innerHTML = h + '<br><span class="dim">この地域はまだクリアしていない</span></div>'; return; }
-  if (idx >= NET_LAST) { el.innerHTML = h + '<br><span class="dim">この地域の配置は今後追加（試作は第1章まで）</span></div>'; return; }
+  if (idx >= NET_LAST) { el.innerHTML = h + '<br><span class="dim">この地域の配置は今後追加（対応は第2章まで）</span></div>'; return; }
   const linked = netLinked(idx - 1) || netLinked(idx);
   h += '<br>届く範囲： <b>' + netReach(st.id) + '</b>' +
-    (NET_BASE[st.id] ? '（拠点ノード AKIBA-01 を含む）' : '') +
+    (NET_BASE[st.id] ? '（拠点ノード ' + NET_BASE_NAME[st.id] + ' を含む）' : '') +
     '<br><span class="dim">' + (linked ? NET_INFO[st.id] : 'リンクすると、この地域の様子（困りごと・余り物）が分かる') + '</span></div>';
   netPlacedAt(st.id).forEach((cid, i) => {
     const c = cid ? carrierById(cid) : null;
@@ -2893,15 +2924,21 @@ function renderNetPanel(){
   });
   h += '<div class="netinfo"><span class="dim">手持ち（タップで枠を切り替え）： ' +
     (netAvailable().length ? netAvailable().map(c => c.name).join('、') : 'なし') + '</span></div>';
-  if (netLinked(2)) {
-    if ((save.hidden || []).includes('hev_parts')) h += '<div class="netinfo">隠しイベント「配達 ― アキバの部品を飯田橋へ」達成済み</div>';
-    else h += '<button class="hevbtn" id="hevBtn">隠しイベント： 配達 ― アキバの部品を飯田橋へ</button>';
-  }
-  h += '<div class="netinfo"><span class="dim">隠しイベント達成： ' + (save.hidden || []).length + ' / 1（試作）</span></div>';
+  HIDDEN_EVENTS.forEach(ev => {
+    if (!netLinked(ev.gap)) return;
+    if ((save.hidden || []).includes(ev.id)) h += '<div class="netinfo">隠しイベント「' + ev.label + '」達成済み</div>';
+    else h += '<button class="hevbtn" data-hev="' + ev.id + '">隠しイベント： ' + ev.label + '</button>';
+  });
+  h += '<div class="netinfo"><span class="dim">隠しイベント達成： ' + (save.hidden || []).length + ' / ' + HIDDEN_EVENTS.length + '</span></div>';
   el.innerHTML = h;
   el.querySelectorAll('.slotbtn').forEach(b => b.addEventListener('click', () => netCycleSlot(st.id, Number(b.getAttribute('data-slot')))));
-  const hb = $('hevBtn');
-  if (hb) hb.onclick = async () => { await playScript('hev_parts'); show('mapScreen'); if (!save.hidden) save.hidden = []; if (!save.hidden.includes('hev_parts')) { save.hidden.push('hev_parts'); persist(); } renderNetPanel(); };
+  el.querySelectorAll('.hevbtn').forEach(b => b.addEventListener('click', async () => {
+    const id = b.getAttribute('data-hev');
+    await playScript(id); show('mapScreen');
+    if (!save.hidden) save.hidden = [];
+    if (!save.hidden.includes(id)) { save.hidden.push(id); persist(); }
+    renderMap(); renderNetPanel();
+  }));
 }
 $('btnMap').onclick = () => { renderMap(); renderNetPanel(); show('mapScreen'); };
 $('btnMapBack').onclick = () => { renderSelect(); show('selectScreen'); };
