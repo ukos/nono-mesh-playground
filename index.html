@@ -56,6 +56,9 @@
   .slotbtn { display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:11px 14px; font-family:inherit; background:#262a35; border:1px solid #3a3f4d; border-radius:12px; color:#e8e6df; cursor:pointer; text-align:left; font-size:14px; }
   .slotbtn .sl { color:#67ea94; font-weight:800; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
   .slotbtn .emp { color:#9aa1ab; }
+  .slotbtn img.slotimg { width:46px; height:46px; border-radius:9px; object-fit:cover; background:#14161c; flex:none; }
+  .catchip { display:inline-flex; align-items:center; gap:6px; margin:2px 8px 2px 0; white-space:nowrap; }
+  .catchip img { width:30px; height:30px; border-radius:6px; object-fit:cover; background:#14161c; }
   .netinfo { font-size:13px; color:#e8e6df; background:#232833; border:1px solid #3a3f4d; border-radius:12px; padding:11px 14px; margin-top:4px; line-height:1.7; }
   .netinfo .dim { color:#9aa1ab; }
   #mapScreen .foot { margin-top:14px; width:min(92vw,430px); }
@@ -136,7 +139,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.41</div>
+    <div class="ver">MESH v5.42</div>
   </div>
 
   <!-- Stage select -->
@@ -2869,16 +2872,16 @@ const NET_BASE_NAME = { s3: 'AKIBA-01', s8: '屋上の中継ノード', s13: '�
 const NET_SLOTS = [ { name: '高所', bonus: 1 }, { name: '地面', bonus: 0 } ];
 const CARRIERS = [
   { id: 'cp_tomo', name: 'Cardputer（トモ）', kind: '機器', range: 2, unlock: 's1', note: 'トモの端末。標準的な届き方' },
-  { id: 'shiba',   name: '柴犬',             kind: '動物', range: 2, unlock: 's2', note: 'ついて回る犬。近くの様子を聞いて回る' },
+  { id: 'shiba',   name: '柴犬',             kind: '動物', range: 2, unlock: 's2', note: 'ついて回る犬。近くの様子を聞いて回る' , img: 'assets/portrait-shiba.png' },
   { id: 'cp_yui',  name: 'Cardputer（ユイ）', kind: '機器', range: 2, unlock: 's3', note: 'ユイの端末。標準的な届き方' },
   { id: 'rak',     name: '中継ノード（RAK）', kind: '機器', range: 3, unlock: 's6', note: '御徒町で託された中継ノード。よく届く' },
-  { id: 'crow',    name: 'カラス',           kind: '動物', range: 2, unlock: 's10', note: '街の観察者。高い所から様子を見て回る' },
-  { id: 'pug',     name: 'パグ',             kind: '動物', range: 2, unlock: 's11', note: '避難所で出会った犬。人懐っこく、近所の話を集める' },
-  { id: 'husky',   name: 'シベリアンハスキー', kind: '動物', range: 2, unlock: 's13', note: '大きな避難所で出会った犬。大きくて頼りになる' },
-  { id: 'pigeon',  name: '鳩',               kind: '動物', range: 3, unlock: 's16', note: '伝言筒を付けた鳩。遠くの地域まで伝言を届ける' },
+  { id: 'crow',    name: 'カラス',           kind: '動物', range: 2, unlock: 's10', note: '街の観察者。高い所から様子を見て回る' , img: 'assets/portrait-crow.png' },
+  { id: 'pug',     name: 'パグ',             kind: '動物', range: 2, unlock: 's11', note: '避難所で出会った犬。人懐っこく、近所の話を集める' , img: 'assets/portrait-pug.png' },
+  { id: 'husky',   name: 'シベリアンハスキー', kind: '動物', range: 2, unlock: 's13', note: '大きな避難所で出会った犬。大きくて頼りになる' , img: 'assets/portrait-husky.png' },
+  { id: 'pigeon',  name: '鳩',               kind: '動物', range: 3, unlock: 's16', note: '伝言筒を付けた鳩。遠くの地域まで伝言を届ける' , img: 'assets/portrait-pigeon.png' },
   { id: 'node2',   name: '予備ノード（避難所）', kind: '機器', range: 3, unlock: 's24', note: '対岸の避難所で託された予備の中継ノード。よく届く' },
   { id: 'pigeon2', name: '対岸の鳩',           kind: '動物', range: 2, unlock: 's24', note: '対岸の避難所で伝言を運ぶ鳩。川を越えて届ける' },
-  { id: 'calico',  name: '三毛猫',             kind: '動物', range: 2, unlock: 's27', note: '避難所の見守り役の猫。住宅地の様子を見て回る' },
+  { id: 'calico',  name: '三毛猫',             kind: '動物', range: 2, unlock: 's27', note: '避難所の見守り役の猫。住宅地の様子を見て回る' , img: 'assets/portrait-calico.png' },
   { id: 'dog2',    name: '丘の犬',             kind: '動物', range: 2, unlock: 's27', note: '丘の住宅地で出会った犬。三毛猫と一緒に見回りをしている' },
   { id: 'cp_spare', name: '父の予備端末',       kind: '機器', range: 3, unlock: 's29', note: '実家にあった父の予備の端末。アンテナが長く、よく届く' },
 ];
@@ -2989,10 +2992,10 @@ function renderNetPanel(){
   netPlacedAt(st.id).forEach((cid, i) => {
     const c = cid ? carrierById(cid) : null;
     h += '<button class="slotbtn" data-slot="' + i + '"><span class="sl">' + NET_SLOTS[i].name + '（+' + NET_SLOTS[i].bonus + '）</span>' +
-      (c ? c.name + '［届く' + c.range + '］' : '<span class="emp">（空き）タップで配置</span>') + '</button>';
+      (c ? (c.img ? '<img class="slotimg" src="' + c.img + '" alt="">' : '') + c.name + '［届く' + c.range + '］' : '<span class="emp">（空き）タップで配置</span>') + '</button>';
   });
   h += '<div class="netinfo"><span class="dim">手持ち（タップで枠を切り替え）： ' +
-    (netAvailable().length ? netAvailable().map(c => c.name).join('、') : 'なし') + '</span></div>';
+    (netAvailable().length ? netAvailable().map(c => '<span class="catchip">' + (c.img ? '<img src="' + c.img + '" alt="">' : '') + c.name + '</span>').join('') : 'なし') + '</span></div>';
   HIDDEN_EVENTS.forEach(ev => {
     if (!netLinked(ev.gap)) return;
     if ((save.hidden || []).includes(ev.id)) h += '<div class="netinfo">隠しイベント「' + ev.label + '」達成済み</div>';
