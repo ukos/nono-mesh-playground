@@ -14,7 +14,7 @@
   html, body { width:100%; height:100%; overflow:hidden; background:#14161c; font-family:'M PLUS Rounded 1c', sans-serif; color:#e8e6df; }
   #app { position:relative; width:100%; height:100%; }
   canvas.webgl { position:absolute; inset:0; display:block; }
-  .screen { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:10; }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:10; overflow-x:hidden; }
   .screen.on { display:flex; }
 
   /* ---------- Title ---------- */
@@ -48,10 +48,7 @@
   .chapterhd .cev { color:#67ea94; font-weight:700; letter-spacing:.04em; }
   .stagebtn .evstat { font-size:12px; color:#9fd8b4; white-space:nowrap; }
   .stagebtn .evstat.full { color:#ffd97a; font-weight:800; }
-  #mapScreen { background:linear-gradient(180deg,#1d2029,#14161c); padding:22px 18px; justify-content:flex-start; overflow-y:auto; }
-  #mapScreen h2 { font-size:21px; letter-spacing:.18em; margin:8px 0 4px; }
-  #mapScreen .hint { font-size:13px; color:#9aa1ab; margin-bottom:14px; }
-  #mapWrap { width:min(92vw,430px); overflow-x:auto; background:#20242f; border:1px solid #3a3f4d; border-radius:12px; }
+  #mapWrap { width:calc(100% + 36px); margin:4px -18px 0; overflow-x:auto; touch-action:pan-x pan-y; line-height:0; }
   #netPanel { width:min(92vw,430px); margin-top:12px; }
   .slotbtn { display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:11px 14px; font-family:inherit; background:#262a35; border:1px solid #3a3f4d; border-radius:12px; color:#e8e6df; cursor:pointer; text-align:left; font-size:14px; }
   .slotbtn .sl { color:#67ea94; font-weight:800; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
@@ -66,17 +63,23 @@
   .catcell .cn { font-size:11px; color:#e8e6df; text-align:center; line-height:1.35; }
   .netinfo { font-size:13px; color:#e8e6df; background:#232833; border:1px solid #3a3f4d; border-radius:12px; padding:11px 14px; margin-top:4px; line-height:1.7; }
   .netinfo .dim { color:#9aa1ab; }
-  #mapScreen .foot { margin-top:14px; width:min(92vw,430px); }
-  #btnMapBack, #btnMap { text-align:center; margin-bottom:10px; }
+#settingsScreen .foot { margin-top:14px; width:min(92vw,430px); }
   .hevbtn { width:100%; margin-top:10px; padding:12px 14px; font-family:inherit; background:#3a2f18; border:1px solid #ffd97a; border-radius:12px; color:#ffd97a; cursor:pointer; font-size:14px; font-weight:700; text-align:left; }
   .stagebtn:disabled { opacity:.42; cursor:default; }
-  #selectScreen { overflow-y:auto; justify-content:flex-start; padding:18px 0 22px; }
+  #selectScreen { overflow-y:auto; justify-content:flex-start; padding:18px 0 22px; touch-action:pan-y; overscroll-behavior:contain; }
+  .stagebtn { overflow:hidden; }
+  .stagebtn .nm { min-width:0; }
   #selectScreen .foot { margin-top:auto; width:min(92vw,430px); }
   #btnBackTitle { text-align:center; }
   #btnSettings { text-align:center; margin-bottom:10px; }
 
   /* ---------- Settings (camera) ---------- */
-  #settingsScreen { background:linear-gradient(180deg,#1d2029,#14161c); padding:22px 18px; justify-content:flex-start; overflow-y:auto; }
+  #settingsScreen { background:linear-gradient(180deg,#1d2029,#14161c); padding:22px 18px; justify-content:flex-start; overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; }
+  .secTitle { font-size:16px; font-weight:800; letter-spacing:.12em; margin:22px 0 4px; }
+  #selectScreen > *, #settingsScreen > * { flex-shrink:0; }
+  #btnFieldSettings { position:absolute; top:118px; right:14px; display:none; pointer-events:auto; font-family:inherit; font-size:13px; font-weight:800; color:#e8e6df; background:rgba(30,33,42,.78); border:1px solid #4a5062; border-radius:999px; padding:8px 16px; }
+  #hud.on #btnFieldSettings { display:block; }
+  body.screenOn #btnFieldSettings { display:none !important; }
   #settingsScreen h2 { font-size:21px; letter-spacing:.18em; margin:8px 0 4px; }
   #settingsScreen .hint { font-size:13px; color:#9aa1ab; margin-bottom:12px; }
   #settingsScreen .foot { margin-top:auto; width:min(92vw,430px); }
@@ -158,7 +161,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.51</div>
+    <div class="ver">MESH v5.52</div>
   </div>
 
   <!-- Stage select -->
@@ -167,28 +170,24 @@
     <div class="hint">帰る場所は、東のマッドシティ。</div>
     <div id="stageList"></div>
     <div class="hint" id="totalTime" style="margin-top:10px"></div>
-    <div class="foot"><button class="btn sub" id="btnMap">全体マップ（情報ネットワーク）</button><button class="btn sub" id="btnSettings">設定（カメラ・視点）</button><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
+    <div class="foot"><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
   </div>
 
-  <!-- Overall map / information network -->
-  <div class="screen" id="mapScreen">
-    <h2>全体マップ</h2>
-    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（全29地域対応）</div>
-    <div id="mapWrap"><div id="mapSvg"></div></div>
-    <div id="netPanel"></div>
-    <div class="foot"><button class="btn sub" id="btnMapBack">←　ステージ選択へ</button></div>
-  </div>
-
-  <!-- Settings (camera / viewpoint, same spec as HD-2D lite) -->
+  <!-- Settings: camera + overall map, integrated (opened from the field) -->
   <div class="screen" id="settingsScreen">
     <h2>設定</h2>
-    <div class="hint">カメラ・視点（プレビューは設定中の視点で表示されます）</div>
+    <div class="secTitle">カメラ・視点</div>
+    <div class="hint">プレビューは設定中の視点で表示されます</div>
     <canvas id="pvCanvas" width="600" height="380"></canvas>
     <div class="sliderRow"><label>距離</label><input type="range" id="camDist" min="5" max="14" step="0.1"><span id="camDistV"></span></div>
     <div class="sliderRow"><label>高さ</label><input type="range" id="camHeight" min="3" max="12" step="0.1"><span id="camHeightV"></span></div>
     <div class="sliderRow"><label>角度（注視点）</label><input type="range" id="camLook" min="0" max="4" step="0.05"><span id="camLookV"></span></div>
     <button class="btn sub" id="camReset">カメラを初期値に戻す</button>
-    <div class="foot"><button class="btn sub" id="btnSettingsBack">←　ステージ選択へ</button></div>
+    <div class="secTitle">全体マップ（情報ネットワーク）</div>
+    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（全29地域対応）</div>
+    <div id="mapWrap"><div id="mapSvg"></div></div>
+    <div id="netPanel"></div>
+    <div class="foot"><button class="btn sub" id="btnSettingsBack">←　もどる</button></div>
   </div>
 
   <!-- Dialogue -->
@@ -220,6 +219,7 @@
 
   <!-- HUD -->
   <div id="hud">
+    <button id="btnFieldSettings">設定</button>
     <div id="clock"></div>
     <div id="weather"></div>
     <div id="hudTop">
@@ -2829,6 +2829,7 @@ const $ = id => document.getElementById(id);
 function show(id){
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('on'));
   if (id) $(id).classList.add('on');
+  document.body.classList.toggle('screenOn', !!id);
 }
 
 /* ---------------- 会話劇プレイヤー ---------------- */
@@ -2984,28 +2985,52 @@ function netCycleSlot(sid, slotIdx){
   save.net[sid] = arr; persist();
   renderMap(); renderNetPanel();
 }
+const MAP_POS = { s1:[192,478], s2:[80,505], s3:[330,498], s4:[228,462], s5:[50,540], s6:[296,440], s7:[262,470], s8:[258,408], s9:[322,412], s10:[306,362], s11:[348,458], s12:[378,424], s13:[400,285], s14:[540,240], s15:[572,242], s16:[598,268], s17:[624,236], s18:[658,214], s19:[655,175], s20:[672,228], s21:[700,168], s22:[716,205], s23:[748,160], s24:[795,155], s25:[840,148], s26:[885,138], s27:[940,118], s28:[988,124], s29:[1024,128] };
+const MAP_W = 1140, MAP_H = 620;
+const MAP_LBL = { s3:[0,36], s6:[0,36], s7:[-16,38], s15:[-14,36], s16:[0,36], s18:[0,38], s22:[0,38], s28:[0,36] };
 function renderMap(){
-  const W = 60 + STAGES.length * 62, H = 118;
-  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
-  const pos = STAGES.map((st, i) => ({ x: 34 + i * 62, y: i % 2 ? 76 : 42 }));
+  const pos = STAGES.map(st => ({ x: MAP_POS[st.id][0], y: MAP_POS[st.id][1] }));
+  const pathOf = pts => pts.map((p, i) => (i ? 'L' : 'M') + mapXY(p[0], p[1]).map(v => Math.round(v)).join(' ')).join(' ');
+  let s = '<svg width="' + MAP_W + '" height="' + MAP_H + '" viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '">' +
+    '<defs>' +
+    '<linearGradient id="parchG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcc79c"/><stop offset=".55" stop-color="#d3ba8a"/><stop offset="1" stop-color="#c6a878"/></linearGradient>' +
+    '<radialGradient id="parchV" cx=".5" cy=".45" r=".85"><stop offset=".62" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#5a4020" stop-opacity=".30"/></radialGradient>' +
+    '<filter id="grainF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.055 0"/></filter>' +
+    '<filter id="blotchF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.42 0 0 0 0 0.30 0 0 0 0 0.14 0 0 0 0.07 0"/></filter>' +
+    '</defs>' +
+    '<image href="assets/map-bg.jpg" x="0" y="0" width="' + MAP_W + '" height="' + MAP_H + '" preserveAspectRatio="none"/>';
+  const riverLabel = (x, y, deg, txt, fs) => '<text x="' + x + '" y="' + y + '" fill="#3d5c4a" font-size="' + fs + '" font-weight="700" letter-spacing="3" text-anchor="middle" transform="rotate(' + deg + ' ' + x + ' ' + y + ')">' + txt + '</text>';
+  s += riverLabel(185, 150, -75, '神田川', 10);
+  s += riverLabel(330, 330, -82, '隅田川', 12);
+  s += riverLabel(490, 300, -80, '荒川', 12);
+  s += riverLabel(700, 330, -78, '江戸川', 13);
+  const areaLabel = (x, y, txt, fs) => '<text x="' + x + '" y="' + y + '" fill="#5d4630" font-size="' + fs + '" font-weight="700" letter-spacing="6" text-anchor="middle" opacity=".7">' + txt + '</text>';
+  s += areaLabel(115, 586, '新宿・神楽坂', 13);
+  s += areaLabel(1005, 62, 'マッドシティ', 15);
+  s += '<text x="640" y="84" fill="#5d4630" font-size="11" font-weight="700" letter-spacing="6" text-anchor="middle" opacity=".7">柴又</text>';
+  /* リンク（隣接ステージ間） */
   for (let i = 0; i < STAGES.length - 1; i++) {
     const a = pos[i], b = pos[i + 1];
     const on = i < NET_GAPS.length && netLinked(i);
     s += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' +
-      (on ? '#67ea94' : (i < NET_GAPS.length ? '#7a6a3a' : '#3a3f4d')) + '" stroke-width="' + (on ? 4 : 2) + '"' +
-      (on ? '' : ' stroke-dasharray="5 5"') + '/>';
-    if (i < NET_GAPS.length) s += '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 - 8) + '" fill="#9aa1ab" font-size="11" text-anchor="middle">距離' + NET_GAPS[i] + '</text>';
+      (on ? '#4c9a66' : '#8a6d3b') + '" stroke-width="' + (on ? 4 : 2) + '"' +
+      (on ? '' : ' stroke-dasharray="6 5"') + '/>';
+    if (i < NET_GAPS.length) { const short = Math.hypot(b.x - a.x, b.y - a.y) < 70; s += '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 + (short ? 17 : -7)) + '" fill="#6b543a" font-size="10.5" text-anchor="middle">距離' + NET_GAPS[i] + '</text>'; }
   }
+  /* ノード */
   STAGES.forEach((st, i) => {
     const p = pos[i];
     const cleared = save.cleared.includes(st.id);
-    const fill = !cleared ? '#3a3f4d' : (i < NET_LAST ? '#67ea94' : '#93a3bd');
+    const fill = !cleared ? '#cdbb92' : (i < NET_LAST ? '#5f9e57' : '#a08c5a');
     s += '<g data-sid="' + st.id + '" style="cursor:pointer">' +
-      '<circle cx="' + p.x + '" cy="' + p.y + '" r="17" fill="' + fill + '" stroke="' + (netSel === st.id ? '#ffffff' : '#14161c') + '" stroke-width="' + (netSel === st.id ? 3 : 2) + '"/>' +
-      '<text x="' + p.x + '" y="' + (p.y + 4) + '" fill="#14161c" font-size="12" font-weight="800" text-anchor="middle">' + (i + 1) + '</text>' +
-      '<text x="' + p.x + '" y="' + (p.y + (i % 2 ? 32 : -24)) + '" fill="#9aa1ab" font-size="10" text-anchor="middle">' + st.name.split(' ')[0] + '</text></g>';
+      (netSel === st.id ? '<circle cx="' + p.x + '" cy="' + p.y + '" r="21" fill="none" stroke="#2e2118" stroke-width="3.5"/>' : '') +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="16" fill="' + fill + '" stroke="#4a3a26" stroke-width="2.5"/>' +
+      '<text x="' + p.x + '" y="' + (p.y + 4.5) + '" fill="#2e2118" font-size="12.5" font-weight="800" text-anchor="middle">' + (i + 1) + '</text>' +
+      '<text x="' + (p.x + (MAP_LBL[st.id] ? MAP_LBL[st.id][0] : 0)) + '" y="' + (p.y + (MAP_LBL[st.id] ? MAP_LBL[st.id][1] : -26)) + '" fill="#4a3a26" font-size="12" font-weight="700" text-anchor="middle">' + st.name.split(' ')[0] + '</text></g>';
   });
-  s += '</svg>';
+  /* 方位 */
+  s += '<g transform="translate(56 58)"><circle r="17" fill="none" stroke="#4a3a26" stroke-width="1.6" opacity=".8"/><path d="M0 -13 L4.5 3 L0 -1 L-4.5 3 Z" fill="#4a3a26"/><text y="-24" fill="#4a3a26" font-size="12" font-weight="800" text-anchor="middle">北</text></g>';
+  s += '<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="url(#parchV)" pointer-events="none"/></svg>';
   $('mapSvg').innerHTML = s;
   $('mapSvg').querySelectorAll('g[data-sid]').forEach(g => g.addEventListener('click', () => { netSel = g.getAttribute('data-sid'); renderMap(); renderNetPanel(); }));
 }
@@ -3045,13 +3070,12 @@ function renderNetPanel(){
   el.querySelectorAll('.slotbtn').forEach(b => b.addEventListener('click', () => netCycleSlot(st.id, Number(b.getAttribute('data-slot')))));
   el.querySelectorAll('.hevbtn').forEach(b => b.addEventListener('click', async () => {
     const id = b.getAttribute('data-hev');
-    await playScript(id); show('mapScreen');
+    await playScript(id); show('settingsScreen');
     if (!save.hidden) save.hidden = [];
     if (!save.hidden.includes(id)) { save.hidden.push(id); persist(); }
     renderMap(); renderNetPanel();
   }));
 }
-$('btnMap').onclick = () => { renderMap(); renderNetPanel(); show('mapScreen'); };
 
 /* 設定画面：カメラ・視点（HD-2D lite と同じ仕様。プレビュー付き） */
 let pvRenderer = null, pvScene = null, pvCam = null, pvChar = null;
@@ -3116,9 +3140,21 @@ for (const [id, key] of [['camDist', 'dist'], ['camHeight', 'height'], ['camLook
   $(id).addEventListener('input', e => { CAMSET[key] = parseFloat(e.target.value); saveCam(); syncCamUI(); });
 }
 $('camReset').onclick = () => { CAMSET = { ...CAM_DEFAULTS }; saveCam(); syncCamUI(); };
-$('btnSettings').onclick = () => { buildPreview(); syncCamUI(); show('settingsScreen'); };
-$('btnSettingsBack').onclick = () => { renderSelect(); show('selectScreen'); };
-$('btnMapBack').onclick = () => { renderSelect(); show('selectScreen'); };
+/* 設定画面はフィールドのボタンから開く（全体マップ＋カメラを統合。開いている間はゲームを止める） */
+let settingsPrevPause = false;
+function openSettings(){
+  if (!game) return;
+  settingsPrevPause = game.evPause; game.evPause = true;
+  $('hud').classList.remove('on'); $('touchUI').classList.remove('on');
+  buildPreview(); syncCamUI(); renderMap(); renderNetPanel();
+  show('settingsScreen');
+}
+function closeSettings(){
+  show(null);
+  if (game) { game.evPause = settingsPrevPause; $('hud').classList.add('on'); $('touchUI').classList.add('on'); }
+}
+$('btnFieldSettings').onclick = openSettings;
+$('btnSettingsBack').onclick = closeSettings;
 </script>
 <script>
 /* ================================================================
@@ -3142,6 +3178,7 @@ const mixAsh = (hex, amt) => {
   return c.getHex();
 };
 let CUR_GRIME_TEX = null;
+let CUR_DIPS = [];
 function makeAshGrimeTexture(amount){
   const tex = makeCanvas(256, 256, (g, w, h) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
@@ -3337,8 +3374,8 @@ function buildWorld(stage){
     }
   });
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(16, 4);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 80, 44),
-    new THREE.MeshLambertMaterial({ map: groundTex }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 80, 44, Math.ceil((stage.len + 80) / .55), 72),
+    new THREE.MeshLambertMaterial({ map: groundTex, vertexColors: true }));
   ground.rotation.x = -Math.PI/2; ground.position.set(stage.len/2, 0, 0);
   ground.receiveShadow = true;
   scene.add(ground);
@@ -3930,6 +3967,82 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
+  /* 地面の陥没：板を置くのではなく、地面そのものを緩やかに沈ませる（2026-11-29 作り直し）。
+     頂点を窪ませ、窪みの内側は頂点色で少し暗くして陰影で読ませる。キャラも一緒に沈む */
+  const dips = [];
+  for (let pass = 0; pass < 2 && dips.length < 3; pass++) {
+    const rubbleClear = pass === 0 ? .8 : .45, evClear = pass === 0 ? 2.2 : .6;
+    for (let tries = 0; tries < 60 && dips.length < 3; tries++) {
+      const dx = 12 + Math.random() * (stage.len - 22), dz = (Math.random()*4.6 - 2.3);
+      const dr = 2.4 + Math.random()*.8, dd = .26 + Math.random()*.08;
+      if (rubbles.some(r => Math.hypot(r.x - dx, r.z - dz) < r.r + dr * rubbleClear)) continue;
+      if (uplifts.some(u => Math.hypot(u.x - dx, u.z - dz) < u.rad + dr * .8)) continue;
+      if (events.some(ev => Math.abs(ev.x - dx) < dr + evClear && Math.abs(ev.z - dz) < 3.4)) continue;
+      if (dips.some(o => Math.hypot(o.x - dx, o.z - dz) < o.r + dr + 1.2)) continue;
+      dips.push({ x: dx, z: dz, r: dr, depth: dd });
+    }
+  }
+  CUR_DIPS = dips;
+  /* 陥没の縁に放射状のひび割れデカールを重ね、「地面が落ちた」ことを読ませる */
+  if (dips.length) {
+    if (!buildWorld._dipCrackTex) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      const g2 = cv.getContext('2d');
+      g2.strokeStyle = 'rgba(22,20,18,0.6)'; g2.lineCap = 'round';
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * Math.PI * 2 + Math.random() * .4;
+        let px = 128 + Math.cos(a) * 26, py = 128 + Math.sin(a) * 26;
+        g2.lineWidth = 3.2; g2.beginPath(); g2.moveTo(px, py);
+        const segs = 4 + (i % 3);
+        for (let s = 1; s <= segs; s++) {
+          const rr = 26 + (118 - 26) * s / segs, aa = a + (Math.random() - .5) * .22;
+          px = 128 + Math.cos(aa) * rr; py = 128 + Math.sin(aa) * rr;
+          g2.lineTo(px, py);
+        }
+        g2.stroke();
+      }
+      g2.lineWidth = 2.6; g2.beginPath();
+      for (let s = 0; s <= 26; s++) {
+        const a = s / 26 * Math.PI * 2, rr = 84 + Math.sin(s * 2.7) * 5 + (Math.random() - .5) * 4;
+        const px = 128 + Math.cos(a) * rr, py = 128 + Math.sin(a) * rr;
+        if (s === 0) g2.moveTo(px, py); else g2.lineTo(px, py);
+      }
+      g2.stroke();
+      buildWorld._dipCrackTex = new THREE.CanvasTexture(cv);
+    }
+    for (const d of dips) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(d.r * 2.35, d.r * 2.35),
+        new THREE.MeshBasicMaterial({ map: buildWorld._dipCrackTex, transparent: true, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * Math.PI * 2;
+      m.position.set(d.x, .015, d.z);
+      m.renderOrder = 1;
+      scene.add(m);
+    }
+  }
+  {
+    const pos = ground.geometry.attributes.position;
+    const cols = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const wx = pos.getX(i) + stage.len / 2, wz = -pos.getY(i);
+      let sink = 0, dark = 1;
+      for (const d of dips) {
+        const dist = Math.hypot(wx - d.x, wz - d.z);
+        if (dist < d.r) {
+          const f = .5 + .5 * Math.cos(Math.PI * dist / d.r);
+          sink = Math.max(sink, d.depth * f);
+          dark = Math.min(dark, 1 - .34 * f);
+        } else if (dist < d.r * 1.18) {
+          dark = Math.min(dark, 1 - .12 * (1 - (dist - d.r) / (d.r * .18)));
+        }
+      }
+      if (sink > 0) pos.setZ(i, -sink);
+      cols[i*3] = dark; cols[i*3+1] = dark; cols[i*3+2] = dark;
+    }
+    ground.geometry.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    ground.geometry.computeVertexNormals();
+    pos.needsUpdate = true;
+  }
+
   /* 全体マップで配置した動物は、この地域のフィールドにも姿を出す（2026-11-29 ユーザー案）。
      機器の担い手は出さない（ユーザー決定）。高所枠も地面枠も同じく地面に並べる最小構成。
      小さな当たり判定つき（瓦礫と同じ押し出しに相乗りする） */
@@ -3947,7 +4060,7 @@ function buildWorld(stage){
       while (rubbles.some(r => Math.hypot(r.x - ax, r.z - az) < r.r + .8)) ax += 1.3;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
         new THREE.MeshLambertMaterial({ transparent:true, alphaTest:.45 }));
-      m.position.set(ax, ah / 2, az);
+      m.position.set(ax, ah / 2 + groundHAt(null, ax, az), az);
       m.scale.set(ah, ah, 1);
       m.visible = false;
       scene.add(m);
@@ -3965,7 +4078,7 @@ function buildWorld(stage){
     });
   }
 
-  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks, animals };
+  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks, animals, dips };
 }
 
 function toast(text, ms){
@@ -4309,6 +4422,10 @@ function sectorHyst(ang, o, dt){
 /* 登れる隆起の上での地面の高さ（高い隆起は障害物なので対象外） */
 function groundHAt(uplifts, x, z) {
   let h = 0;
+  for (const d of CUR_DIPS) {
+    const dist = Math.hypot(x - d.x, z - d.z);
+    if (dist < d.r) h -= d.depth * (.5 + .5 * Math.cos(Math.PI * dist / d.r));
+  }
   for (const u of uplifts || []) {
     if (!u.climb) continue;
     if (u.type === 'mound') {
