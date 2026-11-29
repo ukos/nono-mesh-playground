@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.14</div>
+    <div class="ver">MESH v5.15</div>
   </div>
 
   <!-- Stage select -->
@@ -1368,6 +1368,76 @@ const SCRIPTS = {
       { who:'店員', text:'了解。無事なら、それでいい。待ってるよ' },
     ]
   },
+
+  s18_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――雨が、上がった。水たまりに灰が浮いて、街灯の明かりを鈍く返している。' },
+      { who:'ユイ', text:'雨、やんだね。……空気が、少しだけ軽くなった気がする' },
+      { who:'長男', text:'ああ。でも足元は最悪だ。濡れた灰は、泥より滑る' },
+      { who:'次男', text:'革靴が悲鳴あげてるぜ……。まあ、雨に打たれ続けるよりはマシか！' },
+    ]
+  },
+  s18_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民A', text:'あんた達、金町の方へ行くのかい？　この道をまっすぐだよ' },
+      { who:'ユイ', text:'川まで、あとどれくらいですか？' },
+      { who:'住民A', text:'歩いて小一時間ってとこだね。川原の風が、もうここまで届いてるだろ' },
+      { who:'次男', text:'風……ほんとだ。灰の匂いに混じって、水の匂いがする' },
+      { who:'長男', text:'ありがとうございます。助かります' },
+    ]
+  },
+  s18_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――坂を上りきると、視界が開けた。堤防の向こうに、川の気配があった。' },
+      { who:'ユイ', text:'……聞こえる。水の流れる音' },
+      { who:'次男', text:'おお……。川だ。ほんとに川まで来たんだな、オレ達' },
+      { who:'長男', text:'秋葉原から、二十キロ以上。……よく歩いた' },
+      { who:'ユイ', text:'実家は、この川の向こう。あと少し……あと少しだよ' },
+      { who:'次男', text:'へへ、なんだか急に腹減ってきた。着いたら、たらふく食うぞ' },
+      { who:'ユイ', text:'うん。……行こう。金町で最後の中継を置いたら、いよいよ川だよ' },
+    ]
+  },
+  s18_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'父',   text:'雨は上がったか。こちらの観測でも、降灰は弱まっている' },
+      { who:'ユイ', text:'うん、今は小康状態。金町まで来たよ' },
+      { who:'店員', text:'感度良好。網は金町の手前まで届いてる。最後の中継、置けそう？' },
+      { who:'長男', text:'浄水場の塔が見えた。あそこなら高いし、構造もしっかりしている' },
+      { who:'父',   text:'いい判断だ。……それが済んだら、川だな' },
+    ]
+  },
+  s18_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'金町に到着。これから最後の中継を設置するよ' },
+      { who:'店員', text:'了解。アキバからも感度を見てる。網の端っこ、頼んだよ' },
+      { who:'長男', text:'夜のうちに済ませよう。明日は、川だ' },
+      { who:'父',   text:'三人とも、よくここまで来た。あと少しだ' },
+    ]
+  },
+  s18_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民B', text:'あんた達、川へ向かうのかい？　……いい顔で歩いてるねえ' },
+      { who:'ユイ', text:'川の様子は、どうですか？　増水してるって聞いて' },
+      { who:'住民B', text:'雨の後は水が多い。でも、流れは少しずつ落ち着いてきたよ' },
+      { who:'長男', text:'ありがとうございます。明日の朝の川を、よく見てから決めます' },
+      { who:'次男', text:'おっちゃんの顔も、いい顔だぜ。……街の皆に、助けられっぱなしだ' },
+    ]
+  },
+  s18_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'アキバの仲間も、それぞれの地元で中継を増やしてる。網は街のあちこちに広がったよ' },
+      { who:'ユイ', text:'私達が運んだ網が、こんなに大きくなるなんて' },
+      { who:'父',   text:'始まりは、お前達の一歩だ。……胸を張れ' },
+      { who:'長男', text:'あと一歩は、川の向こうですね。必ず届けます' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -1587,6 +1657,21 @@ const STAGES = [
     ],
     mid1:'ユイ「雨と灰、まだ続くね……。声を掛け合って行こう」', mid2:'ユイ「次は金町。川も近づいてきたね」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s18', no:'STAGE 18', name:'金町へ ― 雨上がりの道', who:'ユイ＋長男＋次男', len:120,
+    intro:'s18_intro', clearMesh:'s18_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x5f6066,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s18_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s18_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s18_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s18_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s18_evt_mesh' },
+    ],
+    mid1:'ユイ「雨上がり……。川の匂いが、もうしてる気がする」', mid2:'ユイ「堤防が見えてきた。川はすぐそこだよ」',
+    hit:'ユイ「つるっ……！　濡れた灰、滑るわ」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -2333,6 +2418,10 @@ const WEATHERS = {
     { name:'雨と灰',     dur:28, intensity:0.70, speedMul:0.85 },
     { name:'雨と灰・強', dur:22, intensity:0.85, speedMul:0.82 },
     { name:'雨と灰',     dur:28, intensity:0.75, speedMul:0.85 } ]},
+  s18: { type:'ash', phases:[
+    { name:'雨上がり',   dur:26, intensity:0.35, speedMul:1 },
+    { name:'降灰',       dur:24, intensity:0.45, speedMul:1 },
+    { name:'晴れ間',     dur:28, intensity:0.30, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
