@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.22</div>
+    <div class="ver">MESH v5.25</div>
   </div>
 
   <!-- Stage select -->
@@ -1824,7 +1824,7 @@ const SCRIPTS = {
     ]
   },
 
-  s24_intro: {
+  s29_intro: {
     type: 'talk', bg: 'assets/bg-street.jpg',
     lines: [
       { who:'',     text:'――マッドシティ。灰を被った、いつもの街並み。懐かしい角を曲がるたび、胸が詰まった。' },
@@ -1834,7 +1834,7 @@ const SCRIPTS = {
       { who:'ユイ', text:'うん。……行こう、私達の家へ' },
     ]
   },
-  s24_evt_talk: {
+  s29_evt_talk: {
     type: 'talk', bg: 'assets/bg-street.jpg',
     lines: [
       { who:'おばあさん', text:'あら……あらあら、ユイちゃん？　それに、トモ君とユーマ君まで！' },
@@ -1847,7 +1847,7 @@ const SCRIPTS = {
       { who:'おばあさん', text:'そうかい。……さあ、行きな。家が待ってるよ' },
     ]
   },
-  s24_evt_story: {
+  s29_evt_story: {
     type: 'talk', bg: 'assets/bg-home.jpg',
     lines: [
       { who:'',     text:'――実家の玄関。鍵は、いつもの場所にあった。扉を開ける前に、ユイが大きく息を吸った。' },
@@ -1871,7 +1871,7 @@ const SCRIPTS = {
       { who:'',     text:'――返事をする人は、いなかった。机の上には、作りかけの端末と、家族の写真が置かれていた。' },
     ]
   },
-  s24_evt_mesh: {
+  s29_evt_mesh: {
     type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
     lines: [
       { who:'店員', text:'ユイ、聞こえる？　家に着いたんだって？　網の皆に、もう広まってるよ' },
@@ -1881,7 +1881,7 @@ const SCRIPTS = {
       { who:'店員', text:'……そうだね。網は、皆で作ったんだ。きっと、届くよ' },
     ]
   },
-  s24_clear: {
+  s29_clear: {
     type: 'talk', bg: 'assets/bg-home.jpg',
     lines: [
       { who:'',     text:'――昼下がり。台所には、母が用意して待っていた温かいご飯と、餃子の焼ける匂いが満ちていた。' },
@@ -1900,7 +1900,7 @@ const SCRIPTS = {
       { who:'',     text:'――返事は、まだない。それでも四人は、父の茶碗のある食卓を囲んだ。網はまだ、繋がっている。――第1部、完' },
     ]
   },
-  s24_evt2_talk: {
+  s29_evt2_talk: {
     type: 'talk', bg: 'assets/bg-street.jpg',
     lines: [
       { who:'次男', text:'なあ、腹減ったな……。川を泳いだら、腹ペコだ' },
@@ -1909,13 +1909,238 @@ const SCRIPTS = {
       { who:'ユイ', text:'あと少し。……あの角を曲がれば、見えるよ' },
     ]
   },
-  s24_evt2_mesh: {
+  s29_evt2_mesh: {
     type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1 ※父ノードから応答なし',
     lines: [
       { who:'ユイ', text:'おとー、聞こえる？　ユイだよ。……家に着いたよ' },
       { who:'ユイ', text:'おとー？　……応答がない。さっきまで話せてたのに' },
       { who:'長男', text:'感度はある。網も生きている。……ただ、おとーのノードだけが、静かだ' },
       { who:'ユイ', text:'……どうして。川を越えたら、話せるって思ってたのに' },
+    ]
+  },
+
+  s24_intro: {
+    type: 'talk', bg: 'assets/bg-river.jpg',
+    lines: [
+      { who:'',     text:'――対岸。濡れた服が、昼の風に冷たい。川向こうの町は、東京側より静かだった。' },
+      { who:'ユイ', text:'着いたね、本当に……。服、絞らないと、重くて歩けないや' },
+      { who:'次男', text:'はは、泳いだ後の服って、こんなに重いんだな。……なあ、見ろよ。あの体育館、明かりがついてる' },
+      { who:'長男', text:'避難所だろう。……行ってみよう。こっち側の様子も、聞いておきたい' },
+      { who:'ユイ', text:'うん。……足、ちょっと震えてる。泳ぎ切ったんだな、私達' },
+    ]
+  },
+  s24_evt_talk: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg',
+    lines: [
+      { who:'住民A', text:'あんた達、川の向こうから来たのかい？　……まさか、泳いで？' },
+      { who:'ユイ', text:'はい。橋は落ちていて……ロープを命綱に、三人で渡ってきました' },
+      { who:'住民A', text:'泳いで……！　おい、聞いたか皆！　川は、泳いで渡れるそうだ！' },
+      { who:'次男', text:'ただし、だ。流れの緩い所を選ぶことと、ロープは必須だ。無茶だけは、するなよ' },
+      { who:'住民B', text:'若い人達が、向こう側に残ってるのよ……。この報せだけでも、届けばいいのに' },
+      { who:'長男', text:'……届けられます。その話は、この後で詳しく聞かせてください' },
+    ]
+  },
+  s24_evt_story: {
+    type: 'talk', bg: 'assets/bg-rooftop.jpg',
+    lines: [
+      { who:'',     text:'――避難所の屋上。持ってきた中継ノードを、長男が給水タンクの脇に固定していく。' },
+      { who:'長男', text:'ここなら、川の両岸に見通しが利く。……電源は、避難所のバッテリーを分けてもらえた' },
+      { who:'ユイ', text:'点いた……！　緑のランプ。……繋がったよ、トモー！' },
+      { who:'住民A', text:'これで、川の向こうと話せるのかい……。年寄りの私には、魔法みたいだ' },
+      { who:'次男', text:'魔法じゃねえよ。……皆で繋いできた、網だ' },
+      { who:'住民B', text:'あの……お願いがあるの。私の夫、東京側の避難所にいるはずなの。……伝言を、届けてもらえないかしら' },
+      { who:'ユイ', text:'届けます。文面、そのまま送りますね' },
+      { who:'長男', text:'網は、川を越えた。……ここから先は、この町の人達の網だ。大事に使ってください' },
+    ]
+  },
+  s24_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'店員さん、聞こえる？　対岸に中継、置けたよ。……それと、伝言を一つ、預かってきたの' },
+      { who:'店員', text:'聞こえてる！　声が近い……網が川を越えたんだね。伝言、言って' },
+      { who:'ユイ', text:'「妻より。私は対岸の避難所で無事。心配しないで」。……この方の夫は、東京側の避難所にいるはずなの' },
+      { who:'店員', text:'了解、そのまま流す。……待って、今、返事が来たよ。「夫より。無事でよかった。こちらも無事。会える日まで、元気で」だって' },
+      { who:'長男', text:'……届いたな。川を越えて、言葉が届いた' },
+      { who:'ユイ', text:'よかった……。本当に、よかった' },
+    ]
+  },
+  s24_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'対岸の町に到着。中継の設置も、完了だよ' },
+      { who:'店員', text:'了解！　これで網は、川の両岸に広がった。……すごいことだよ、ほんと' },
+      { who:'父',   text:'……届いている。対岸の声だな。……よくやった' },
+      { who:'ユイ', text:'おとー、聞こえる？　あとは、家まで歩くだけだよ' },
+      { who:'父',   text:'ああ。……待っているからな' },
+      { who:'長男', text:'行こう。……マッドシティまで、あと半分だ' },
+    ]
+  },
+  s24_evt2_talk: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg',
+    lines: [
+      { who:'',     text:'――避難所の軒下。タオルを借りて、三人は濡れた服を乾かしていた。' },
+      { who:'住民B', text:'はい、お水。……泳いだ後でしょう、喉が渇いているはず' },
+      { who:'次男', text:'ありがてえ……！　生き返るぜ' },
+      { who:'ユイ', text:'ありがとうございます。……あの、家まで、ここからどのくらいですか' },
+      { who:'住民B', text:'街道をまっすぐで、10キロくらいかしら。歩いて、2時間ちょっとね' },
+      { who:'長男', text:'10キロ……。ちょうど、半分か' },
+      { who:'ユイ', text:'半分。……でも、残りの半分は、家に近づいていく道だよ' },
+    ]
+  },
+  s24_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'長男', text:'こちら長男。対岸の感度、良好だ。……そちらの様子は' },
+      { who:'店員', text:'アキバは変わりなし。……ねえ、川を渡った話、こっちの避難所でも広まってるよ。若い人達が、自分達も渡れるかって相談してる' },
+      { who:'ユイ', text:'渡るなら、朝の緩い流れの所と、ロープだよ。……無茶だけは、しないでって伝えて' },
+      { who:'店員', text:'伝える。……ユイ達は、道しるべになったんだね' },
+    ]
+  },
+
+  s25_intro: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――昼過ぎ。川向こうの街道は、車の代わりに、歩く人で続いていた。' },
+      { who:'次男', text:'おお……皆、歩いてるな。荷物を抱えて、どこまでも' },
+      { who:'ユイ', text:'私達だけじゃなかったんだね、歩いてるの' },
+      { who:'長男', text:'ああ。……この街道が、今のこの辺りの大動脈だ' },
+      { who:'ユイ', text:'脚、ちょっと重いけど……行こう。家まで、あと8キロくらい' },
+    ]
+  },
+  s25_evt_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'住民B', text:'あら……あらあら、あんた達、もしかして――オカーさんの所の、子供達？' },
+      { who:'ユイ', text:'え……？　オカーを、知ってるんですか' },
+      { who:'住民B', text:'知ってるも何も、私、保険でお世話になってるの。……オカーさんね、あんた達の様子を、街の人に聞いて回ってたのよ' },
+      { who:'次男', text:'オカーが……？　連絡は、つかなかったはずじゃ' },
+      { who:'住民B', text:'機械はダメでも、人は歩けるでしょう。お客さん、ご近所さん、商店街の人……皆に聞いて、皆が繋いで。……「川の向こうまで来てる」って聞いた時、あの人、泣いて笑ってたわよ' },
+      { who:'ユイ', text:'オカー……。私達も、オカーに会いたくて、歩いてきたの' },
+      { who:'長男', text:'……人の網、だな。無線の届かない所を、人が繋いできた' },
+      { who:'住民B', text:'さあ、行きなさい。オカーさん、お風呂を沸かして、ご飯を用意して待ってるって言ってたわよ' },
+    ]
+  },
+  s25_evt_story: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――街道の休憩所。声をかけてきたのは、荷物を背負った年配の男だった。' },
+      { who:'住民A', text:'あんた達だな、川を渡った三人組ってのは。……これを、預かってきたよ' },
+      { who:'ユイ', text:'これ……手紙？　「三人へ」って……この字、オカーの字だ' },
+      { who:'次男', text:'オカーの手紙が、なんでここに……？' },
+      { who:'住民A', text:'街の人が、人から人へ渡してきたんだ。川の方へ行く人に、順に託してな。……中身は、見ちゃいないよ' },
+      { who:'ユイ', text:'「無事でいることだけ、信じてます。お風呂とご飯を用意して、待ってます。――オカー」……ううん、泣かない。泣かないけど……' },
+      { who:'長男', text:'……すごいな、人の網は。無線より遅くても、ちゃんと届く' },
+      { who:'次男', text:'オカー、待ってろよ。……オレ達、必ず帰るからな' },
+    ]
+  },
+  s25_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'店員さん。……今ね、オカーの手紙を受け取ったの。人から人へ、街道を渡ってきた手紙' },
+      { who:'店員', text:'手紙……！　無線じゃないのに、届いたんだ' },
+      { who:'長男', text:'ああ。……網は、無線だけじゃないんだな' },
+      { who:'店員', text:'……なんだか、負けてられないな。こっちの網も、もっと広げるよ' },
+      { who:'ユイ', text:'うん。……私達も、歩くよ。家まで、あと少し' },
+    ]
+  },
+  s25_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'街道を抜けたよ。家まで、あと6キロくらい' },
+      { who:'店員', text:'了解。……そっちは、晴れてきた？　アキバは、灰が少し薄くなってきたよ' },
+      { who:'長男', text:'こっちもだ。……空が、明るくなってきた' },
+      { who:'ユイ', text:'行こう、二人とも。……オカーが待ってる' },
+    ]
+  },
+  s25_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民A', text:'すまない、避難所はどっちだい。……足が悪くてね' },
+      { who:'長男', text:'あの標識の先、橋を渡って右です。……日陰の多い道を行くと、楽ですよ' },
+      { who:'住民A', text:'おお、ありがたい。……あんた達、よく道を知ってるね' },
+      { who:'次男', text:'トモーは地図の人だからな。……じいちゃん、気をつけてな' },
+      { who:'ユイ', text:'（私達も、誰かの道しるべになれてる……）' },
+    ]
+  },
+  s25_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'ユイ、聞こえる？　対岸の避難所から、報せが来たよ' },
+      { who:'ユイ', text:'対岸の？　……ノード、動いてるんだ' },
+      { who:'店員', text:'うん。「明日の朝、緩い流れの所から、若い衆が渡る準備をしている」って。ロープのことも、ちゃんと伝わってる' },
+      { who:'長男', text:'……よかった。置いてきた網が、もう役に立ってる' },
+      { who:'ユイ', text:'うん。……私達の歩いた道、無駄じゃなかったね' },
+    ]
+  },
+
+  s26_intro: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――午後。街道沿いの広場では、配給の準備が進んでいた。物資を積んだリアカーが、段差にはまって動けなくなっている。' },
+      { who:'次男', text:'おっと、あれは困ってるな。……よし、オレ達も手を貸すぜ' },
+      { who:'ユイ', text:'うん。……お腹、空いてるけど。まずは、お手伝いだね' },
+      { who:'長男', text:'車輪が、段差と瓦礫に挟まってる。……持ち上げるより、後ろから押して、斜めに抜く方がいい' },
+    ]
+  },
+  s26_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――配給を待つ列。小さな子供達が、待ちくたびれて、ぐずり始めていた。' },
+      { who:'次男', text:'よーし、みんな、こっち見て。……手拍子、できるか？　せーの！' },
+      { who:'',     text:'――次男の大きな手拍子に、子供達がつられて手を叩く。歌のような、リズムのような。列に、笑い声が戻った。' },
+      { who:'ユイ', text:'（ユーマ、こういうの、本当に上手い……）' },
+      { who:'住民B', text:'助かったわ、あの子達、やっと笑った。……お兄さん、先生みたいね' },
+      { who:'次男', text:'はは、まあ、昔の勘ってやつだ。……さあ、配給が始まるぞ' },
+    ]
+  },
+  s26_evt_story: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――三人と街の人で息を合わせ、リアカーが段差を越えた。車輪が、軽い音を立てて回り出す。' },
+      { who:'住民A', text:'やった……！　これで、今日の配給が皆に届けられる' },
+      { who:'次男', text:'へへ、力仕事は任せろ。……っと、ふらっとした' },
+      { who:'ユイ', text:'ユーマ！　……もう、無理しないで。座って' },
+      { who:'住民A', text:'あんた達、川を渡ってきたんだろう。……これ、持って行きな。分けてもらう側じゃなくて、今日は担い手の分だ' },
+      { who:'',     text:'――渡されたのは、おにぎりと、温かいお茶だった。歩いてきた者への、街からの礼だった。' },
+      { who:'長男', text:'……ありがとうございます。いただきます' },
+      { who:'ユイ', text:'美味しい……。本当に、美味しい……' },
+    ]
+  },
+  s26_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'店員さん、聞こえる？　配給のお手伝いをして、おにぎりをもらったよ' },
+      { who:'店員', text:'いいなあ。……アキバも、さっき炊き出しがあったんだ。皆で食べると、美味しいよね' },
+      { who:'長男', text:'ああ。……食べると、力が戻る。家まで、あと4キロほどだ' },
+      { who:'店員', text:'もう、そんなに近いんだ。……待ってるよ、到着の報せ' },
+    ]
+  },
+  s26_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'広場を出たよ。……お腹も、少し落ち着いた' },
+      { who:'店員', text:'了解。……ねえ、そっちの空、どう？　こっちは、夕方みたいな色になってきた' },
+      { who:'ユイ', text:'こっちも。灰が薄くなって、空が高いよ' },
+      { who:'長男', text:'行こう。……家まで、あと少しだ' },
+    ]
+  },
+  s26_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'ユイ', text:'……ねえ、正直に言っていい？　脚が、棒みたい' },
+      { who:'次男', text:'オレもだ。……でも、不思議と歩けるんだよな' },
+      { who:'長男', text:'……人は、帰る場所があると、歩けるんだと思う' },
+      { who:'ユイ', text:'トモーの、そういう所、ずるいよ。……うん、歩ける。帰ろう' },
+    ]
+  },
+  s26_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'ユイ、報せだよ。対岸の避難所から、今、届いた' },
+      { who:'ユイ', text:'……何か、あった？' },
+      { who:'店員', text:'若い衆の第一陣が、無事に川を渡ったって。ロープと、緩い流れの場所……ユイ達の情報どおりだったそうだよ' },
+      { who:'長男', text:'……そうか。伝わって、使われたんだな' },
+      { who:'ユイ', text:'うん……。私達だけの旅じゃ、なかったんだね' },
     ]
   },
 };
@@ -2227,8 +2452,8 @@ const STAGES = [
     ],
     mid1:'ユイ「流れに逆らうな、斜めに……！」', mid2:'ユイ「あと少し……！　岸はすぐそこ……！」',
     hit:'ユイ「っ……！　流れが、強い……！」' },
-  { id:'s24', no:'STAGE 24', name:'マッドシティ到着', who:'ユイ＋長男＋次男', len:120,
-    intro:'s24_intro', clearMesh:'s24_clear', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x9a8f7a,
+  { id:'s24', no:'STAGE 24', name:'対岸の町 ― 網が川を越える', who:'ユイ＋長男＋次男', len:120,
+    intro:'s24_intro', clearMesh:'s24_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x978a74,
     follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
     follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
     followToast:'長男と次男が仲間に加わった',
@@ -2239,6 +2464,51 @@ const STAGES = [
       { x:62, z: 0,   kind:'story', script:'s24_evt_story' },
       { x:78, z:-0.8, kind:'mesh',  script:'s24_evt2_mesh' },
       { x:92, z:-1.4, kind:'mesh',  script:'s24_evt_mesh' },
+    ],
+    mid1:'ユイ「対岸の町……。あとは、家まで歩くだけ」', mid2:'ユイ「網が、川を越えたよ……！」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s25', no:'STAGE 25', name:'街道 ― 人の網', who:'ユイ＋長男＋次男', len:120,
+    intro:'s25_intro', clearMesh:'s25_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x9a8f7a,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s25_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s25_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s25_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s25_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s25_evt_mesh' },
+    ],
+    mid1:'ユイ「街道……。車の代わりに、人が歩いてる」', mid2:'ユイ「オカーの話、また聞いた……」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s26', no:'STAGE 26', name:'リアカーと配給 ― 助け合い', who:'ユイ＋長男＋次男', len:120,
+    intro:'s26_intro', clearMesh:'s26_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x9d927c,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s26_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s26_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s26_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s26_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s26_evt_mesh' },
+    ],
+    mid1:'ユイ「配給の列……。皆、静かに待ってる」', mid2:'ユイ「お腹が鳴っちゃった……恥ずかしい」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s29', no:'STAGE 29', name:'マッドシティ到着', who:'ユイ＋長男＋次男', len:120,
+    intro:'s29_intro', clearMesh:'s29_clear', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0xa69d88,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s29_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s29_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s29_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s29_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s29_evt_mesh' },
     ],
     mid1:'ユイ「帰ってきた……。本当に、帰ってきたんだ」', mid2:'ユイ「家は、この先。……もう少しだよ」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
@@ -3012,10 +3282,22 @@ const WEATHERS = {
     { name:'降灰',       dur:26, intensity:0.30, speedMul:1 },
     { name:'晴れ間',     dur:24, intensity:0.24, speedMul:1 },
     { name:'降灰・弱',   dur:28, intensity:0.28, speedMul:1 } ]},
-  s24: { type:'ash', phases:[
+  s29: { type:'ash', phases:[
     { name:'晴れ間',     dur:26, intensity:0.18, speedMul:1 },
     { name:'降灰・弱',   dur:24, intensity:0.22, speedMul:1 },
     { name:'晴れ間',     dur:28, intensity:0.16, speedMul:1 } ]},
+  s24: { type:'ash', phases:[
+    { name:'降灰・弱',   dur:26, intensity:0.26, speedMul:1 },
+    { name:'晴れ間',     dur:24, intensity:0.20, speedMul:1 },
+    { name:'降灰・弱',   dur:28, intensity:0.24, speedMul:1 } ]},
+  s25: { type:'ash', phases:[
+    { name:'降灰・弱',   dur:26, intensity:0.24, speedMul:1 },
+    { name:'晴れ間',     dur:24, intensity:0.18, speedMul:1 },
+    { name:'降灰・弱',   dur:28, intensity:0.22, speedMul:1 } ]},
+  s26: { type:'ash', phases:[
+    { name:'降灰・弱',   dur:26, intensity:0.22, speedMul:1 },
+    { name:'晴れ間',     dur:24, intensity:0.17, speedMul:1 },
+    { name:'降灰・弱',   dur:28, intensity:0.20, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
