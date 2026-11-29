@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.15</div>
+    <div class="ver">MESH v5.16</div>
   </div>
 
   <!-- Stage select -->
@@ -1438,6 +1438,77 @@ const SCRIPTS = {
       { who:'長男', text:'あと一歩は、川の向こうですね。必ず届けます' },
     ]
   },
+
+  s19_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――金町。浄水場の塔が、夜空に黒く立っている。川風が冷たい。' },
+      { who:'ユイ', text:'ここが、最後の中継地点。……この塔に、ノードを置くよ' },
+      { who:'長男', text:'塔の構造は見た。階段も生きてる。上まで行ける' },
+      { who:'次男', text:'よし、荷物はオレが持つ。ユイは身軽に行ってこい！' },
+    ]
+  },
+  s19_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民B', text:'あんた達、塔に上るのかい？　危ないよ、今夜は風も強い' },
+      { who:'ユイ', text:'中継の機械を置かせてください。みんなの通信のためなんです' },
+      { who:'住民B', text:'……通信、か。ウチの家族とも、連絡がつかなくてね' },
+      { who:'住民B', text:'分かった、目印の明かりをつけておくよ。足元に気をつけて' },
+      { who:'次男', text:'おじさん、ありがとう！　家族の人、きっと無事だよ' },
+    ]
+  },
+  s19_evt_story: {
+    type: 'talk', bg: 'assets/bg-rooftop.jpg', bg: 'assets/bg-rooftop.jpg',
+    lines: [
+      { who:'',     text:'――塔の上。風の中で、ユイは中継ノードを固定した。' },
+      { who:'ユイ', text:'設置完了……。電源も確保できた。スイッチ、入れるよ' },
+      { who:'長男', text:'……見ろ。端末のランプが、一斉に増えた' },
+      { who:'ユイ', text:'繋がった……！　アキバから上野、金町まで。網が、川の手前まで届いた' },
+      { who:'次男', text:'すげえ……。これ、全部ユイ達が運んできたんだな' },
+      { who:'ユイ', text:'私だけじゃないよ。街の人みんなで、繋いできたんだ' },
+    ]
+  },
+  s19_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'中継5、受信した。……これで網は川まで届いた。すごいよ、本当に' },
+      { who:'父',   text:'よくやった。お前達が運んだ網が、街を繋いだ' },
+      { who:'ユイ', text:'おとー。……ねえ、おとーの電波、なんでこんなに遠回りして届くの？' },
+      { who:'父',   text:'……さあな。網の調子だろう' },
+      { who:'長男', text:'おとー、今どこに――' },
+      { who:'父',   text:'こっちのことは、気にするな。それより明日だ。川を、よく見てから決めろ' },
+      { who:'ユイ', text:'……分かった。明日、必ず越えるよ' },
+      { who:'父',   text:'ああ。……無事に帰ってこい' },
+    ]
+  },
+  s19_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'最後の中継、設置完了。網は川まで届いたよ' },
+      { who:'店員', text:'アキバからも見えてる。……東の端まで、明かりが灯った感じだ' },
+      { who:'長男', text:'今夜は柴又で休む。明日、川を決める' },
+      { who:'父',   text:'ゆっくり休め。明日に備えろ' },
+    ]
+  },
+  s19_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――塔のふもと。長男は階段と手すりを、一つ一つ確かめるように触れた。' },
+      { who:'長男', text:'階段は生きてる。手すりの腐食もない。……上れるよ' },
+      { who:'ユイ', text:'じゃあ、私がノードを持って上る。身軽な方が早いもんね' },
+      { who:'次男', text:'予備の電源はオレが途中まで運ぶ。重い物は任せな！' },
+      { who:'長男', text:'俺は下で端末を見る。感度が跳ねたら、合図を送るよ' },
+    ]
+  },
+  s19_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'浅草の避難所から伝言が回ってきた。「家族と連絡がついた。網を運んでくれた人達、ありがとう」だって' },
+      { who:'ユイ', text:'……よかった。私達の網が、誰かの家族を繋いだんだ' },
+      { who:'長男', text:'この調子でいきましょう。次は、川の向こうの誰かのために' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -1672,6 +1743,21 @@ const STAGES = [
     ],
     mid1:'ユイ「雨上がり……。川の匂いが、もうしてる気がする」', mid2:'ユイ「堤防が見えてきた。川はすぐそこだよ」',
     hit:'ユイ「つるっ……！　濡れた灰、滑るわ」' },
+  { id:'s19', no:'STAGE 19', name:'金町 ― 最後の中継', who:'ユイ＋長男＋次男', len:120,
+    intro:'s19_intro', clearMesh:'s19_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x53555e,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s19_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s19_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s19_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s19_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s19_evt_mesh' },
+    ],
+    mid1:'ユイ「浄水場の塔、あそこに最後の中継を置くよ」', mid2:'ユイ「網が川まで届いた……！　あとは越えるだけ」',
+    hit:'ユイ「痛っ……！　暗がりの瓦礫、見えにくい」' },
 ];
 
 /* ---------------- セーブ ---------------- */
@@ -2422,6 +2508,10 @@ const WEATHERS = {
     { name:'雨上がり',   dur:26, intensity:0.35, speedMul:1 },
     { name:'降灰',       dur:24, intensity:0.45, speedMul:1 },
     { name:'晴れ間',     dur:28, intensity:0.30, speedMul:1 } ]},
+  s19: { type:'ash', phases:[
+    { name:'降灰',       dur:26, intensity:0.40, speedMul:1 },
+    { name:'降灰・弱',   dur:24, intensity:0.32, speedMul:1 },
+    { name:'降灰',       dur:28, intensity:0.38, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
