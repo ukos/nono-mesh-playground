@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v4.9</div>
+    <div class="ver">MESH v5.0</div>
   </div>
 
   <!-- Stage select -->
@@ -579,6 +579,53 @@ const SCRIPTS = {
       { who:'ユイ', text:'長男と次男だ……！　二人とも、すぐそこまで来てるんだ' },
     ]
   },
+  s9_intro: {
+    type: 'talk', bg: 'assets/bg-ueno.jpg',
+    lines: [
+      { who:'',     text:'――上野。商店街は灰をかぶり、シャッターの降りた店が並ぶ。それでも、人の往来は絶えていない。' },
+      { who:'ユイ', text:'ここが落ち合う場所……。お兄ちゃん達、まだかな' },
+      { who:'ユイ', text:'端末の感度は上々。あとは二人が、無事に着くだけ' },
+    ]
+  },
+  s9_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民A', text:'あんたも東へ行くのかい？　この先、入谷の方まで道は通じてるよ' },
+      { who:'ユイ', text:'よかった……。あの、眼鏡の青年と、大柄な青年を見ませんでしたか？　私の兄達なんです' },
+      { who:'住民A', text:'さっき西の方で聞いたよ。二人連れがこっちへ来てるって。もうすぐだと思うね' },
+      { who:'ユイ', text:'ありがとうございます！' },
+    ]
+  },
+  s9_evt_story: {
+    type: 'talk', bg: 'assets/bg-ueno.jpg',
+    lines: [
+      { who:'',     text:'――商店街の向こうから、聞き覚えのある声がした。' },
+      { who:'次男', text:'おーい、ユイ！　こっちだ、こっち！' },
+      { who:'ユイ', text:'次男！　長男も……！　二人とも、無事でよかった……！' },
+      { who:'長男', text:'ユイこそ。……よかった、本当によかった' },
+      { who:'次男', text:'心配させやがって。……いや、オレ達もか。はは！' },
+      { who:'ユイ', text:'三人、やっと揃ったね。ここから先は一緒に行こう。実家まで、あと少しだよ' },
+    ]
+  },
+  s9_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'父',   text:'三人とも、声が揃ったな。……それだけで、十分だ' },
+      { who:'店員', text:'お、ノードが増えた。網がまた広がったね' },
+      { who:'父',   text:'一つ、伝えておく。東の情報を集めたが――川に架かる橋が、落ちているらしい' },
+      { who:'ユイ', text:'橋が……？　じゃあ、川はどうやって越えるの' },
+      { who:'父',   text:'焦るな。まずは入谷、浅草と進んで、川の様子を確かめるんだ。方法は必ずある' },
+    ]
+  },
+  s9_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'長男', text:'全員、怪我なし。荷物も問題なし。このまま東へ行ける' },
+      { who:'次男', text:'よっしゃ、三人なら何とかなるだろ！' },
+      { who:'ユイ', text:'次は入谷方面。川のことは、着いてから考えよう' },
+      { who:'父',   text:'頼んだぞ、三人とも。父さんはここで見ている' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -655,6 +702,18 @@ const STAGES = [
       { x:92, z:-1.4, kind:'mesh',  script:'s8_evt_mesh' },
     ],
     mid1:'ユイ「高い所、電源のある所。条件はそろってるはず」', mid2:'ユイ「感度が伸びた……！　東の空が見えてきた」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s9', no:'STAGE 9', name:'上野 ― 三人合流', who:'ユイ＋長男＋次男', len:120,
+    intro:'s9_intro', clearMesh:'s9_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x78705f,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s9_evt_talk' },
+      { x:62, z: 0,   kind:'story', script:'s9_evt_story' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s9_evt_mesh' },
+    ],
+    mid1:'ユイ「お兄ちゃん達、もう近くまで来てるはず」', mid2:'ユイ「三人揃った。ここからが本番だね」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
@@ -1104,28 +1163,30 @@ function buildWorld(stage){
     });
   }
 
-  /* 追従キャラ（合流ステージ用。必須イベント完了で出現し、プレイヤーを追う） */
-  let follower = null;
-  if (stage.follow) {
-    follower = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+  /* 追従キャラ（合流ステージ用。必須イベント完了で出現し、プレイヤーを追う。最大2人） */
+  const mkFollower = spec => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({ transparent:true, color: 0xbcb6ad }));
-    follower.scale.set(stage.follow.ph * (176/224), stage.follow.ph, 1);
+    m.scale.set(spec.ph * (176/224), spec.ph, 1);
     const sev = (stage.events || []).find(e => e.kind === 'story');
-    follower.position.set(sev ? sev.x + 2 : 0, stage.follow.ph / 2, sev ? sev.z : 0);
-    follower.visible = false;
-    scene.add(follower);
-    new THREE.TextureLoader().load(stage.follow.sheet, tex => {
+    m.position.set(sev ? sev.x + 2 : 0, spec.ph / 2, sev ? sev.z : 0);
+    m.visible = false;
+    scene.add(m);
+    new THREE.TextureLoader().load(spec.sheet, tex => {
       tex.repeat.set(1/3 - .008, 1/8 - .006);
-      follower.material.map = tex; follower.material.needsUpdate = true;
-      follower.userData.setFrame = (row, col) => {
+      m.material.map = tex; m.material.needsUpdate = true;
+      m.userData.setFrame = (row, col) => {
         tex.offset.set(col/3 + .004, 1 - (row+1)/8 + .003);
       };
-      follower.userData.setFrame(2, 0);
-      follower.castShadow = true;
-      follower.customDepthMaterial = new THREE.MeshDepthMaterial({
+      m.userData.setFrame(2, 0);
+      m.castShadow = true;
+      m.customDepthMaterial = new THREE.MeshDepthMaterial({
         depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
     });
-  }
+    return m;
+  };
+  const follower = stage.follow ? mkFollower(stage.follow) : null;
+  const follower2 = stage.follow2 ? mkFollower(stage.follow2) : null;
 
   /* 接地の演出：足元の楕円シャドウと、歩行で舞う灰の粉塵 */
   if (!buildWorld._shadowTex) {
@@ -1150,6 +1211,8 @@ function buildWorld(stage){
   const pShadow = mkShadow(stage.ph);
   const fShadow = stage.follow ? mkShadow(stage.follow.ph) : null;
   if (fShadow) fShadow.visible = false;
+  const fShadow2 = stage.follow2 ? mkShadow(stage.follow2.ph) : null;
+  if (fShadow2) fShadow2.visible = false;
   const puffs = [];
   for (let i = 0; i < 26; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5),
@@ -1175,7 +1238,7 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, uplifts, ash, player, lamp, events, follower, pShadow, fShadow, puffs, sun };
+  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun };
 }
 
 function toast(text, ms){
@@ -1235,6 +1298,10 @@ const WEATHERS = {
     { name:'降灰',     dur:26, intensity:0.50, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.72, speedMul:1 },
     { name:'降灰',     dur:28, intensity:0.58, speedMul:1 } ]},
+  s9: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.52, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.70, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.60, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
@@ -1358,7 +1425,8 @@ async function startStage(stage){
   game = { stage, W, x: 0, z: 0, hp: 5, inv: 0, debris: [], spawnT: 1.2,
            said40: false, said80: false, over: false, shake: 0, bob: 0,
            dirRow: 2, animT: 0, evPause: false, gateToastT: 0, time: 0, _cs: -1,
-           fol: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 }, puffT: 0 };
+           fol: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 },
+           fol2: { active: false, x: 0, z: 0, dirRow: 2, animT: 0, bob: 0 }, puffT: 0 };
   renderHP(game.hp);
   resetWeather(stage);
   $('clock').textContent = '発生から ' + fmtHM(baseElapsed(stage.id));
@@ -1553,10 +1621,9 @@ function stepGame(dt){
     const sc = .3 + k * .55; pf.m.scale.set(sc, sc, 1);
     pf.m.material.opacity = .32 * (1 - k);
   }
-  /* 追従キャラ表示 */
-  if (g.fol.active && g.W.follower) {
-    const f = g.W.follower, fo = g.fol;
-    const tx = g.x - 1.7, tz = g.z + 1.1;
+  /* 追従キャラ表示（1人目はプレイヤーの後方、2人目は1人目の後方を追う） */
+  const stepFollower = (f, fo, sh, tx, tz) => {
+    if (!f || !fo.active) return;
     const dx = tx - fo.x, dz = tz - fo.z, dd = Math.hypot(dx, dz);
     let fMoving = false;
     if (dd > .35) {
@@ -1571,11 +1638,13 @@ function stepGame(dt){
       fMoving = true;
     }
     f.position.x = fo.x; f.position.z = fo.z;
-    if (g.W.fShadow) { g.W.fShadow.visible = true; g.W.fShadow.position.set(fo.x, .02 + groundHAt(g.W.uplifts, fo.x, fo.z), fo.z); }
+    if (sh) { sh.visible = true; sh.position.set(fo.x, .02 + groundHAt(g.W.uplifts, fo.x, fo.z), fo.z); }
     if (f.userData.setFrame) f.userData.setFrame(fo.dirRow, fMoving ? (Math.floor(fo.animT) % 2) + 1 : 0);
-    const fgh = groundHAt(g.W.uplifts, fo.x, fo.z);
-    f.position.y = f.scale.y / 2 + fgh + (fMoving ? Math.abs(Math.sin(fo.bob)) * .03 : 0);
-  }
+    f.position.y = f.scale.y / 2 + groundHAt(g.W.uplifts, fo.x, fo.z) + (fMoving ? Math.abs(Math.sin(fo.bob)) * .03 : 0);
+  };
+  stepFollower(g.W.follower, g.fol, g.W.fShadow, g.x - 1.7, g.z + 1.1);
+  stepFollower(g.W.follower2, g.fol2, g.W.fShadow2,
+    g.fol.active ? g.fol.x - 1.7 : g.x - 3.4, g.fol.active ? g.fol.z + 1.1 : g.z + 2.2);
   /* 灰 */
   const ap = g.W.ash.geometry.attributes.position;
   for (let i=0;i<ap.count;i++){
@@ -1602,7 +1671,8 @@ function stepGame(dt){
   const faceCam = m => { if (m) m.rotation.y =
     Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z); };
   faceCam(g.W.player);
-  if (g.W.follower) faceCam(g.W.follower.mesh);
+  faceCam(g.W.follower);
+  faceCam(g.W.follower2);
   $('distBar').style.width = Math.max(0, Math.min(100, g.x / st.len * 100)) + '%';
   /* イベントオブジェクト（浮遊・回転・接触で発動） */
   const tNow = performance.now() * .001;
@@ -1622,6 +1692,11 @@ function stepGame(dt){
           g.fol.x = ev.x + 1.6; g.fol.z = ev.z;
           g.W.follower.visible = true;
           toast(st.followToast || '仲間が加わった', 2400);
+        }
+        if (ev.kind === 'story' && st.follow2 && g.W.follower2 && !g.fol2.active) {
+          g.fol2.active = true;
+          g.fol2.x = ev.x + 3.4; g.fol2.z = ev.z + .8;
+          g.W.follower2.visible = true;
         }
       });
     }
