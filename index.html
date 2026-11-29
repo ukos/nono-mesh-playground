@@ -48,6 +48,19 @@
   .chapterhd .cev { color:#67ea94; font-weight:700; letter-spacing:.04em; }
   .stagebtn .evstat { font-size:12px; color:#9fd8b4; white-space:nowrap; }
   .stagebtn .evstat.full { color:#ffd97a; font-weight:800; }
+  #mapScreen { background:linear-gradient(180deg,#1d2029,#14161c); padding:22px 18px; justify-content:flex-start; overflow-y:auto; }
+  #mapScreen h2 { font-size:21px; letter-spacing:.18em; margin:8px 0 4px; }
+  #mapScreen .hint { font-size:13px; color:#9aa1ab; margin-bottom:14px; }
+  #mapWrap { width:min(92vw,430px); overflow-x:auto; background:#20242f; border:1px solid #3a3f4d; border-radius:12px; }
+  #netPanel { width:min(92vw,430px); margin-top:12px; }
+  .slotbtn { display:flex; align-items:center; gap:10px; width:100%; margin:0 0 8px; padding:11px 14px; font-family:inherit; background:#262a35; border:1px solid #3a3f4d; border-radius:12px; color:#e8e6df; cursor:pointer; text-align:left; font-size:14px; }
+  .slotbtn .sl { color:#67ea94; font-weight:800; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
+  .slotbtn .emp { color:#9aa1ab; }
+  .netinfo { font-size:13px; color:#e8e6df; background:#232833; border:1px solid #3a3f4d; border-radius:12px; padding:11px 14px; margin-top:4px; line-height:1.7; }
+  .netinfo .dim { color:#9aa1ab; }
+  #mapScreen .foot { margin-top:14px; width:min(92vw,430px); }
+  #btnMapBack, #btnMap { text-align:center; margin-bottom:10px; }
+  .hevbtn { width:100%; margin-top:10px; padding:12px 14px; font-family:inherit; background:#3a2f18; border:1px solid #ffd97a; border-radius:12px; color:#ffd97a; cursor:pointer; font-size:14px; font-weight:700; text-align:left; }
   .stagebtn:disabled { opacity:.42; cursor:default; }
   #selectScreen .foot { margin-top:auto; width:min(92vw,430px); }
   #btnBackTitle { text-align:center; }
@@ -123,7 +136,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.29</div>
+    <div class="ver">MESH v5.30</div>
   </div>
 
   <!-- Stage select -->
@@ -132,7 +145,16 @@
     <div class="hint">帰る場所は、東のマッドシティ。</div>
     <div id="stageList"></div>
     <div class="hint" id="totalTime" style="margin-top:10px"></div>
-    <div class="foot"><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
+    <div class="foot"><button class="btn sub" id="btnMap">全体マップ（情報ネットワーク）</button><button class="btn sub" id="btnBackTitle">←　タイトルへ</button></div>
+  </div>
+
+  <!-- Overall map / information network -->
+  <div class="screen" id="mapScreen">
+    <h2>全体マップ</h2>
+    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（試作：第1章）</div>
+    <div id="mapWrap"><div id="mapSvg"></div></div>
+    <div id="netPanel"></div>
+    <div class="foot"><button class="btn sub" id="btnMapBack">←　ステージ選択へ</button></div>
   </div>
 
   <!-- Dialogue -->
@@ -194,6 +216,16 @@ const SAVE_KEY = 'mesh-progress-v1';
    type: 'mesh' = Meshtasticメッセージ劇 / 'talk' = 会話劇
    lines: {who, text}  who が 'sys' の行はシステム表示        */
 const SCRIPTS = {
+  hev_parts: {
+    type: 'talk', bg: 'assets/bg-street.jpg', img: 'assets/ev-s3-evt-story.jpg',
+    lines: [
+      { who: '店員', text: '飯田橋の避難所、照明が落ちたって？　部品なら、うちに余ってる' },
+      { who: 'ユイ', text: 'リンクが繋がったから、向こうの困りごとが、こっちに届いたんだ' },
+      { who: 'ユイ', text: 'じゃあ私が届ける。足には自信あるし' },
+      { who: '店員', text: '頼んだよ。……網ってのは、こうやって人の役に立つんだな' },
+      { who: '住民A', text: '明かりが戻った……！　ありがとう、本当に' },
+      { who: 'ユイ', text: 'アキバからの届け物。網の向こうの人が、心配してたよ' },
+    ] },
   opening_mesh: {
     type: 'mesh', sub: '接続中ノード： 2（父・長男）',
     lines: [
@@ -2697,6 +2729,8 @@ const STAGES = [
 let save = { cleared: [] };
 try { const s = localStorage.getItem(SAVE_KEY); if (s) save = JSON.parse(s); } catch(e) {}
 if (!save.events) save.events = {};
+if (!save.net) save.net = {};
+if (!save.hidden) save.hidden = [];
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
 
 /* ---------------- 画面管理 ---------------- */
@@ -2769,6 +2803,108 @@ function playMesh(sc){
   step();
   $('meshTap').onclick = step;
 }
+
+/* ---------------- 全体マップ／情報ネットワーク（試作：第1章） ---------------- */
+const NET_LAST = 6;
+const NET_GAPS = [4, 5, 3, 5, 4];
+const NET_BASE = { s3: 3 };
+const NET_SLOTS = [ { name: '高所', bonus: 1 }, { name: '地面', bonus: 0 } ];
+const CARRIERS = [
+  { id: 'cp_tomo', name: 'Cardputer（トモ）', kind: '機器', range: 2, unlock: 's1', note: 'トモの端末。標準的な届き方' },
+  { id: 'shiba',   name: '柴犬',             kind: '動物', range: 2, unlock: 's2', note: 'ついて回る犬。近くの様子を聞いて回る' },
+  { id: 'cp_yui',  name: 'Cardputer（ユイ）', kind: '機器', range: 2, unlock: 's3', note: 'ユイの端末。標準的な届き方' },
+  { id: 'rak',     name: '中継ノード（RAK）', kind: '機器', range: 3, unlock: 's6', note: '御徒町で託された中継ノード。よく届く' },
+];
+const NET_INFO = {
+  s1: '余っている： 飲料水　／　困りごと： 特になし',
+  s2: '困りごと： 食料が不足している',
+  s3: '余っている： 部品・バッテリー',
+  s4: '困りごと： 避難所の照明が落ちた。部品が要る',
+  s5: '余っている： おにぎり',
+  s6: '困りごと： 屋根の修理に人手が要る',
+};
+let netSel = 's1';
+const carrierById = id => CARRIERS.find(c => c.id === id);
+function netPlacedAt(sid){ return (save.net && save.net[sid]) || [null, null]; }
+function netReach(sid){
+  let r = NET_BASE[sid] || 0;
+  netPlacedAt(sid).forEach((cid, i) => { if (cid) r = Math.max(r, carrierById(cid).range + NET_SLOTS[i].bonus); });
+  return r;
+}
+function netLinked(i){
+  if (i < 0 || i >= NET_GAPS.length) return false;
+  return netReach(STAGES[i].id) + netReach(STAGES[i + 1].id) >= NET_GAPS[i];
+}
+function netAvailable(){
+  const placed = new Set();
+  Object.values(save.net || {}).forEach(arr => (arr || []).forEach(cid => cid && placed.add(cid)));
+  return CARRIERS.filter(c => save.cleared.includes(c.unlock) && !placed.has(c.id));
+}
+function netCycleSlot(sid, slotIdx){
+  if (!save.net) save.net = {};
+  const arr = netPlacedAt(sid).slice();
+  const cur = arr[slotIdx];
+  const opts = [null, ...netAvailable().map(c => c.id)];
+  if (cur) opts.splice(1, 0, cur);
+  arr[slotIdx] = opts[(opts.indexOf(cur) + 1) % opts.length];
+  save.net[sid] = arr; persist();
+  renderMap(); renderNetPanel();
+}
+function renderMap(){
+  const W = 60 + STAGES.length * 62, H = 118;
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  const pos = STAGES.map((st, i) => ({ x: 34 + i * 62, y: i % 2 ? 76 : 42 }));
+  for (let i = 0; i < STAGES.length - 1; i++) {
+    const a = pos[i], b = pos[i + 1];
+    const on = i < NET_GAPS.length && netLinked(i);
+    s += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' +
+      (on ? '#67ea94' : (i < NET_GAPS.length ? '#7a6a3a' : '#3a3f4d')) + '" stroke-width="' + (on ? 4 : 2) + '"' +
+      (on ? '' : ' stroke-dasharray="5 5"') + '/>';
+    if (i < NET_GAPS.length) s += '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 - 8) + '" fill="#9aa1ab" font-size="11" text-anchor="middle">距離' + NET_GAPS[i] + '</text>';
+  }
+  STAGES.forEach((st, i) => {
+    const p = pos[i];
+    const cleared = save.cleared.includes(st.id);
+    const fill = !cleared ? '#3a3f4d' : (i < NET_LAST ? '#67ea94' : '#93a3bd');
+    s += '<g data-sid="' + st.id + '" style="cursor:pointer">' +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="17" fill="' + fill + '" stroke="' + (netSel === st.id ? '#ffffff' : '#14161c') + '" stroke-width="' + (netSel === st.id ? 3 : 2) + '"/>' +
+      '<text x="' + p.x + '" y="' + (p.y + 4) + '" fill="#14161c" font-size="12" font-weight="800" text-anchor="middle">' + (i + 1) + '</text>' +
+      '<text x="' + p.x + '" y="' + (p.y + (i % 2 ? 32 : -24)) + '" fill="#9aa1ab" font-size="10" text-anchor="middle">' + st.name.split(' ')[0] + '</text></g>';
+  });
+  s += '</svg>';
+  $('mapSvg').innerHTML = s;
+  $('mapSvg').querySelectorAll('g[data-sid]').forEach(g => g.addEventListener('click', () => { netSel = g.getAttribute('data-sid'); renderMap(); renderNetPanel(); }));
+}
+function renderNetPanel(){
+  const st = STAGES.find(x => x.id === netSel);
+  const idx = STAGES.indexOf(st);
+  const el = $('netPanel');
+  let h = '<div class="netinfo"><b>' + st.no + '　' + st.name + '</b>（操作：' + st.who + '）';
+  if (!save.cleared.includes(st.id)) { el.innerHTML = h + '<br><span class="dim">この地域はまだクリアしていない</span></div>'; return; }
+  if (idx >= NET_LAST) { el.innerHTML = h + '<br><span class="dim">この地域の配置は今後追加（試作は第1章まで）</span></div>'; return; }
+  const linked = netLinked(idx - 1) || netLinked(idx);
+  h += '<br>届く範囲： <b>' + netReach(st.id) + '</b>' +
+    (NET_BASE[st.id] ? '（拠点ノード AKIBA-01 を含む）' : '') +
+    '<br><span class="dim">' + (linked ? NET_INFO[st.id] : 'リンクすると、この地域の様子（困りごと・余り物）が分かる') + '</span></div>';
+  netPlacedAt(st.id).forEach((cid, i) => {
+    const c = cid ? carrierById(cid) : null;
+    h += '<button class="slotbtn" data-slot="' + i + '"><span class="sl">' + NET_SLOTS[i].name + '（+' + NET_SLOTS[i].bonus + '）</span>' +
+      (c ? c.name + '［届く' + c.range + '］' : '<span class="emp">（空き）タップで配置</span>') + '</button>';
+  });
+  h += '<div class="netinfo"><span class="dim">手持ち（タップで枠を切り替え）： ' +
+    (netAvailable().length ? netAvailable().map(c => c.name).join('、') : 'なし') + '</span></div>';
+  if (netLinked(2)) {
+    if ((save.hidden || []).includes('hev_parts')) h += '<div class="netinfo">隠しイベント「配達 ― アキバの部品を飯田橋へ」達成済み</div>';
+    else h += '<button class="hevbtn" id="hevBtn">隠しイベント： 配達 ― アキバの部品を飯田橋へ</button>';
+  }
+  h += '<div class="netinfo"><span class="dim">隠しイベント達成： ' + (save.hidden || []).length + ' / 1（試作）</span></div>';
+  el.innerHTML = h;
+  el.querySelectorAll('.slotbtn').forEach(b => b.addEventListener('click', () => netCycleSlot(st.id, Number(b.getAttribute('data-slot')))));
+  const hb = $('hevBtn');
+  if (hb) hb.onclick = async () => { await playScript('hev_parts'); show('mapScreen'); if (!save.hidden) save.hidden = []; if (!save.hidden.includes('hev_parts')) { save.hidden.push('hev_parts'); persist(); } renderNetPanel(); };
+}
+$('btnMap').onclick = () => { renderMap(); renderNetPanel(); show('mapScreen'); };
+$('btnMapBack').onclick = () => { renderSelect(); show('selectScreen'); };
 </script>
 <script>
 /* ================================================================
