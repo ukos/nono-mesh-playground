@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.1</div>
+    <div class="ver">MESH v5.2</div>
   </div>
 
   <!-- Stage select -->
@@ -990,21 +990,30 @@ function buildWorld(stage){
         di++;
       }
     }
-    /* 中央線（破線）：擦れて所々消えた白線 */
-    const lineTex = makeCanvas(256, 32, (g,w,h) => {
-      g.clearRect(0, 0, w, h);
-      g.fillStyle = 'rgba(216,211,201,.55)'; g.fillRect(6, 11, 118, 10);
-      g.globalCompositeOperation = 'destination-out';
-      for (let i=0;i<130;i++) g.fillRect(Math.random()*w, 9 + Math.random()*14, 2 + Math.random()*4, 2 + Math.random()*3);
-      g.globalCompositeOperation = 'source-over';
-    });
-    lineTex.wrapS = THREE.RepeatWrapping; lineTex.repeat.set(Math.round((stage.len + 40) / 9), 1);
-    const centerLine = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 40, .34),
-      new THREE.MeshBasicMaterial({ map: lineTex, transparent: true, opacity: .55, depthWrite: false }));
-    centerLine.rotation.x = -Math.PI/2;
-    centerLine.position.set(stage.len/2, .011, .4);
-    centerLine.renderOrder = 1;
-    scene.add(centerLine);
+    /* 白線：中央の破線＋両側の車線境界線。擦れて所々消えた質感 */
+    const mkLineTex = (dashed, alpha, wear) => {
+      const t = makeCanvas(256, 32, (g,w,h) => {
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = `rgba(216,211,201,${alpha})`;
+        if (dashed) g.fillRect(6, 11, 118, 10); else g.fillRect(0, 12, w, 8);
+        g.globalCompositeOperation = 'destination-out';
+        for (let i=0;i<wear;i++) g.fillRect(Math.random()*w, 9 + Math.random()*14, 2 + Math.random()*4, 2 + Math.random()*3);
+        g.globalCompositeOperation = 'source-over';
+      });
+      t.wrapS = THREE.RepeatWrapping; t.repeat.set(Math.round((stage.len + 40) / 9), 1);
+      return t;
+    };
+    const addLine = (tex, width, z, op) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(stage.len + 40, width),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false }));
+      m.rotation.x = -Math.PI/2;
+      m.position.set(stage.len/2, .011, z);
+      m.renderOrder = 1;
+      scene.add(m);
+    };
+    addLine(mkLineTex(true, .68, 80), .34, .4, .72);
+    addLine(mkLineTex(false, .5, 170), .17, -3.4, .5);
+    addLine(mkLineTex(false, .5, 170), .17, 5.4, .5);
   }
 
   /* 富士山と噴煙（遠景） */
