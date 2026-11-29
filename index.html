@@ -18,8 +18,8 @@
   .screen.on { display:flex; }
 
   /* ---------- Title ---------- */
-  #titleScreen { background:#1e1e22; padding:5vh 24px 24px; justify-content:flex-start; text-align:center; }
-  #titleScreen .logoimg { max-width:min(88vw,560px); max-height:46vh; display:none; padding:6px; background:#22252d; border:3px solid #e8ecf2; border-radius:18px; box-shadow:0 0 0 3px #0c0e13, 0 0 24px rgba(200,210,225,.22); box-sizing:border-box; }
+  #titleScreen { background:#2a2d40; padding:5vh 24px 24px; justify-content:flex-start; text-align:center; }
+  #titleScreen .logoimg { max-width:min(92vw,560px); max-height:46vh; display:none; border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.45); box-sizing:border-box; }
   #titleScreen .logotext { display:block; }
   #titleScreen .logotext .main { font-size:min(19vw,96px); font-weight:800; letter-spacing:.14em; color:#e8e6df; line-height:1; text-shadow:0 0 22px rgba(103,234,148,.35), 0 4px 0 #3a3f4d; }
   #titleScreen .logotext .main .node { color:#67ea94; }
@@ -29,9 +29,9 @@
   .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #35955c; }
   .btn.sub { background:#2c303c; color:#cfd4da; box-shadow:0 4px 0 #191c23; font-size:15px; }
   .btn:disabled { opacity:.38; box-shadow:none; }
-  #titleScreen .ver { position:absolute; bottom:14px; right:16px; font-size:12px; color:#6d747f; }
-  #titleScreen .menu { margin-top:24px; }
-  #titleScreen .btn { width:min(88vw,560px); }
+  #titleScreen .ver { margin-top:20px; font-size:13px; letter-spacing:.18em; color:#93a3bd; }
+  #titleScreen .menu { margin-top:4.5vh; }
+  #titleScreen .btn { width:min(58vw,380px); text-align:center; border-radius:14px; }
 
   /* ---------- Stage select ---------- */
   #selectScreen { background:linear-gradient(180deg,#1d2029,#14161c); padding:22px 18px; justify-content:flex-start; }
@@ -110,11 +110,11 @@
       <div class="jp">街が静まった日、つながりだけが残った</div>
     </div>
     <div class="menu">
-      <button class="btn" id="btnStart">▶　はじめる</button>
-      <button class="btn sub" id="btnContinue" style="display:none">▶　つづきから</button>
-      <button class="btn sub" id="btnReset">×　データを消す</button>
+      <button class="btn" id="btnStart">はじめる</button>
+      <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
+      <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH ver. 4.0</div>
+    <div class="ver">MESH v4.1</div>
   </div>
 
   <!-- Stage select -->
