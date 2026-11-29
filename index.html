@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.3</div>
+    <div class="ver">MESH v5.4</div>
   </div>
 
   <!-- Stage select -->
@@ -677,6 +677,62 @@ const SCRIPTS = {
       { who:'父',   text:'うむ。休める時に休め。道はまだ長いぞ' },
     ]
   },
+  s11_intro: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg',
+    lines: [
+      { who:'',     text:'――浅草の避難所。体育館に毛布が並び、炊き出しの湯気が立っている。' },
+      { who:'ユイ', text:'すごい人……。でも、皆落ち着いてる' },
+      { who:'長男', text:'仕切りができている。誰かが、きちんと場を回しているんだな' },
+      { who:'次男', text:'おにぎりの匂いだ……。腹、減ったなあ' },
+    ]
+  },
+  s11_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民B', text:'あんた達、東へ行くのかい？　……その端末、無線かい' },
+      { who:'ユイ', text:'はい、メッシュ通信です。家族とも、秋葉原とも繋がってます' },
+      { who:'住民B', text:'そいつは心強い。こっちの情報も、網に流してくれるかい？' },
+      { who:'住民B', text:'隅田川の橋はね、傷んではいるが渡れるそうだ。さっき戻ってきた男が言ってた' },
+      { who:'長男', text:'貴重な情報です。……代わりに、西の様子を置いていきます。上野・入谷の道は通じています' },
+      { who:'住民B', text:'おおきに。それが一番の土産だよ' },
+    ]
+  },
+  s11_evt_story: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg',
+    lines: [
+      { who:'',     text:'――炊き出しの列が長くなってきた。三人は配膳の手伝いに回った。' },
+      { who:'次男', text:'はい、おにぎり！　小さい子はこっち、並ばなくていいぞ。先生と一緒に待とうな' },
+      { who:'ユイ', text:'次男、子供の扱いほんと上手いよね……。教員免許、伊達じゃない' },
+      { who:'長男', text:'列の折り返しをこっちに延ばそう。詰まっているのは、出口が一か所だからだ' },
+      { who:'住民B', text:'あんた達のおかげで、配膳が倍の早さだ。……これ、道中の分だよ' },
+      { who:'',     text:'――おにぎりと水を分けてもらった。避難所の人達の「東の無事を祈る」という言葉も、一緒に。' },
+      { who:'ユイ', text:'情報も食料も、回していくものなんだね' },
+      { who:'',     text:'――夜。寄付の荷物の中から、古いトランペットが見つかった。' },
+      { who:'住民B', text:'あんた、吹けるのかい？　……少しだけ、聞かせてくれないか' },
+      { who:'次男', text:'へへ、腕は鈍ってるけどよ。……じゃあ、一曲だけな' },
+      { who:'',     text:'――小さな音で始まった曲に、体育館のざわめきが少しずつ静まっていく。泣いていた子が、泣き止んだ。' },
+      { who:'ユイ', text:'……音楽って、こういう時に効くんだね' },
+      { who:'次男', text:'腹の足しにはならねえけどよ。……効くだろ' },
+    ]
+  },
+  s11_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'浅草の避難所に着いたよ。食料も分けてもらえた' },
+      { who:'店員', text:'よかった。避難所の情報、網に流しておいたよ。西から来る人の目印になる' },
+      { who:'父',   text:'隅田川の橋の話は聞いたか' },
+      { who:'長男', text:'聞きました。傷んでいるが渡れる、と。構造は現地で見ます' },
+      { who:'父',   text:'うむ。……だが、その先の大きな川の方は、話が違うらしい。戻ってきた人達が、口々に言っているそうだ' },
+    ]
+  },
+  s11_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'浅草を発つよ。お腹も荷物も満たされた' },
+      { who:'長男', text:'次は隅田川。橋の状態を見て、渡り方を決める。次男も気合は十分だそうだ' },
+      { who:'父',   text:'川は油断するなよ。……三人でな' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -777,6 +833,18 @@ const STAGES = [
       { x:92, z:-1.4, kind:'mesh',  script:'s10_evt_mesh' },
     ],
     mid1:'ユイ「三人で歩くと、足音がにぎやかだね」', mid2:'ユイ「入谷は抜けた。次は浅草だよ」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s11', no:'STAGE 11', name:'浅草 ― 避難所の灯', who:'ユイ＋長男＋次男', len:120,
+    intro:'s11_intro', clearMesh:'s11_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x736853,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s11_evt_talk' },
+      { x:62, z: 0,   kind:'story', script:'s11_evt_story' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s11_evt_mesh' },
+    ],
+    mid1:'ユイ「浅草の避難所、もうすぐだよ」', mid2:'ユイ「お腹も満たされた。川まで行こう」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
@@ -1491,6 +1559,10 @@ const WEATHERS = {
     { name:'降灰',     dur:26, intensity:0.55, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.72, speedMul:1 },
     { name:'降灰',     dur:28, intensity:0.62, speedMul:1 } ]},
+  s11: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.58, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.75, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.65, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
