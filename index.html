@@ -136,7 +136,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.35</div>
+    <div class="ver">MESH v5.36</div>
   </div>
 
   <!-- Stage select -->
@@ -151,7 +151,7 @@
   <!-- Overall map / information network -->
   <div class="screen" id="mapScreen">
     <h2>全体マップ</h2>
-    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（第3章まで対応）</div>
+    <div class="hint">機器と動物を配置して、情報ネットワークを繋ぐ（全29地域対応）</div>
     <div id="mapWrap"><div id="mapSvg"></div></div>
     <div id="netPanel"></div>
     <div class="foot"><button class="btn sub" id="btnMapBack">←　ステージ選択へ</button></div>
@@ -258,6 +258,30 @@ const SCRIPTS = {
       { who: '次男', text: '……倒れた建物の向こうで、まだ助けを待ってる人がいるってさ' },
       { who: '長男', text: '動物の網が届けた情報だ。場所が分かれば、救助に向かえる' },
       { who: '次男', text: 'ああ。耳を澄ませば、オレにも聞こえる。……行こう！' },
+    ] },
+  hev_river: {
+    type: 'talk', bg: 'assets/bg-river.jpg', img: 'assets/ev-s22-evt-story.jpg',
+    lines: [
+      { who: 'ユイ', text: '川向こうの避難所から、浅瀬の情報が届いたよ' },
+      { who: '住民B', text: '橋の残骸の下流側に、水が腰までで渡れる場所があるそうだ' },
+      { who: '長男', text: '流れの速さも書いてある。ロープを張れば、荷物も流されずに済む' },
+      { who: 'ユイ', text: '今のうちに、渡る場所を決めておこう' },
+    ] },
+  hev_news: {
+    type: 'talk', bg: 'assets/bg-shelter.jpg', img: 'assets/ev-s24-evt2-talk.jpg',
+    lines: [
+      { who: '住民B', text: '東京側の家族に、無事を知らせてもらえないだろうか' },
+      { who: 'ユイ', text: '網は川を越えて繋がってる。伝言、預かるよ' },
+      { who: '次男', text: '帰りの便で、返事も持ってくるからな' },
+      { who: '住民B', text: 'ありがとう。これで、向こうも安心できる' },
+    ] },
+  hev_home: {
+    type: 'talk', bg: 'assets/bg-home.jpg', img: 'assets/ev-s29-evt-story.jpg',
+    lines: [
+      { who: '住民A', text: 'お宅の受信機、さっきから光りっぱなしだよ' },
+      { who: '長男', text: '……このログ、俺たちの網だ。家まで届いてる' },
+      { who: 'ユイ', text: 'おとーの受信機が、ずっと聞いててくれたんだ' },
+      { who: '住民A', text: 'もうすぐだよ。みんな、待ってるから' },
     ] },
   opening_mesh: {
     type: 'mesh', sub: '接続中ノード： 2（父・長男）',
@@ -2838,10 +2862,10 @@ function playMesh(sc){
 }
 
 /* ---------------- 全体マップ／情報ネットワーク（試作：第1章） ---------------- */
-const NET_LAST = 19;
-const NET_GAPS = [4, 5, 3, 5, 4, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 4, 4, 3];
-const NET_BASE = { s3: 3, s8: 3, s13: 3, s19: 3 };
-const NET_BASE_NAME = { s3: 'AKIBA-01', s8: '屋上の中継ノード', s13: '避難所の拠点ノード', s19: '金町の中継ノード' };
+const NET_LAST = 29;
+const NET_GAPS = [4, 5, 3, 5, 4, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 4, 4, 3, 3, 4, 6, 6, 3, 3, 2, 3, 3, 2];
+const NET_BASE = { s3: 3, s8: 3, s13: 3, s19: 3, s24: 3, s29: 2 };
+const NET_BASE_NAME = { s3: 'AKIBA-01', s8: '屋上の中継ノード', s13: '避難所の拠点ノード', s19: '金町の中継ノード', s24: '避難所の屋上ノード', s29: '実家の受信機' };
 const NET_SLOTS = [ { name: '高所', bonus: 1 }, { name: '地面', bonus: 0 } ];
 const CARRIERS = [
   { id: 'cp_tomo', name: 'Cardputer（トモ）', kind: '機器', range: 2, unlock: 's1', note: 'トモの端末。標準的な届き方' },
@@ -2852,6 +2876,11 @@ const CARRIERS = [
   { id: 'pug',     name: 'パグ',             kind: '動物', range: 2, unlock: 's11', note: '避難所で出会った犬。人懐っこく、近所の話を集める' },
   { id: 'husky',   name: 'シベリアンハスキー', kind: '動物', range: 2, unlock: 's13', note: '大きな避難所で出会った犬。大きくて頼りになる' },
   { id: 'pigeon',  name: '鳩',               kind: '動物', range: 3, unlock: 's16', note: '伝言筒を付けた鳩。遠くの地域まで伝言を届ける' },
+  { id: 'node2',   name: '予備ノード（避難所）', kind: '機器', range: 3, unlock: 's24', note: '対岸の避難所で託された予備の中継ノード。よく届く' },
+  { id: 'pigeon2', name: '対岸の鳩',           kind: '動物', range: 2, unlock: 's24', note: '対岸の避難所で伝言を運ぶ鳩。川を越えて届ける' },
+  { id: 'calico',  name: '三毛猫',             kind: '動物', range: 2, unlock: 's27', note: '避難所の見守り役の猫。住宅地の様子を見て回る' },
+  { id: 'dog2',    name: '丘の犬',             kind: '動物', range: 2, unlock: 's27', note: '丘の住宅地で出会った犬。三毛猫と一緒に見回りをしている' },
+  { id: 'cp_spare', name: '父の予備端末',       kind: '機器', range: 3, unlock: 's29', note: '実家にあった父の予備の端末。アンテナが長く、よく届く' },
 ];
 const HIDDEN_EVENTS = [
   { id: 'hev_parts',  gap: 2,  label: '配達 ― アキバの部品を飯田橋へ' },
@@ -2859,6 +2888,9 @@ const HIDDEN_EVENTS = [
   { id: 'hev_food',   gap: 10, label: '配達 ― 浅草の食料を川岸へ' },
   { id: 'hev_blanket', gap: 11, label: '配達 ― 北千住の毛布を浅草へ' },
   { id: 'hev_msg',    gap: 15, label: '解決 ― 伝言が届けた救助' },
+  { id: 'hev_river',  gap: 20, label: '解決 ― 浅瀬の情報が届いた' },
+  { id: 'hev_news',   gap: 22, label: '配達 ― 対岸へ無事の知らせ' },
+  { id: 'hev_home',   gap: 27, label: '解決 ― 受信機が拾った声' },
 ];
 const NET_INFO = {
   s1: '余っている： 飲料水　／　困りごと： 特になし',
@@ -2880,6 +2912,16 @@ const NET_INFO = {
   s17: '困りごと： 倒壊した建物の近くで、救助を待つ人がいる',
   s18: '困りごと： 川の増水の様子が知りたい',
   s19: '困りごと： 川向こう（柴又方面）の様子が知りたい',
+  s20: '困りごと： 川の様子と、対岸の情報が知りたい',
+  s21: '困りごと： 橋は途中が崩れている。渡れる場所の情報が要る',
+  s22: '困りごと： 流れが速い。浅瀬の位置が知りたい',
+  s23: '余っている： 対岸の様子（上陸地点の安全）',
+  s24: '余っている： 避難所の物資　／　困りごと： 東京側の家族への伝言を頼まれている',
+  s25: '余っている： 人づての情報網（街道沿いの様子）',
+  s26: '困りごと： 配給の人手が足りない　／　余っている： おにぎりとお茶',
+  s27: '困りごと： 傷んだ坂道がある。三毛猫が見回っている',
+  s28: '余っている： 商店街の出迎えと、温かい飲み物',
+  s29: '余っている： 実家の受信機（届いた声の記録）',
 };
 let netSel = 's1';
 const carrierById = id => CARRIERS.find(c => c.id === id);
@@ -2939,7 +2981,7 @@ function renderNetPanel(){
   const el = $('netPanel');
   let h = '<div class="netinfo"><b>' + st.no + '　' + st.name + '</b>（操作：' + st.who + '）';
   if (!save.cleared.includes(st.id)) { el.innerHTML = h + '<br><span class="dim">この地域はまだクリアしていない</span></div>'; return; }
-  if (idx >= NET_LAST) { el.innerHTML = h + '<br><span class="dim">この地域の配置は今後追加（対応は第3章まで）</span></div>'; return; }
+  if (idx >= NET_LAST) { el.innerHTML = h + '<br><span class="dim">この地域の配置は今後追加（対応は全地域）</span></div>'; return; }
   const linked = netLinked(idx - 1) || netLinked(idx);
   h += '<br>届く範囲： <b>' + netReach(st.id) + '</b>' +
     (NET_BASE[st.id] ? '（拠点ノード ' + NET_BASE_NAME[st.id] + ' を含む）' : '') +
@@ -4238,7 +4280,7 @@ $('btnContinue').onclick = () => { renderSelect(); show('selectScreen'); };
 $('btnBackTitle').onclick = () => show('titleScreen');
 $('btnReset').onclick = () => {
   if (confirm('セーブデータを消しますか？')) {
-    save = { cleared: [], times: {}, events: {} }; persist(); renderSelect();
+    save = { cleared: [], times: {}, events: {}, net: {}, hidden: [] }; persist(); renderSelect();
     $('btnContinue').style.display = 'none';
     toast('データを消しました', 1600);
   }
