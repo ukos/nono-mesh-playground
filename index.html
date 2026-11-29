@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v4.8</div>
+    <div class="ver">MESH v4.9</div>
   </div>
 
   <!-- Stage select -->
@@ -899,18 +899,9 @@ function buildWorld(stage){
     }
     bx += bw2 + .3 + Math.random()*.8;
   }
-  /* 地面の隆起（地震で波打ったアスファルト。見た目のみ、通行はできる） */
+  /* 地面の隆起用テクスチャ（隆起の生成は車両配置の後。当たり判定の都合） */
   const slabTex = groundTex.clone();
   slabTex.repeat.set(1.4, 2.2); slabTex.needsUpdate = true;
-  for (let i = 0; i < 4; i++) {
-    const ux = 12 + Math.random() * (stage.len - 24), uw = 3 + Math.random()*2.5, uh = .16 + Math.random()*.16;
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(uw, uh, 7.6),
-      new THREE.MeshLambertMaterial({ map: slabTex }));
-    slab.position.set(ux, uh/2 - .04, 0);
-    slab.rotation.z = (Math.random()-.5) * .07;
-    slab.receiveShadow = true;
-    scene.add(slab);
-  }
   /* 地面の陥没（沈み込んだアスファルト。暗い窪みとして描く、見た目のみ） */
   for (let i = 0; i < 3; i++) {
     const px = 14 + Math.random() * (stage.len - 28), pw = 2.2 + Math.random()*1.2;
@@ -1013,6 +1004,56 @@ function buildWorld(stage){
     car.rotation.y = (Math.random()<.5 ? 0 : Math.PI) + (Math.random()-.5)*.6;
     scene.add(car);
     rubbles.push({ x: cx, z: cz, r: Math.max(t.len, t.wid)/2 * .82 });
+  }
+  /* 地面の隆起：山型（ローポリの盛り上がり）・斜め板・平らな隆起の3種。
+     低いもの（高さ .55 以下）は登って越えられ、高いものは障害物になる */
+  const uplifts = [];
+  const CLIMB_H = .55;
+  for (let tries = 0; tries < 60 && uplifts.length < 5; tries++) {
+    const ux = 10 + Math.random() * (stage.len - 20), uz = (Math.random()*6.4 - 3.2);
+    const kind = Math.random();
+    let up;
+    if (kind < .38) {
+      const r = 1.7 + Math.random()*.9, h = .35 + Math.random()*.45;
+      up = { x: ux, z: uz, type: 'mound', r, h };
+    } else if (kind < .72) {
+      const w = 3.4 + Math.random()*1.6, d = 2.6 + Math.random()*1.2;
+      const slope = (Math.random()<.5 ? -1 : 1) * (.11 + Math.random()*.09);
+      up = { x: ux, z: uz, type: 'tilt', w, d, slope, h: Math.abs(Math.tan(slope)) * w };
+    } else {
+      const w = 3 + Math.random()*2, d = 2.4 + Math.random()*1.4, h = .18 + Math.random()*.14;
+      up = { x: ux, z: uz, type: 'flat', w, d, h };
+    }
+    up.rad = up.type === 'mound' ? up.r : Math.max(up.w, up.d) / 2;
+    if ((stage.events || []).some(e => Math.abs(e.x - ux) < 3.5)) continue;
+    if (uplifts.some(o => Math.hypot(o.x - ux, o.z - uz) < o.rad + up.rad + 1.2)) continue;
+    up.climb = up.h <= CLIMB_H;
+    if (!up.climb) {
+      if (!laneOpen(ux, uz, up.rad * .88)) {
+        /* 通りを塞ぐ配置になる高い隆起は、登れる高さに落として置く */
+        if (up.type === 'tilt') up.slope = Math.sign(up.slope) * Math.atan(.5 / up.w);
+        up.h = .5; up.climb = true;
+      } else planned.push({ x: ux, z: uz, r: up.rad * .88 });
+    }
+    if (up.type === 'mound') {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshLambertMaterial({ map: slabTex, flatShading: true }));
+      m.scale.set(up.r, up.h, up.r); m.position.set(ux, -.02, uz);
+      m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    } else if (up.type === 'tilt') {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(up.w, .16, up.d),
+        new THREE.MeshLambertMaterial({ map: slabTex }));
+      m.rotation.z = up.slope;
+      m.position.set(ux, Math.abs(Math.sin(up.slope)) * up.w / 2 - .03, uz);
+      m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    } else {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(up.w, up.h, up.d),
+        new THREE.MeshLambertMaterial({ map: slabTex }));
+      m.position.set(ux, up.h / 2 - .03, uz);
+      m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    }
+    if (!up.climb) rubbles.push({ x: ux, z: uz, r: up.rad * .88 });
+    uplifts.push(up);
   }
   /* ゴール（休憩地点の明かり） */
   const goal = new THREE.Group();
@@ -1134,7 +1175,7 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, ash, player, lamp, events, follower, pShadow, fShadow, puffs, sun };
+  return { rubbles, uplifts, ash, player, lamp, events, follower, pShadow, fShadow, puffs, sun };
 }
 
 function toast(text, ms){
@@ -1386,6 +1427,28 @@ function sectorHyst(ang, o, dt){
   return o.sector;
 }
 
+/* 登れる隆起の上での地面の高さ（高い隆起は障害物なので対象外） */
+function groundHAt(uplifts, x, z) {
+  let h = 0;
+  for (const u of uplifts || []) {
+    if (!u.climb) continue;
+    if (u.type === 'mound') {
+      const d = Math.hypot(x - u.x, z - u.z);
+      if (d < u.r) h = Math.max(h, u.h * (.5 + .5 * Math.cos(Math.PI * d / u.r)));
+    } else if (u.type === 'tilt') {
+      const lx = x - u.x, lz = z - u.z;
+      if (Math.abs(lx) < u.w/2 && Math.abs(lz) < u.d/2)
+        h = Math.max(h, Math.max(0, Math.min(u.h, lx * Math.tan(u.slope) + u.h / 2)));
+    } else {
+      const lx = Math.abs(x - u.x), lz = Math.abs(z - u.z);
+      if (lx < u.w/2 && lz < u.d/2) {
+        const edge = Math.min(u.w/2 - lx, u.d/2 - lz);
+        h = Math.max(h, u.h * Math.min(1, edge / .3));
+      }
+    }
+  }
+  return h;
+}
 function stepGame(dt){
   const g = game, st = g.stage;
   /* 移動 */
@@ -1440,8 +1503,8 @@ function stepGame(dt){
       if (d.t <= 0) { d.state = 'fall'; d.mesh.visible = true; }
     } else if (d.state === 'fall') {
       d.mesh.position.y -= 26 * dt;
-      if (d.mesh.position.y <= .5) {
-        d.mesh.position.y = .5; d.state = 'down'; d.t = 1.6;
+      if (d.mesh.position.y <= .5 + (d.gh || 0)) {
+        d.mesh.position.y = .5 + (d.gh || 0); d.state = 'down'; d.t = 1.6;
         scene.remove(d.ring); d.ring = null;
         g.shake = .35;
         const dist = Math.hypot(g.x - d.x, g.z - d.z);
@@ -1461,12 +1524,13 @@ function stepGame(dt){
   const p = g.W.player;
   p.position.x = g.x; p.position.z = g.z;
   if (p.userData.setFrame) p.userData.setFrame(g.dirRow, moving ? (Math.floor(g.animT) % 2) + 1 : 0);
-  p.position.y = p.scale.y / 2 + (moving ? Math.abs(Math.sin(g.bob)) * (p.userData.setFrame ? .03 : .09) : 0);
+  const gh = groundHAt(g.W.uplifts, g.x, g.z);
+  p.position.y = p.scale.y / 2 + gh + (moving ? Math.abs(Math.sin(g.bob)) * (p.userData.setFrame ? .03 : .09) : 0);
   p.material.opacity = g.inv > 0 ? (Math.sin(g.inv * 26) > 0 ? .35 : .9) : 1;
   p.rotation.y = 0;
   p.rotation.z = moving ? -0.05 * (mx / (Math.hypot(mx, mz) || 1)) : 0;
   /* 影と粉塵 */
-  if (g.W.pShadow) g.W.pShadow.position.set(g.x, .02, g.z);
+  if (g.W.pShadow) g.W.pShadow.position.set(g.x, .02 + gh, g.z);
   if (moving) {
     g.puffT -= dt;
     if (g.puffT <= 0) {
@@ -1507,9 +1571,10 @@ function stepGame(dt){
       fMoving = true;
     }
     f.position.x = fo.x; f.position.z = fo.z;
-    if (g.W.fShadow) { g.W.fShadow.visible = true; g.W.fShadow.position.set(fo.x, .02, fo.z); }
+    if (g.W.fShadow) { g.W.fShadow.visible = true; g.W.fShadow.position.set(fo.x, .02 + groundHAt(g.W.uplifts, fo.x, fo.z), fo.z); }
     if (f.userData.setFrame) f.userData.setFrame(fo.dirRow, fMoving ? (Math.floor(fo.animT) % 2) + 1 : 0);
-    f.position.y = f.scale.y / 2 + (fMoving ? Math.abs(Math.sin(fo.bob)) * .03 : 0);
+    const fgh = groundHAt(g.W.uplifts, fo.x, fo.z);
+    f.position.y = f.scale.y / 2 + fgh + (fMoving ? Math.abs(Math.sin(fo.bob)) * .03 : 0);
   }
   /* 灰 */
   const ap = g.W.ash.geometry.attributes.position;
@@ -1588,7 +1653,9 @@ function spawnDebris(x, z){
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(.85, .85, .85),
     new THREE.MeshLambertMaterial({ color:0x6a655c }));
   mesh.position.set(x, 13, z); mesh.visible = false; scene.add(mesh);
-  game.debris.push({ x, z, ring, mesh, state:'warn', t:.8 });
+  const dgh = (game && game.W) ? groundHAt(game.W.uplifts, x, z) : 0;
+  ring.position.y = .03 + dgh;
+  game.debris.push({ x, z, ring, mesh, state:'warn', t:.8, gh: dgh });
 }
 
 async function clearStage(){
