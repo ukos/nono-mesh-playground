@@ -44,6 +44,10 @@
   .stagebtn .nm { font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; }
   .stagebtn .who { margin-left:auto; font-size:12px; color:#9aa1ab; white-space:nowrap; }
   .stagebtn .clr { font-size:12px; color:#ffd97a; white-space:nowrap; }
+  .chapterhd { margin:20px 0 10px; font-size:13px; font-weight:800; letter-spacing:.12em; color:#93a3bd; }
+  .chapterhd .cev { color:#67ea94; font-weight:700; letter-spacing:.04em; }
+  .stagebtn .evstat { font-size:12px; color:#9fd8b4; white-space:nowrap; }
+  .stagebtn .evstat.full { color:#ffd97a; font-weight:800; }
   .stagebtn:disabled { opacity:.42; cursor:default; }
   #selectScreen .foot { margin-top:auto; width:min(92vw,430px); }
   #btnBackTitle { text-align:center; }
@@ -119,7 +123,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.28</div>
+    <div class="ver">MESH v5.29</div>
   </div>
 
   <!-- Stage select -->
@@ -2692,6 +2696,7 @@ const STAGES = [
 /* ---------------- セーブ ---------------- */
 let save = { cleared: [] };
 try { const s = localStorage.getItem(SAVE_KEY); if (s) save = JSON.parse(s); } catch(e) {}
+if (!save.events) save.events = {};
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
 
 /* ---------------- 画面管理 ---------------- */
@@ -3322,15 +3327,18 @@ function buildWorld(stage){
 
   /* イベントオブジェクト（ローポリ双四角錐：ピンク=必須/オレンジ=任意/緑=メッシュ） */
   const EV_COLORS = { story:0xff5da2, talk:0xffa53a, mesh:0x67ea94 };
+  const doneEv = (save.events && save.events[stage.id]) || [];
   const events = [];
   (stage.events || []).forEach((ev, i) => {
+    const seen = doneEv.includes(ev.script);
+    const col = new THREE.Color(EV_COLORS[ev.kind]); if (seen) col.multiplyScalar(.38);
     const grp = new THREE.Group();
     const octa = new THREE.Mesh(new THREE.OctahedronGeometry(.34),
-      new THREE.MeshStandardMaterial({ color: EV_COLORS[ev.kind], emissive: EV_COLORS[ev.kind],
-        emissiveIntensity:.55, flatShading:true, roughness:.4, metalness:.05 }));
+      new THREE.MeshStandardMaterial({ color: col, emissive: col,
+        emissiveIntensity: seen ? .18 : .55, flatShading:true, roughness:.4, metalness:.05 }));
     octa.scale.set(1, 1.7, 1); grp.add(octa);
     const ring = new THREE.Mesh(new THREE.RingGeometry(.5, .68, 28),
-      new THREE.MeshBasicMaterial({ color: EV_COLORS[ev.kind], transparent:true, opacity:.55, side:THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ color: col, transparent:true, opacity: seen ? .22 : .55, side:THREE.DoubleSide }));
     ring.rotation.x = -Math.PI/2; ring.position.y = -1.02; grp.add(ring);
     grp.position.set(ev.x, 1.25, ev.z);
     scene.add(grp);
@@ -3867,6 +3875,9 @@ function stepGame(dt){
       ev.done = true; scene.remove(ev.grp);
       g.evPause = true;
       playScript(ev.script).then(() => {
+        if (!save.events) save.events = {};
+        const arr = save.events[st.id] || (save.events[st.id] = []);
+        if (!arr.includes(ev.script)) { arr.push(ev.script); persist(); }
         if (game !== g) return;
         g.evPause = false;
         /* 合流：必須イベントを終えたら追従キャラが現れる */
@@ -3939,15 +3950,35 @@ function failStage(){
 }
 
 /* ---------------- ステージ選択 ---------------- */
+const CHAPTERS = [ [0, '第1章 それぞれの場所'], [6, '第2章 合流'], [12, '第3章 雨と灰'], [19, '第4章 川越え'] ];
+function evStat(st){
+  const total = (st.events || []).length;
+  const doneIds = (save.events && save.events[st.id]) || [];
+  return { done: (st.events || []).filter(e => doneIds.includes(e.script)).length, total };
+}
 function renderSelect(){
   const list = $('stageList'); list.innerHTML = '';
   STAGES.forEach((st, idx) => {
+    const ch = CHAPTERS.find(c => c[0] === idx);
+    if (ch) {
+      const ci = CHAPTERS.indexOf(ch);
+      const end = (CHAPTERS[ci + 1] || [STAGES.length])[0];
+      let d = 0, t = 0;
+      for (let j = idx; j < end; j++) { const s = evStat(STAGES[j]); d += s.done; t += s.total; }
+      const h = document.createElement('div'); h.className = 'chapterhd';
+      h.textContent = ch[1];
+      const sp = document.createElement('span'); sp.className = 'cev';
+      sp.textContent = '　イベント ' + d + '/' + t + (t > 0 && d === t ? ' 完' : '');
+      h.appendChild(sp); list.appendChild(h);
+    }
     const unlocked = !st.locked && (idx === 0 || save.cleared.includes(STAGES[idx-1].id) || save.cleared.includes(st.id));
+    const es = evStat(st);
     const b = document.createElement('button');
     b.className = 'stagebtn'; b.disabled = !unlocked;
     b.innerHTML = '<span class="no"></span><span class="nm"></span>' +
       (save.cleared.includes(st.id) ? '<span class="clr">★クリア</span>' : '') +
       (save.times && save.times[st.id] ? '<span class="clr">最速 ' + fmtMS(save.times[st.id]) + '</span>' : '') +
+      '<span class="evstat' + (es.total > 0 && es.done === es.total ? ' full' : '') + '">イベント ' + es.done + '/' + es.total + (es.total > 0 && es.done === es.total ? ' 完' : '') + '</span>' +
       '<span class="who"></span>';
     b.querySelector('.no').textContent = st.no;
     b.querySelector('.nm').textContent = st.name;
@@ -4007,7 +4038,7 @@ $('btnContinue').onclick = () => { renderSelect(); show('selectScreen'); };
 $('btnBackTitle').onclick = () => show('titleScreen');
 $('btnReset').onclick = () => {
   if (confirm('セーブデータを消しますか？')) {
-    save = { cleared: [] }; persist(); renderSelect();
+    save = { cleared: [], times: {}, events: {} }; persist(); renderSelect();
     $('btnContinue').style.display = 'none';
     toast('データを消しました', 1600);
   }
