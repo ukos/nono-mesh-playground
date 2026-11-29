@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.10</div>
+    <div class="ver">MESH v5.11</div>
   </div>
 
   <!-- Stage select -->
@@ -1088,6 +1088,51 @@ const SCRIPTS = {
       { who:'父',   text:'焦るな。まずは目の前の一歩だ。綾瀬を越えてから考えよう' },
     ]
   },
+  s14_intro: {
+    type: 'talk', bg: 'assets/bg-rainash.jpg',
+    lines: [
+      { who:'',     text:'――綾瀬へ向かう道。空は低く垂れ込め、やがて、灰色の雨が降り出した。' },
+      { who:'ユイ', text:'雨……。ついに来たね' },
+      { who:'次男', text:'うわ、灰混じりだ。目に入ると痛てえ' },
+      { who:'長男', text:'カッパを着よう。北千住でもらっておいて、正解だった' },
+    ]
+  },
+  s14_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民A', text:'あんた達、こんな雨の中を東へ？　無茶するねえ' },
+      { who:'ユイ', text:'実家が、川の向こうなんです。どうしても帰らなきゃ' },
+      { who:'住民A', text:'そうかい……。なら、川沿いの道は避けな。雨と灰で、足元がどうなってるか分からんよ' },
+      { who:'長男', text:'忠告、ありがとうございます。高台側の道を行きます' },
+    ]
+  },
+  s14_evt_story: {
+    type: 'talk', bg: 'assets/bg-rainash.jpg',
+    lines: [
+      { who:'',     text:'――雨脚が強くなり、三人は高架下で足を止めた。' },
+      { who:'長男', text:'……この雨、しばらく弱まらないな。待つより、進んだ方がいい' },
+      { who:'次男', text:'革靴がもうグショグショだ。笑うしかねえ' },
+      { who:'ユイ', text:'日も暮れてきた。暗くなる前に、少しでも進もう' },
+      { who:'長男', text:'ああ。川沿いは避けて、高台側を抜ける。俺が先に道を見る' },
+    ]
+  },
+  s14_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'雨、そっちも降ってる？　中継の一部が不安定になってきたよ' },
+      { who:'ユイ', text:'こっちも降り出した。灰と一緒で、視界が悪いよ' },
+      { who:'父',   text:'無理に進むな。だが、止まる場所も選べ。低い所には行くなよ' },
+      { who:'長男', text:'了解。高台側の道を取ってる' },
+    ]
+  },
+  s14_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'雨、止まないね。この先は、もっとひどくなりそう' },
+      { who:'父',   text:'次は一番の難所だ。互いの姿を見失うな' },
+      { who:'長男', text:'ああ。声を掛け合いながら行こう' },
+    ]
+  }
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -1250,6 +1295,18 @@ const STAGES = [
       { x:92, z:-1.4, kind:'mesh',  script:'s13_evt_mesh' },
     ],
     mid1:'ユイ「避難所の明かりだ。少し休んでいこう」', mid2:'ユイ「カッパももらった。雨が来る前に進もう」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s14', no:'STAGE 14', name:'綾瀬 ― 雨のはじまり', who:'ユイ＋長男＋次男', len:120,
+    intro:'s14_intro', clearMesh:'s14_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x675f52,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s14_evt_talk' },
+      { x:62, z: 0,   kind:'story', script:'s14_evt_story' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s14_evt_mesh' },
+    ],
+    mid1:'ユイ「雨が降ってきた……。カッパ、着ていこう」', mid2:'ユイ「暗くなってきた。足元、気をつけて」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
@@ -1981,6 +2038,10 @@ const WEATHERS = {
     { name:'降灰',     dur:26, intensity:0.62, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.80, speedMul:1 },
     { name:'降灰',     dur:28, intensity:0.68, speedMul:1 } ]},
+  s14: { type:'rain', phases:[
+    { name:'雨のはじまり', dur:26, intensity:0.30, speedMul:0.95 },
+    { name:'灰まじりの雨', dur:30, intensity:0.50, speedMul:0.90 },
+    { name:'雨脚が強まる', dur:26, intensity:0.65, speedMul:0.88 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
