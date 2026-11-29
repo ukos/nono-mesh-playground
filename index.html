@@ -157,7 +157,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.47</div>
+    <div class="ver">MESH v5.48</div>
   </div>
 
   <!-- Stage select -->
@@ -3136,7 +3136,7 @@ function makeCanvas(w, h, draw){
 let OBJ_GRIME = 0;
 const mixAsh = (hex, amt) => {
   const c = new THREE.Color(hex);
-  c.lerp(new THREE.Color(0x8a8478), Math.min(1, amt * 0.42));
+  c.lerp(new THREE.Color(0x858585), Math.min(1, amt * 0.42));
   c.multiplyScalar(1 - amt * 0.1);
   return c.getHex();
 };
@@ -3150,11 +3150,11 @@ function makeAshGrimeTexture(amount){
     for (let i = 0; i < n; i++) {
       const x = rnd() * w, y = rnd() * h, r = 2 + rnd() * 7, v = 118 + rnd() * 36 | 0;
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, `rgba(${v},${v - 5},${v - 17},${.25 + rnd() * .4})`);
-      gr.addColorStop(1, 'rgba(130,124,110,0)');
+      gr.addColorStop(0, `rgba(${v},${v},${v},${.25 + rnd() * .4})`);
+      gr.addColorStop(1, 'rgba(128,128,128,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     }
-    g.fillStyle = `rgba(120,114,102,${(amount * .14).toFixed(3)})`; g.fillRect(0, 0, w, h);
+    g.fillStyle = `rgba(118,118,118,${(amount * .14).toFixed(3)})`; g.fillRect(0, 0, w, h);
   });
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
@@ -3177,17 +3177,17 @@ function buildingTexture(base, litRatio, seed){
     grd.addColorStop(0,'rgba(60,58,55,0)'); grd.addColorStop(1,'rgba(60,58,55,.75)');
     g.fillStyle = grd; g.fillRect(0,h*.72,w,h*.28);
     if (OBJ_GRIME > 0.01) {
-      g.fillStyle = `rgba(112,106,96,${(OBJ_GRIME*0.26).toFixed(3)})`; g.fillRect(0,0,w,h);
+      g.fillStyle = `rgba(110,110,110,${(OBJ_GRIME*0.26).toFixed(3)})`; g.fillRect(0,0,w,h);
       for (let i=0;i<30*OBJ_GRIME;i++){ const sx=rnd()*w, sy=rnd()*h*.45, ln=24+rnd()*80;
         g.fillStyle=`rgba(50,48,44,${.06+rnd()*.13})`; g.fillRect(sx, sy, 1+rnd()*2.5, ln); }
       for (let i=0;i<340*OBJ_GRIME;i++){ const v=140+rnd()*40|0;
-        g.fillStyle=`rgba(${v},${v-6},${v-20},${.08+rnd()*.2})`; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*2, 1+rnd()*2); }
+        g.fillStyle=`rgba(${v},${v},${v},${.08+rnd()*.2})`; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*2, 1+rnd()*2); }
       const grd2 = g.createLinearGradient(0,h*.78,0,h);
       grd2.addColorStop(0,'rgba(40,38,35,0)'); grd2.addColorStop(1,`rgba(40,38,35,${(OBJ_GRIME*.5).toFixed(3)})`);
       g.fillStyle = grd2; g.fillRect(0,h*.78,w,h*.22);
       for (let i=0;i<150*OBJ_GRIME;i++){ const sx=rnd()*w, sy=h*.22+Math.pow(rnd(),.6)*h*.78, sr=1.5+rnd()*4.5, v=132+rnd()*30|0;
         const gr3=g.createRadialGradient(sx,sy,0,sx,sy,sr);
-        gr3.addColorStop(0,`rgba(${v},${v-5},${v-18},${.16+rnd()*.26})`); gr3.addColorStop(1,'rgba(140,134,120,0)');
+        gr3.addColorStop(0,`rgba(${v},${v},${v},${.16+rnd()*.26})`); gr3.addColorStop(1,'rgba(138,138,138,0)');
         g.fillStyle=gr3; g.beginPath(); g.arc(sx,sy,sr,0,7); g.fill(); }
     }
   });
@@ -3240,6 +3240,7 @@ function buildWorld(stage){
     if (_w && _w.type === 'rain') _g += 0.05;
     OBJ_GRIME = Math.min(0.92, _g); }
   CUR_GRIME_TEX = OBJ_GRIME > 0.03 ? makeAshGrimeTexture(OBJ_GRIME) : null;
+  const ASH_TIER = OBJ_GRIME < 0.42 ? 0 : OBJ_GRIME < 0.6 ? 1 : OBJ_GRIME < 0.78 ? 2 : 3;
   /* 透過対象（大迷宮方式）：カメラとプレイヤーの間に割り込むオブジェクトを登録する */
   const occluders = [];
   const regOcc = (root, x, z, r) => {
@@ -3306,15 +3307,32 @@ function buildWorld(stage){
       for (let s2=0;s2<segs;s2++) { x += (Math.random()-.5)*90; y += (Math.random()-.5)*90; g.lineTo(x, y); }
       g.stroke();
     }
-    /* 積灰：段階（ティア）ごとに用意する、ふわふわした柔らかい灰の広がり */
-    const tier = OBJ_GRIME < 0.42 ? 0 : OBJ_GRIME < 0.6 ? 1 : OBJ_GRIME < 0.78 ? 2 : 3;
-    const blobs = [10, 34, 68, 118][tier];
+    /* 積灰：段階（ティア）ごとに、地面そのものが灰の層に覆われていく。
+       BotD（2D）の草原と同じ考え方で、まだらではなく「全面の素材」として読ませる */
+    const tier = ASH_TIER;
+    /* 全面のヴェール：ティアが上がるほどアスファルトが灰の下に沈む */
+    const veil = [0.05, 0.24, 0.45, 0.64][tier];
+    g.fillStyle = `rgba(165,165,167,${veil})`; g.fillRect(0, 0, w, h);
+    /* ふわふわした灰の広がり（大きめ・重ねて層にする） */
+    const blobs = [16, 52, 110, 190][tier];
     for (let i = 0; i < blobs; i++) {
-      const bx = Math.random()*w, by = Math.random()*h, br = 13 + Math.random()*46;
-      const gr2 = g.createRadialGradient(bx, by, 0, bx, by, br);
-      gr2.addColorStop(0, `rgba(170,164,150,${.05 + Math.random()*.09})`);
-      gr2.addColorStop(1, 'rgba(170,164,150,0)');
-      g.fillStyle = gr2; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill();
+      const bx = Math.random()*w, by = Math.random()*h, br = 20 + Math.random()*58;
+      const a = [.05, .08, .11, .13][tier] + Math.random()*.07;
+      wrap9((ox, oy) => {
+        const gr2 = g.createRadialGradient(bx+ox, by+oy, 0, bx+ox, by+oy, br);
+        gr2.addColorStop(0, `rgba(175,175,177,${a})`);
+        gr2.addColorStop(1, 'rgba(175,175,177,0)');
+        g.fillStyle = gr2;
+        g.fillRect(bx+ox-br, by+oy-br, br*2, br*2);
+      });
+    }
+    /* 粉の粒：高ティアでは表面が粉の質感になる */
+    const powder = [0, 500, 1300, 2400][tier];
+    for (let i = 0; i < powder; i++) {
+      const x = Math.random()*w, y = Math.random()*h;
+      const light = Math.random() < .6;
+      g.fillStyle = light ? `rgba(193,193,195,${.05 + Math.random()*.12})` : `rgba(50,50,52,${.05 + Math.random()*.1})`;
+      g.fillRect(x, y, 1 + Math.random()*2, 1 + Math.random()*2);
     }
   });
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(16, 4);
@@ -3334,9 +3352,9 @@ function buildWorld(stage){
     buildWorld._decalTex = {
       ash: mkDecal(g => {
         const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-        gr.addColorStop(0, 'rgba(206,200,188,0.85)'); gr.addColorStop(0.65, 'rgba(206,200,188,0.4)'); gr.addColorStop(1, 'rgba(206,200,188,0)');
+        gr.addColorStop(0, 'rgba(201,201,203,0.85)'); gr.addColorStop(0.65, 'rgba(201,201,203,0.4)'); gr.addColorStop(1, 'rgba(201,201,203,0)');
         g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-        g.fillStyle = 'rgba(160,154,144,0.35)';
+        g.fillStyle = 'rgba(155,155,157,0.35)';
         for (let i=0;i<160;i++) g.fillRect(14 + Math.random()*100, 14 + Math.random()*100, 2, 2);
       }),
       stain: mkDecal(g => {
@@ -3366,7 +3384,7 @@ function buildWorld(stage){
   {
     const kinds = [
       { tex: 'stain',   n: 11, sMin: 2.2, sMax: 6,   op: .34 },
-      { tex: 'ash',     n: 9,  sMin: 2.6, sMax: 6.5, op: .30 },
+      { tex: 'ash',     n: 9 + ASH_TIER * 4,  sMin: 2.6, sMax: 6.5, op: .30 },
       { tex: 'patch',   n: 5,  sMin: 1.7, sMax: 3.2, op: .8 },
       { tex: 'manhole', n: 3,  sMin: .95, sMax: 1.2, op: .9 },
     ];
@@ -3405,9 +3423,10 @@ function buildWorld(stage){
       m.renderOrder = 1;
       scene.add(m);
     };
-    addLine(mkLineTex(true, .68, 80), .34, .4, .72);
-    addLine(mkLineTex(false, .5, 170), .17, -3.4, .5);
-    addLine(mkLineTex(false, .5, 170), .17, 5.4, .5);
+    const lineVis = 1 - 0.17 * ASH_TIER; /* 積灰が進むほど白線は灰に埋もれる */
+    addLine(mkLineTex(true, .68, 80), .34, .4, .72 * lineVis);
+    addLine(mkLineTex(false, .5, 170), .17, -3.4, .5 * lineVis);
+    addLine(mkLineTex(false, .5, 170), .17, 5.4, .5 * lineVis);
   }
 
   /* 富士山と噴煙（遠景） */
@@ -3511,7 +3530,7 @@ function buildWorld(stage){
     return true;
   };
   const rubbleSpots = [];
-  for (let tries = 0; tries < 90 && rubbleSpots.length < 13; tries++) {
+  for (let tries = 0; tries < 90 && rubbleSpots.length < (window.MESH_CAR_QUAD ? 0 : 13); tries++) {
     const rx = 6 + Math.random() * (stage.len - 12);
     const rz = (Math.random()*5.6 - 2.8);
     const rs = 0.85 + Math.random()*0.55;
@@ -3550,65 +3569,145 @@ function buildWorld(stage){
     carSpots.push([cx, cz, ct]);
     planned.push({ x: cx, z: cz, r: cr });
   }
-  for (const [cx, cz, t] of carSpots) {
-    const col = mixAsh(t.colors[Math.floor(Math.random()*t.colors.length)], OBJ_GRIME * (0.75 + Math.random() * 0.4));
+  const buildCar = (t, col, level) => {
     const car = new THREE.Group();
     const mat = new THREE.MeshLambertMaterial({ color: col, ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) });
     const dark = new THREE.MeshLambertMaterial({ color: 0x2c2e30 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(t.len, t.bodyH, t.wid), mat);
-    body.position.y = .35 + t.bodyH/2; car.add(body);
-    if (t.cargo) {
-      const cargo = new THREE.Mesh(new THREE.BoxGeometry(t.len*.62, 1.5, t.wid*.96),
-        new THREE.MeshLambertMaterial({ color: mixAsh(0xb9bcbe, OBJ_GRIME), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
-      cargo.position.set(-t.len*.16, .35 + .75 + .3, 0); car.add(cargo);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(t.cabLen, .8, t.wid*.94), mat);
-      cab.position.set(t.len*.36, .35 + t.bodyH + .3, 0); car.add(cab);
-    } else if (t.cab) {
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(t.cabLen, t.bodyH*.85, t.wid*.88),
-        new THREE.MeshLambertMaterial({ color: 0x3a4148 }));
-      cab.position.set(-t.len*.04, .35 + t.bodyH + t.bodyH*.4, 0); car.add(cab);
-    }
-    for (const [wx, wz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .24, 10), dark);
-      wheel.rotation.x = Math.PI/2;
-      wheel.position.set(wx * t.len*.32, .34, wz * t.wid*.5); car.add(wheel);
-    }
-    if (OBJ_GRIME > 0.05) { /* 屋根・ボンネットの積灰 */
-      const dustMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xa8a294), 0.3 + 0.6 * OBJ_GRIME) });
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(t.len * .96, .035, t.wid * .96), dustMat);
-      cap.position.y = .35 + t.bodyH + .018; car.add(cap);
+    if (level === 0) {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(t.len, t.bodyH, t.wid), mat);
+      body.position.y = .35 + t.bodyH/2; car.add(body);
       if (t.cargo) {
-        const cap2 = new THREE.Mesh(new THREE.BoxGeometry(t.len * .6, .035, t.wid * .93), dustMat);
-        cap2.position.set(-t.len * .16, .35 + .75 + .3 + .75 + .018, 0); car.add(cap2);
+        const cargo = new THREE.Mesh(new THREE.BoxGeometry(t.len*.62, 1.5, t.wid*.96),
+          new THREE.MeshLambertMaterial({ color: mixAsh(0xb9bcbe, OBJ_GRIME), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
+        cargo.position.set(-t.len*.16, .35 + .75 + .3, 0); car.add(cargo);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(t.cabLen, .8, t.wid*.94), mat);
+        cab.position.set(t.len*.36, .35 + t.bodyH + .3, 0); car.add(cab);
+      } else if (t.cab) {
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(t.cabLen, t.bodyH*.85, t.wid*.88),
+          new THREE.MeshLambertMaterial({ color: 0x3a4148 }));
+        cab.position.set(-t.len*.04, .35 + t.bodyH + t.bodyH*.4, 0); car.add(cab);
+      }
+      for (const [wx, wz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .24, 10), dark);
+        wheel.rotation.x = Math.PI/2;
+        wheel.position.set(wx * t.len*.32, .34, wz * t.wid*.5); car.add(wheel);
+      }
+      if (OBJ_GRIME > 0.05) { /* 屋根・ボンネットの積灰 */
+        const dustMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xa3a3a5), 0.3 + 0.6 * OBJ_GRIME) });
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(t.len * .96, .035, t.wid * .96), dustMat);
+        cap.position.y = .35 + t.bodyH + .018; car.add(cap);
+        if (t.cargo) {
+          const cap2 = new THREE.Mesh(new THREE.BoxGeometry(t.len * .6, .035, t.wid * .93), dustMat);
+          cap2.position.set(-t.len * .16, .35 + .75 + .3 + .75 + .018, 0); car.add(cap2);
+        }
+      }
+    } else {
+      /* ポリゴン増量版（level 1/2/3 ≒ 2倍/3倍/4倍）：側面シルエットを押し出したボディ
+         ＋ガラス帯＋分割数の多いタイヤ。level が上がるほど輪郭の点と面取りを増やす */
+      const L = t.len, W = t.wid, base = .35, top = .35 + t.bodyH, cabH = t.bodyH * .85;
+      const extrude = (pts, depth, bev) => {
+        const s = new THREE.Shape();
+        s.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+        s.closePath();
+        const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: level });
+        geo.translate(0, 0, -depth/2);
+        return geo;
+      };
+      if (t.cargo) {
+        const cab = new THREE.Mesh(extrude(
+          [[-t.cabLen/2, base], [t.cabLen/2, base], [t.cabLen/2, base + .52], [t.cabLen/2 - .34, base + .82], [-t.cabLen/2, base + .82]], W * .84, .04), mat);
+        cab.position.set(L * .36, 0, 0); car.add(cab);
+        const cargo = new THREE.Mesh(new THREE.BoxGeometry(t.len*.62, 1.5, t.wid*.96),
+          new THREE.MeshLambertMaterial({ color: mixAsh(0xb9bcbe, OBJ_GRIME), ...(CUR_GRIME_TEX ? { map: CUR_GRIME_TEX } : {}) }));
+        cargo.position.set(-t.len*.16, .35 + .75 + .3, 0); car.add(cargo);
+      } else {
+        const prof = level === 1
+          ? [[L*.50, base + .10], [L*.47, top - .06], [L*.20, top], [L*.05, top + cabH*.92],
+             [-L*.26, top + cabH], [-L*.38, top + .02], [-L*.50, top - .10], [-L*.50, base + .06]]
+          : level === 2
+          ? [[L*.50, base + .10], [L*.485, top - .13], [L*.44, top - .03], [L*.20, top], [L*.115, top + cabH*.5],
+             [L*.05, top + cabH*.92], [-L*.10, top + cabH*1.0], [-L*.26, top + cabH], [-L*.38, top + .02],
+             [-L*.50, top - .10], [-L*.50, base + .06]]
+          : [[L*.50, base + .10], [L*.49, top - .16], [L*.455, top - .05], [L*.30, top + .01], [L*.20, top],
+             [L*.115, top + cabH*.5], [L*.05, top + cabH*.92], [-L*.03, top + cabH*1.02], [-L*.16, top + cabH*1.01],
+             [-L*.26, top + cabH], [-L*.325, top + cabH*.45], [-L*.38, top + .02], [-L*.50, top - .10], [-L*.50, base + .06]];
+        car.add(new THREE.Mesh(extrude(prof, W * .86, .045), mat));
+        const gprof = level === 1
+          ? [[L*.165, top + .015], [L*.048, top + cabH*.84], [-L*.238, top + cabH*.93], [-L*.335, top + .03]]
+          : [[L*.165, top + .015], [L*.10, top + cabH*.45], [L*.048, top + cabH*.84], [-L*.09, top + cabH*.95],
+             [-L*.238, top + cabH*.93], [-L*.335, top + .03]];
+        const glass = new THREE.Mesh(extrude(gprof, W * .8, .02),
+          new THREE.MeshLambertMaterial({ color: 0x2e3438 }));
+        glass.position.y = .006; car.add(glass);
+        if (level >= 3) { /* サイドミラー */
+          for (const mz of [-1, 1]) {
+            const mir = new THREE.Mesh(new THREE.BoxGeometry(.09, .13, .2), dark);
+            mir.position.set(L * .155, top + cabH * .62, mz * (W * .52 + .07)); car.add(mir);
+          }
+        }
+      }
+      const hubMat = new THREE.MeshLambertMaterial({ color: 0x8f9296 });
+      const wseg = [14, 20, 24][level - 1], hseg = [12, 16, 20][level - 1];
+      for (const [wx, wz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .24, wseg), dark);
+        wheel.rotation.x = Math.PI/2;
+        wheel.position.set(wx * L*.32, .34, wz * W*.5); car.add(wheel);
+        const hub = new THREE.Mesh(new THREE.CircleGeometry(.15, hseg), hubMat);
+        hub.position.set(wx * L*.32, .34, wz * (W*.5 + .125));
+        if (wz < 0) hub.rotation.y = Math.PI;
+        car.add(hub);
+      }
+      if (OBJ_GRIME > 0.05) { /* 屋根の積灰 */
+        const dustMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xa3a3a5), 0.3 + 0.6 * OBJ_GRIME) });
+        if (t.cargo) {
+          const cap2 = new THREE.Mesh(new THREE.BoxGeometry(t.len * .6, .035, t.wid * .93), dustMat);
+          cap2.position.set(-t.len * .16, .35 + .75 + .3 + .75 + .018, 0); car.add(cap2);
+        } else {
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(L * .3, .03, W * .78), dustMat);
+          cap.position.set(-L * .105, top + cabH + .015, 0); car.add(cap);
+        }
       }
     }
     car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    return car;
+  };
+  const placeCar = (cx, cz, t, col, level, rotY, sink) => {
+    const car = buildCar(t, col, level);
     /* 灰に埋もれ気味に沈め、少し斜めに乗り捨てる */
-    car.position.set(cx, -.12 - Math.random()*.1, cz);
-    car.rotation.y = (Math.random()<.5 ? 0 : Math.PI) + (Math.random()-.5)*.6;
+    car.position.set(cx, sink, cz);
+    car.rotation.y = rotY;
     scene.add(car); regOcc(car, cx, cz, Math.max(t.len, t.wid)/2 * .82);
     rubbles.push({ x: cx, z: cz, r: Math.max(t.len, t.wid)/2 * .82 });
+    return car;
+  };
+  if (window.MESH_CAR_QUAD) {
+    /* サンプル用：現行／2倍／3倍／4倍を同じ型・同じ色で並べる */
+    const t = CAR_TYPES[0];
+    const col = mixAsh(t.colors[1], OBJ_GRIME * .9);
+    const countTris = g2 => { let n = 0; g2.traverse(o => { if (o.isMesh) { const geo = o.geometry; n += (geo.index ? geo.index.count : geo.attributes.position.count) / 3; } }); return Math.round(n); };
+    window.__carTris = {
+      l0: countTris(placeCar(13.5, .9, t, col, 0, .85, -.16)),
+      l1: countTris(placeCar(17.5, .9, t, col, 1, .85, -.16)),
+      l2: countTris(placeCar(21.5, .9, t, col, 2, .85, -.16)),
+      l3: countTris(placeCar(25.5, .9, t, col, 3, .85, -.16)),
+    };
+  } else {
+    for (const [cx, cz, t] of carSpots) {
+      const col = mixAsh(t.colors[Math.floor(Math.random()*t.colors.length)], OBJ_GRIME * (0.75 + Math.random() * 0.4));
+      placeCar(cx, cz, t, col, 1, (Math.random()<.5 ? 0 : Math.PI) + (Math.random()-.5)*.6, -.12 - Math.random()*.1);
+    }
   }
-  /* 地面の隆起：山型（ローポリの盛り上がり）・斜め板・平らな隆起の3種。
+  /* 地面の隆起：山型（ローポリの盛り上がり）のみ。板状のものは置かない
+     （2026-11-29 ユーザー指示：板っぽい表現は一切やめる）。
      低いもの（高さ .55 以下）は登って越えられ、高いものは障害物になる */
   const uplifts = [];
   const CLIMB_H = .55;
-  for (let tries = 0; tries < 60 && uplifts.length < 5; tries++) {
+  for (let tries = 0; tries < 60 && uplifts.length < (window.MESH_CAR_QUAD ? 0 : 5); tries++) {
     const ux = 10 + Math.random() * (stage.len - 20), uz = (Math.random()*6.4 - 3.2);
-    const kind = Math.random();
-    let up;
-    if (kind < .38) {
-      const r = 1.7 + Math.random()*.9, h = .35 + Math.random()*.45;
-      up = { x: ux, z: uz, type: 'mound', r, h };
-    } else if (kind < .72) {
-      const w = 3.4 + Math.random()*1.6, d = 2.6 + Math.random()*1.2;
-      const slope = (Math.random()<.5 ? -1 : 1) * (.11 + Math.random()*.09);
-      up = { x: ux, z: uz, type: 'tilt', w, d, slope, h: Math.abs(Math.tan(slope)) * w };
-    } else {
-      const w = 3 + Math.random()*2, d = 2.4 + Math.random()*1.4, h = .18 + Math.random()*.14;
-      up = { x: ux, z: uz, type: 'flat', w, d, h };
-    }
-    up.rad = up.type === 'mound' ? up.r : Math.max(up.w, up.d) / 2;
+    const r = 1.6 + Math.random()*1.2, h = .32 + Math.random()*.5;
+    const up = { x: ux, z: uz, type: 'mound', r, h };
+    up.rad = up.r;
     if ((stage.events || []).some(e => Math.abs(e.x - ux) < 3.5)) continue;
     if (uplifts.some(o => Math.hypot(o.x - ux, o.z - uz) < o.rad + up.rad + 1.2)) continue;
     up.climb = up.h <= CLIMB_H;
@@ -3782,7 +3881,7 @@ function buildWorld(stage){
     const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 64;
     const cx2 = cv2.getContext('2d');
     const gr2 = cx2.createRadialGradient(32, 32, 2, 32, 32, 30);
-    gr2.addColorStop(0, 'rgba(216,210,198,0.9)'); gr2.addColorStop(1, 'rgba(216,210,198,0)');
+    gr2.addColorStop(0, 'rgba(210,210,212,0.9)'); gr2.addColorStop(1, 'rgba(210,210,212,0)');
     cx2.fillStyle = gr2; cx2.fillRect(0, 0, 64, 64);
     buildWorld._puffTex = new THREE.CanvasTexture(cv2);
   }
@@ -3804,6 +3903,25 @@ function buildWorld(stage){
     puffs.push({ m, life: 0, max: 1, vx: 0, vy: 0, vz: 0 });
   }
 
+  /* 足跡：灰の上を歩くと跡が残り、しばらくして消える */
+  if (!buildWorld._printTex) {
+    const cv3 = document.createElement('canvas'); cv3.width = 64; cv3.height = 96;
+    const cx3 = cv3.getContext('2d');
+    cx3.fillStyle = 'rgba(30,30,32,0.88)';
+    cx3.shadowColor = 'rgba(30,30,32,0.9)'; cx3.shadowBlur = 7;
+    cx3.beginPath(); cx3.ellipse(32, 30, 12.5, 23, 0, 0, 7); cx3.fill();  /* 前足部 */
+    cx3.beginPath(); cx3.ellipse(32, 75, 9.5, 12, 0, 0, 7); cx3.fill();   /* 踵 */
+    buildWorld._printTex = new THREE.CanvasTexture(cv3);
+  }
+  const prints = [];
+  for (let i = 0; i < 110; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.37, .56),
+      new THREE.MeshBasicMaterial({ map: buildWorld._printTex, transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.x = -Math.PI/2; m.renderOrder = 2; m.visible = false; scene.add(m);
+    prints.push({ m, life: 0, max: 26 });
+  }
+  const prTracks = { p: { x: 0, z: 0, side: 1, init: false }, f: { x: 0, z: 0, side: 1, init: false }, f2: { x: 0, z: 0, side: 1, init: false } };
+
   /* イベントオブジェクト（ローポリ双四角錐：ピンク=必須/オレンジ=任意/緑=メッシュ） */
   const EV_COLORS = { story:0xff5da2, talk:0xffa53a, mesh:0x67ea94 };
   const doneEv = (save.events && save.events[stage.id]) || [];
@@ -3824,7 +3942,7 @@ function buildWorld(stage){
     events.push({ ...ev, grp, octa, done:false, phase: i * 1.7 });
   });
 
-  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders };
+  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks };
 }
 
 function toast(text, ms){
@@ -4291,6 +4409,28 @@ function stepGame(dt){
     const sc = .3 + k * .55; pf.m.scale.set(sc, sc, 1);
     pf.m.material.opacity = .32 * (1 - k);
   }
+  /* 足跡：歩行距離がたまるごとに左右交互に1つ残す */
+  const stampPrint = (tr, x, z, ux, uz) => {
+    if (!tr.init) { tr.x = x; tr.z = z; tr.init = true; return; }
+    if (Math.hypot(x - tr.x, z - tr.z) < .52) return;
+    tr.x = x; tr.z = z; tr.side = -tr.side;
+    const pr = g.W.prints.find(q => q.life <= 0);
+    if (!pr) return;
+    const px = x - uz * tr.side * .13, pz = z + ux * tr.side * .13;
+    pr.max = pr.life = 26;
+    pr.m.position.set(px, groundHAt(g.W.uplifts, px, pz) + .018 + (g.W.prints.indexOf(pr) % 8) * .0009, pz);
+    pr.m.rotation.z = Math.atan2(-ux, -uz);
+    pr.m.visible = true;
+  };
+  if (moving) { const l2 = Math.hypot(mx, mz) || 1; stampPrint(g.W.prTracks.p, g.x, g.z, mx/l2, mz/l2); }
+  for (const pr of g.W.prints) {
+    if (pr.life <= 0) continue;
+    pr.life -= dt;
+    if (pr.life <= 0) { pr.m.visible = false; pr.m.material.opacity = 0; continue; }
+    const base = Math.min(.78, .42 + OBJ_GRIME * .36);
+    pr.m.material.opacity = pr.life > pr.max - .3 ? base * (pr.max - pr.life) / .3
+      : pr.life < 6 ? base * pr.life / 6 : base;
+  }
   /* 追従キャラ表示（1人目はプレイヤーの後方、2人目は1人目の後方を追う） */
   const stepFollower = (f, fo, sh, tx, tz) => {
     if (!f || !fo.active) return;
@@ -4306,6 +4446,22 @@ function stepGame(dt){
       fo.animT += dt * (dash ? 11 : 7.5);
       fo.bob += dt * (dash ? 13 : 9);
       fMoving = true;
+      const trk = (fo === g.fol) ? g.W.prTracks.f : g.W.prTracks.f2;
+      if (Math.hypot(fo.x - trk.x, fo.z - trk.z) >= .52 || !trk.init) {
+        const ux2 = dx/dd, uz2 = dz/dd;
+        if (!trk.init) { trk.x = fo.x; trk.z = fo.z; trk.init = true; }
+        else {
+          trk.x = fo.x; trk.z = fo.z; trk.side = -trk.side;
+          const pr = g.W.prints.find(q => q.life <= 0);
+          if (pr) {
+            const px = fo.x - uz2 * trk.side * .13, pz = fo.z + ux2 * trk.side * .13;
+            pr.max = pr.life = 26;
+            pr.m.position.set(px, groundHAt(g.W.uplifts, px, pz) + .018 + (g.W.prints.indexOf(pr) % 8) * .0009, pz);
+            pr.m.rotation.z = Math.atan2(-ux2, -uz2);
+            pr.m.visible = true;
+          }
+        }
+      }
     }
     f.position.x = fo.x; f.position.z = fo.z;
     if (sh) { sh.visible = true; sh.position.set(fo.x, .02 + groundHAt(g.W.uplifts, fo.x, fo.z), fo.z); }
