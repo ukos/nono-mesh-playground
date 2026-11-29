@@ -119,7 +119,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.25</div>
+    <div class="ver">MESH v5.27</div>
   </div>
 
   <!-- Stage select -->
@@ -2143,6 +2143,151 @@ const SCRIPTS = {
       { who:'ユイ', text:'うん……。私達だけの旅じゃ、なかったんだね' },
     ]
   },
+
+  s27_intro: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――丘の上の住宅地。灰は薄くなり、屋根の色が、少しずつ戻っていた。' },
+      { who:'ユイ', text:'静かだね……。ここまで来ると、もう、地元の空気だ' },
+      { who:'次男', text:'ああ。……鳥の声がする。久しぶりに聞いた気がするぜ' },
+      { who:'長男', text:'被害も、こっちは軽いみたいだ。……だが、油断はするな。坂道は、よく見て行こう' },
+    ]
+  },
+  s27_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――集会所の小さな避難所。その入口で、三毛猫がちょこんと座っていた。' },
+      { who:'住民B', text:'あら、その子に挨拶？　……その猫ね、避難所の見守りなのよ' },
+      { who:'ユイ', text:'見守り……？' },
+      { who:'住民B', text:'地震の日から、ずっとここにいてね。誰かが来ると、入口で迎えてくれるの。……不思議と、皆、ほっとするのよ' },
+      { who:'次男', text:'……お前、頑張ってるな。偉いぞ' },
+      { who:'',     text:'――三毛猫は一度だけ、短く鳴いた。それから、また入口の方を向いて座り直した。' },
+      { who:'ユイ', text:'（喋らなくても、伝わるものって、あるんだね）' },
+    ]
+  },
+  s27_evt_story: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――住宅地を抜ける坂道。近道のその坂に、長男が足を止めた。' },
+      { who:'長男', text:'……待て。この坂は、使うな' },
+      { who:'ユイ', text:'え？　いつもの近道なのに' },
+      { who:'長男', text:'擁壁に、新しいひびが入ってる。ひびの縁が白い……最近のものだ。上の土が、水を含んで重くなっている。……崩れるなら、今日みたいな日の後だ' },
+      { who:'次男', text:'マジか……。見た目は、普通の坂なのに' },
+      { who:'長男', text:'迂回しよう。大通りの坂なら、擁壁が二段で、排水も生きている。……遠回りでも、安全な方を取る' },
+      { who:'',     text:'――大回りの坂を上り切った時、背後で、小さく土の崩れる音がした。三人は、黙って顔を見合わせた。' },
+      { who:'ユイ', text:'トモー……ありがとう。あなたの目がなかったら……' },
+      { who:'長男', text:'……間に合って、よかった。それだけだ' },
+    ]
+  },
+  s27_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'店員さん、伝言だよ。丘の住宅地の、近道の坂。擁壁にひびが入って、危ないの。近くの人に、伝えてほしい' },
+      { who:'店員', text:'了解、網に流す。……そういう情報が、一番大事だよ' },
+      { who:'長男', text:'迂回路は、大通りの坂だ。それも一緒に、頼む' },
+      { who:'店員', text:'任せて。……ユイ達、もう地元だね。報せが、街の役に立ってるよ' },
+    ]
+  },
+  s27_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'丘を越えたよ。……あとは、下って、商店街' },
+      { who:'店員', text:'了解。……あと少しだね' },
+      { who:'ユイ', text:'うん。……なんだか、静かだね、網も' },
+      { who:'長男', text:'嵐の後の静けさだ。……行こう、最後の坂だ' },
+    ]
+  },
+  s27_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――避難所の裏手。犬小屋の前に、一匹の犬が座っていた。川の方を向いて、じっと動かない。' },
+      { who:'住民B', text:'あの子ね、飼い主さんが東京側に残っているの。……避難の時、離れ離れになっちゃって' },
+      { who:'ユイ', text:'……それで、川の方を' },
+      { who:'住民B', text:'ええ。毎日、ああして待っているの。私達で、ご飯はあげているんだけど' },
+      { who:'次男', text:'……なあ、お前。あっち側には、網が繋がったんだ。お前の声も、いつか届くかもしれねえぞ' },
+      { who:'',     text:'――犬は一度だけ、耳を動かした。それでも視線は、川の方を向いたままだった。' },
+      { who:'ユイ', text:'（届くといいね。……本当に）' },
+    ]
+  },
+  s27_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'店員さん、お願いがあるの。東京側で、犬を探している人、いないかな。……丘の避難所に、飼い主を待っている犬がいるの' },
+      { who:'店員', text:'犬……分かった、網で聞いてみる。特徴は？' },
+      { who:'ユイ', text:'茶と白のぶちの、中くらいの犬。……川の方を向いて、待っている子' },
+      { who:'店員', text:'了解。……見つかるといいね。網は、人にも、犬にも、届くから' },
+    ]
+  },
+
+  s28_intro: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――地元の商店街。シャッターの降りた店が続く。それでも、店先を掃く人の姿があった。' },
+      { who:'ユイ', text:'ここ……私の街だ。本当に、帰ってきたんだ' },
+      { who:'次男', text:'おお……。この通り、何百回通ったか分かんねえ' },
+      { who:'長男', text:'……店は閉まっているけど、人は戻ってきている。……街は、生きてるな' },
+    ]
+  },
+  s28_evt_talk: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'',     text:'――角のファミレスも、珈琲店も、今日は閉まっていた。ラーメン屋の看板だけが、灰の中で色を残している。' },
+      { who:'次男', text:'トモーの行きつけ、全部閉まってるな' },
+      { who:'長男', text:'……仕方ないさ。でも、看板があるだけで、少し安心する' },
+      { who:'ユイ', text:'ケーキ屋さん……。あ、張り紙。「落ち着いたら、また焼きます」だって' },
+      { who:'長男', text:'……そうか。また焼くのか。……じゃあ、俺もまた、買いに来ないとな' },
+      { who:'ユイ', text:'（日常って、こういう約束でできているんだね）' },
+    ]
+  },
+  s28_evt_story: {
+    type: 'talk', bg: 'assets/bg-street.jpg',
+    lines: [
+      { who:'主人', text:'おう、ユイちゃんじゃないか！　それに坊主達も！　……帰ってきたのか、東京から！' },
+      { who:'ユイ', text:'ただいま！　皆、無事だったんだね' },
+      { who:'主人', text:'こっちは、大したことなかったよ。……それより、あんた達の噂は、もう街中に広まってるぜ。川を泳いで渡ってきた三人組ってな' },
+      { who:'次男', text:'噂、速ええ……。歩くより速いな' },
+      { who:'主人', text:'人の口は、昔から一番速いんだよ。……ほら、持ってけ。店の残りのパンだ。オカーさんにも、よろしく言ってくれ' },
+      { who:'長男', text:'……ありがとうございます。必ず、伝えます' },
+      { who:'ユイ', text:'（家まで、あと少し。……もう、街全体が迎えてくれているみたいだ）' },
+    ]
+  },
+  s28_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'店員さん。……商店街に着いたよ。もう、家のすぐ近く' },
+      { who:'店員', text:'本当に……！　長かったね。……アキバの皆にも、伝えるよ。「三人、もうすぐ家だ」って' },
+      { who:'長男', text:'ああ、伝えてくれ。……世話になったな、皆に' },
+      { who:'店員', text:'お礼は、無事に着いてから。……行ってらっしゃい' },
+    ]
+  },
+  s28_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'商店街を抜けたよ。……次の角で、家の通りだ' },
+      { who:'店員', text:'了解……！　待ってるからね、到着の報せ' },
+      { who:'ユイ', text:'うん。……行こう、二人とも。最後の一歩だよ' },
+    ]
+  },
+  s28_evt2_talk: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――夕方の光が、灰の薄い空に広がっていた。見慣れた交差点。ユイの通学路だった角。' },
+      { who:'ユイ', text:'この角、毎朝曲がってた。……当たり前すぎて、見てもいなかったのに' },
+      { who:'次男', text:'今は、どうだ？' },
+      { who:'ユイ', text:'……大好きな景色だよ。ずっと、ここにあったのに' },
+      { who:'長男', text:'……ああ。帰ってきた、ってことだな' },
+      { who:'ユイ', text:'うん。……あの坂を下れば、家だよ' },
+    ]
+  },
+  s28_evt2_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'店員', text:'ユイ、対岸の避難所から、伝言だよ。「網を置いていってくれて、ありがとう。夫婦で、いつか直接お礼を言いたい」だって' },
+      { who:'ユイ', text:'……！　あのご夫婦から。ありがとう、店員さん' },
+      { who:'長男', text:'網は、俺達が離れても、残り続ける。……それでいいんだ' },
+      { who:'ユイ', text:'うん。繋がりは、置いてこれるんだね' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -2496,6 +2641,36 @@ const STAGES = [
       { x:92, z:-1.4, kind:'mesh',  script:'s26_evt_mesh' },
     ],
     mid1:'ユイ「配給の列……。皆、静かに待ってる」', mid2:'ユイ「お腹が鳴っちゃった……恥ずかしい」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s27', no:'STAGE 27', name:'丘の上の住宅地 ― 静かな道', who:'ユイ＋長男＋次男', len:120,
+    intro:'s27_intro', clearMesh:'s27_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0xa09680,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s27_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s27_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s27_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s27_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s27_evt_mesh' },
+    ],
+    mid1:'ユイ「静かな住宅地……。灰が、薄くなってる」', mid2:'ユイ「あの坂の向こうは、もう地元だよ」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s28', no:'STAGE 28', name:'街の灯り ― 日常の回収', who:'ユイ＋長男＋次男', len:120,
+    intro:'s28_intro', clearMesh:'s28_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0xa39a84,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followToast:'長男と次男が仲間に加わった',
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s28_evt_talk' },
+      { x:46, z: 0.8, kind:'talk',  script:'s28_evt2_talk' },
+      { x:62, z: 0,   kind:'story', script:'s28_evt_story' },
+      { x:78, z:-0.8, kind:'mesh',  script:'s28_evt2_mesh' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s28_evt_mesh' },
+    ],
+    mid1:'ユイ「商店街……。いつもの、私の街だ」', mid2:'ユイ「家の近くまで、来たよ……」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
   { id:'s29', no:'STAGE 29', name:'マッドシティ到着', who:'ユイ＋長男＋次男', len:120,
     intro:'s29_intro', clearMesh:'s29_clear', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0xa69d88,
@@ -3298,6 +3473,14 @@ const WEATHERS = {
     { name:'降灰・弱',   dur:26, intensity:0.22, speedMul:1 },
     { name:'晴れ間',     dur:24, intensity:0.17, speedMul:1 },
     { name:'降灰・弱',   dur:28, intensity:0.20, speedMul:1 } ]},
+  s27: { type:'ash', phases:[
+    { name:'晴れ間',     dur:26, intensity:0.18, speedMul:1 },
+    { name:'降灰・弱',   dur:24, intensity:0.15, speedMul:1 },
+    { name:'晴れ間',     dur:28, intensity:0.17, speedMul:1 } ]},
+  s28: { type:'ash', phases:[
+    { name:'晴れ間',     dur:26, intensity:0.16, speedMul:1 },
+    { name:'降灰・微',   dur:24, intensity:0.12, speedMul:1 },
+    { name:'晴れ間',     dur:28, intensity:0.15, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
