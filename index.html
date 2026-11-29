@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.53</div>
+    <div class="ver">MESH v5.54</div>
   </div>
 
   <!-- Stage select -->
@@ -178,6 +178,8 @@
   <!-- Settings: camera + overall map, integrated (opened from the field) -->
   <div class="screen" id="settingsScreen">
     <h2>設定</h2>
+    <div class="secTitle">サウンド</div>
+    <button class="btn sub" id="bgmToggle">BGM：ON</button>
     <div class="secTitle">カメラ・視点</div>
     <div class="hint">プレビューは設定中の視点で表示されます</div>
     <canvas id="pvCanvas" width="600" height="380"></canvas>
@@ -3591,6 +3593,29 @@ const mixAsh = (hex, amt) => {
 };
 let CUR_GRIME_TEX = null;
 let CUR_DIPS = [];
+/* 陥没の断面形状（沈下量を返す）：縁（半径100%で0）→中段（55%で深さの55%）→底（22%以内は底）。
+   地面の頂点変形・キャラの沈下・穴の立体メッシュで同じ断面を共有し、形をそろえる */
+function dipProfile(d, dist) {
+  const t = dist / d.r;
+  if (t >= 1) return 0;
+  if (t >= .55) return d.depth * .55 * (1 - t) / .45;
+  if (t >= .22) return d.depth * (.55 + .45 * (.55 - t) / .33);
+  return d.depth;
+}
+let CUR_CRACKS = [];
+/* 亀裂の断面（沈下量を返す）：脊柱（中点で一度折れる2区間）からの距離で決める。
+   芯（±core）は底まで、±edge（幅0.5〜1mの半分）で地面に戻る */
+function crackSink(c, x, z) {
+  const dSeg = (ax, az, bx, bz) => {
+    const vx = bx - ax, vz = bz - az, wx = x - ax, wz = z - az;
+    const t = Math.max(0, Math.min(1, (wx * vx + wz * vz) / (vx * vx + vz * vz)));
+    return Math.hypot(wx - vx * t, wz - vz * t);
+  };
+  const dist = Math.min(dSeg(c.x1, c.z1, c.x2, c.z2), dSeg(c.x2, c.z2, c.x3, c.z3));
+  if (dist >= c.edge) return 0;
+  if (dist <= c.core) return c.depth;
+  return c.depth * (1 - (dist - c.core) / (c.edge - c.core));
+}
 function makeAshGrimeTexture(amount){
   const tex = makeCanvas(256, 256, (g, w, h) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
@@ -3832,17 +3857,17 @@ function buildWorld(stage){
     };
   }
   {
+    /* 白い四角に見えるデカール（ash の淡色パッチ・patch の四角い補修跡）は廃止（2026-11-29 ユーザー指摘）。
+       残すのは縁のはっきりしない染みと、丸いマンホールだけ */
     const kinds = [
       { tex: 'stain',   n: 11, sMin: 2.2, sMax: 6,   op: .34 },
-      { tex: 'ash',     n: 9 + ASH_TIER * 4,  sMin: 2.6, sMax: 6.5, op: .30 },
-      { tex: 'patch',   n: 5,  sMin: 1.7, sMax: 3.2, op: .8 },
       { tex: 'manhole', n: 3,  sMin: .95, sMax: 1.2, op: .9 },
     ];
     let di = 0;
     for (const k of kinds) {
       for (let i = 0; i < k.n; i++) {
         const s = k.sMin + Math.random() * (k.sMax - k.sMin);
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s * (k.tex === 'ash' ? .62 : 1)),
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s),
           new THREE.MeshBasicMaterial({ map: buildWorld._decalTex[k.tex], transparent: true,
             opacity: k.op * (0.7 + Math.random() * .5), depthWrite: false }));
         m.rotation.x = -Math.PI/2; m.rotation.z = Math.random() * Math.PI;
@@ -4386,7 +4411,7 @@ function buildWorld(stage){
     const rubbleClear = pass === 0 ? .8 : .45, evClear = pass === 0 ? 2.2 : .6;
     for (let tries = 0; tries < 60 && dips.length < 3; tries++) {
       const dx = 12 + Math.random() * (stage.len - 22), dz = (Math.random()*4.6 - 2.3);
-      const dr = 2.4 + Math.random()*.8, dd = .26 + Math.random()*.08;
+      const dr = 1.5 + Math.random()*.4, dd = 1 + Math.random()*1; /* 小さく・深さ1〜2m（2026-11-30 ユーザー指示） */
       if (rubbles.some(r => Math.hypot(r.x - dx, r.z - dz) < r.r + dr * rubbleClear)) continue;
       if (uplifts.some(u => Math.hypot(u.x - dx, u.z - dz) < u.rad + dr * .8)) continue;
       if (events.some(ev => Math.abs(ev.x - dx) < dr + evClear && Math.abs(ev.z - dz) < 3.4)) continue;
@@ -4395,42 +4420,57 @@ function buildWorld(stage){
     }
   }
   CUR_DIPS = dips;
-  /* 陥没の縁に放射状のひび割れデカールを重ね、「地面が落ちた」ことを読ませる */
-  if (dips.length) {
-    if (!buildWorld._dipCrackTex) {
-      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-      const g2 = cv.getContext('2d');
-      g2.strokeStyle = 'rgba(22,20,18,0.6)'; g2.lineCap = 'round';
-      for (let i = 0; i < 9; i++) {
-        const a = i / 9 * Math.PI * 2 + Math.random() * .4;
-        let px = 128 + Math.cos(a) * 26, py = 128 + Math.sin(a) * 26;
-        g2.lineWidth = 3.2; g2.beginPath(); g2.moveTo(px, py);
-        const segs = 4 + (i % 3);
-        for (let s = 1; s <= segs; s++) {
-          const rr = 26 + (118 - 26) * s / segs, aa = a + (Math.random() - .5) * .22;
-          px = 128 + Math.cos(aa) * rr; py = 128 + Math.sin(aa) * rr;
-          g2.lineTo(px, py);
-        }
-        g2.stroke();
+  /* 陥没はローポリの穴として地面に開ける（2026-11-29 ユーザー指示で作り直し）。
+     デカールや板は使わず、不規則な多角形の縁→ファセット状の斜面→底面の立体で表現する。
+     頂点の高さは dipProfile（地面の沈下・キャラの沈下と共通の断面）から取るので、縁で浮いたり沈んだりしない */
+  for (const d of dips) {
+    const SEG = 10;
+    const mkRing = (radF, shade) => {
+      const pts = [];
+      for (let i = 0; i < SEG; i++) {
+        const a = i / SEG * Math.PI * 2 + (Math.random() - .5) * .34;
+        const rad = d.r * radF * (.88 + Math.random() * .24);
+        const wx = d.x + Math.cos(a) * rad, wz = d.z + Math.sin(a) * rad;
+        pts.push({ p: [wx, -dipProfile(d, Math.hypot(wx - d.x, wz - d.z)) + .02, wz], s: shade });
       }
-      g2.lineWidth = 2.6; g2.beginPath();
-      for (let s = 0; s <= 26; s++) {
-        const a = s / 26 * Math.PI * 2, rr = 84 + Math.sin(s * 2.7) * 5 + (Math.random() - .5) * 4;
-        const px = 128 + Math.cos(a) * rr, py = 128 + Math.sin(a) * rr;
-        if (s === 0) g2.moveTo(px, py); else g2.lineTo(px, py);
-      }
-      g2.stroke();
-      buildWorld._dipCrackTex = new THREE.CanvasTexture(cv);
+      return pts;
+    };
+    const rim = mkRing(1, 1), mid = mkRing(.55, .6), bot = mkRing(.22, .36);
+    const cen = { p: [d.x, -d.depth + .02, d.z], s: .28 };
+    const posArr = [], colArr = [];
+    const tri = (A, B, C) => { for (const V of [A, B, C]) { posArr.push(...V.p); colArr.push(V.s, V.s, V.s); } };
+    for (let i = 0; i < SEG; i++) {
+      const j = (i + 1) % SEG;
+      tri(rim[i], mid[i], rim[j]); tri(rim[j], mid[i], mid[j]);
+      tri(mid[i], bot[i], mid[j]); tri(mid[j], bot[i], bot[j]);
+      tri(bot[i], cen, bot[j]);
     }
-    for (const d of dips) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(d.r * 2.35, d.r * 2.35),
-        new THREE.MeshBasicMaterial({ map: buildWorld._dipCrackTex, transparent: true, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * Math.PI * 2;
-      m.position.set(d.x, .015, d.z);
-      m.renderOrder = 1;
-      scene.add(m);
-    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
+    geo.computeVertexNormals(); /* 非インデックス geometry なので面ごとに法線が立ち、ローポリのファセットになる */
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x877a69, vertexColors: true }));
+    m.receiveShadow = true;
+    scene.add(m);
   }
+  /* 亀裂：陥没と同じ作りで、地面そのものにローポリの溝を開ける（2026-11-29 ユーザー指示）。
+     幅0.5〜1m・長さ1〜2m（2026-11-30 ユーザー指示）。地面の頂点変形と頂点色の強い陰影で読ませる */
+  const cracks = [];
+  for (let tries = 0; tries < 50 && cracks.length < 3; tries++) {
+    const cx = 12 + Math.random() * (stage.len - 24), cz = (Math.random()*5.6 - 2.8);
+    const ang = Math.random() * Math.PI, len = 1 + Math.random() * 1, dep = .5 + Math.random() * .2;
+    const edge = .25 + Math.random() * .25;
+    const ux = Math.cos(ang), uz = Math.sin(ang), bend = (Math.random() - .5) * .18 * len;
+    const c = { x1: cx - ux * len / 2, z1: cz - uz * len / 2,
+                x2: cx - uz * bend,       z2: cz + ux * bend,
+                x3: cx + ux * len / 2, z3: cz + uz * len / 2, depth: dep, edge, core: edge * .45 };
+    if (events.some(ev => Math.abs(ev.x - cx) < 3 && Math.abs(ev.z - cz) < 3.6)) continue;
+    if (uplifts.some(u => Math.hypot(u.x - cx, u.z - cz) < u.rad + len / 2)) continue;
+    if (dips.some(d => Math.hypot(d.x - cx, d.z - cz) < d.r + len / 2)) continue;
+    if (cracks.some(o => Math.hypot(o.x2 - c.x2, o.z2 - c.z2) < 3.4)) continue;
+    cracks.push(c);
+  }
+  CUR_CRACKS = cracks;
   {
     const pos = ground.geometry.attributes.position;
     const cols = new Float32Array(pos.count * 3);
@@ -4439,12 +4479,19 @@ function buildWorld(stage){
       let sink = 0, dark = 1;
       for (const d of dips) {
         const dist = Math.hypot(wx - d.x, wz - d.z);
-        if (dist < d.r) {
-          const f = .5 + .5 * Math.cos(Math.PI * dist / d.r);
-          sink = Math.max(sink, d.depth * f);
-          dark = Math.min(dark, 1 - .34 * f);
+        const s = dipProfile(d, dist);
+        if (s > 0) {
+          sink = Math.max(sink, s);
+          dark = Math.min(dark, 1 - .5 * (s / d.depth));
         } else if (dist < d.r * 1.18) {
           dark = Math.min(dark, 1 - .12 * (1 - (dist - d.r) / (d.r * .18)));
+        }
+      }
+      for (const c of cracks) {
+        const s = crackSink(c, wx, wz);
+        if (s > 0) {
+          sink = Math.max(sink, s);
+          dark = Math.min(dark, 1 - .55 * (s / c.depth)); /* 亀裂の陰影は強く */
         }
       }
       if (sink > 0) pos.setZ(i, -sink);
@@ -4490,7 +4537,7 @@ function buildWorld(stage){
     });
   }
 
-  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks, animals, dips };
+  return { rubbles, uplifts, ash, player, lamp, events, follower, follower2, pShadow, fShadow, fShadow2, puffs, sun, occluders, prints, prTracks, animals, dips, cracks };
 }
 
 function toast(text, ms){
@@ -4853,11 +4900,10 @@ function sectorHyst(ang, o, dt){
 
 /* 登れる隆起の上での地面の高さ（高い隆起は障害物なので対象外） */
 function groundHAt(uplifts, x, z) {
-  let h = 0;
-  for (const d of CUR_DIPS) {
-    const dist = Math.hypot(x - d.x, z - d.z);
-    if (dist < d.r) h -= d.depth * (.5 + .5 * Math.cos(Math.PI * dist / d.r));
-  }
+  let h = 0, sink = 0;
+  for (const d of CUR_DIPS) sink = Math.max(sink, dipProfile(d, Math.hypot(x - d.x, z - d.z)));
+  for (const c of CUR_CRACKS) sink = Math.max(sink, crackSink(c, x, z));
+  h -= sink;
   for (const u of uplifts || []) {
     if (!u.climb) continue;
     if (u.type === 'mound') {
@@ -5259,6 +5305,139 @@ try {
     CAMSET = { dist: Math.min(14, Math.max(5, c.dist)), height: Math.min(12, Math.max(3, c.height)), look: Math.min(4, Math.max(0, c.look)) };
 } catch (e) {}
 function saveCam() { try { localStorage.setItem('mesh-cam', JSON.stringify(CAMSET)); } catch (e) {} }
+
+/* ---------------- BGM：重厚なFM音源を何層も重ねる生成アンビエント（WebAudio、外部ファイルなし） ----------------
+   層：①サブドローン（FM） ②パッド（FM・デチューン2重＋リバーブ） ③低音ベル（FM） ④高音ベル（FM・ディレイ＋リバーブ） ⑤灰の風ノイズ
+   進行は Dm9 → Bbmaj7 → Fmaj7 → A7 を8秒ずつ。試聴サンプルも同じスケジューリング関数で描く */
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const BGM_DUR = 8;
+const BGM_CHORDS = [
+  { root: 38, tones: [50, 53, 57, 60, 64] }, /* Dm9 */
+  { root: 34, tones: [46, 50, 53, 57, 60] }, /* Bbmaj9 */
+  { root: 41, tones: [48, 53, 57, 60, 64] }, /* Fmaj9 */
+  { root: 45, tones: [49, 52, 55, 57, 61] }, /* A7 */
+];
+function fmVoice(ctx, outs, t, freq, o) {
+  const { ratio = 2, index = 110, attack = 2.8, dur = BGM_DUR, gain = .03, detune = 0 } = o || {};
+  const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq; car.detune.value = detune;
+  const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = freq * ratio;
+  const mg = ctx.createGain();
+  mg.gain.setValueAtTime(Math.max(1, index * .35), t);
+  mg.gain.exponentialRampToValueAtTime(Math.max(1, index), t + attack);
+  mg.gain.exponentialRampToValueAtTime(1, t + dur);
+  mod.connect(mg); mg.connect(car.frequency);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + attack);
+  g.gain.setValueAtTime(gain, Math.max(t + attack, t + dur - 2.5));
+  g.gain.linearRampToValueAtTime(0, t + dur + .1);
+  car.connect(g); for (const d of outs) g.connect(d);
+  car.start(t); mod.start(t); car.stop(t + dur + .2); mod.stop(t + dur + .2);
+}
+function fmBell(ctx, outs, t, freq, o) {
+  const { ratio = 3.53, index = 400, dur = 3.5, gain = .05 } = o || {};
+  const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq;
+  const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = freq * ratio;
+  const mg = ctx.createGain();
+  mg.gain.setValueAtTime(index, t);
+  mg.gain.exponentialRampToValueAtTime(1, t + dur * .8);
+  mod.connect(mg); mg.connect(car.frequency);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  car.connect(g); for (const d of outs) g.connect(d);
+  car.start(t); mod.start(t); car.stop(t + dur + .1); mod.stop(t + dur + .1);
+}
+function bgmImpulse(ctx, dur, decay) {
+  const rate = ctx.sampleRate, len = Math.floor(rate * dur);
+  const buf = ctx.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return buf;
+}
+function bgmGraph(ctx) {
+  const master = ctx.createGain(); master.gain.value = .9;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6800;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 6;
+  master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
+  const bus = ctx.createGain(); bus.connect(master);
+  const verb = ctx.createConvolver(); verb.buffer = bgmImpulse(ctx, 2.8, 2.2);
+  const verbOut = ctx.createGain(); verbOut.gain.value = .55; verb.connect(verbOut); verbOut.connect(master);
+  const verbSend = ctx.createGain(); verbSend.connect(verb);
+  const delay = ctx.createDelay(1); delay.delayTime.value = .42;
+  const fb = ctx.createGain(); fb.gain.value = .34; delay.connect(fb); fb.connect(delay);
+  const delayOut = ctx.createGain(); delayOut.gain.value = .5; delay.connect(delayOut); delayOut.connect(master);
+  const delaySend = ctx.createGain(); delaySend.connect(delay);
+  return { ctx, master, bus, verbSend, delaySend };
+}
+function bgmWind(G) {
+  const ctx = G.ctx, len = 2 * ctx.sampleRate;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0); let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last * 3.2; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 480; bp.Q.value = .6;
+  const g = ctx.createGain(); g.gain.value = .045;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = .07;
+  const lfoG = ctx.createGain(); lfoG.gain.value = 170; lfo.connect(lfoG); lfoG.connect(bp.frequency);
+  const lfo2 = ctx.createOscillator(); lfo2.frequency.value = .043;
+  const lfo2G = ctx.createGain(); lfo2G.gain.value = .018; lfo2.connect(lfo2G); lfo2G.connect(g.gain);
+  src.connect(bp); bp.connect(g); g.connect(G.master);
+  src.start(); lfo.start(); lfo2.start();
+}
+function bgmChord(G, t, ci) {
+  const ctx = G.ctx, ch = BGM_CHORDS[ci % BGM_CHORDS.length], D = BGM_DUR;
+  /* ① サブドローン：ルート低音＋ルート＋五度を FM で厚く */
+  fmVoice(ctx, [G.bus], t, mf(ch.root - 12), { ratio: 1, index: 60, attack: 2.5, gain: .15 });
+  fmVoice(ctx, [G.bus], t, mf(ch.root), { ratio: 2, index: 90, attack: 3, gain: .07 });
+  fmVoice(ctx, [G.bus], t, mf(ch.root + 7), { ratio: 1.5, index: 50, attack: 4, gain: .035 });
+  /* ② パッド：コードトーンをデチューン2重で（リバーブ送り付き） */
+  for (const tone of ch.tones) {
+    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2, index: 110, attack: 2.8, gain: .027, detune: -4 });
+    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2.01, index: 90, attack: 3.4, gain: .027, detune: 4 });
+  }
+  /* ③ 低音ベル：コードの頭と中間でルート／五度 */
+  fmBell(ctx, [G.bus, G.verbSend], t + .02, mf(ch.root + 12), { ratio: 3.53, index: 420, dur: 4.5, gain: .05 });
+  fmBell(ctx, [G.bus, G.verbSend], t + D / 2, mf(ch.root + 19), { ratio: 3.53, index: 300, dur: 3.5, gain: .03 });
+  /* ④ 高音ベル：まばらに（ディレイ＋リバーブ） */
+  const sparks = [ch.tones[2] + 12, ch.tones[ch.tones.length - 1] + 12, ch.tones[1] + 24];
+  const times = [.7, 2.9, 5.6];
+  sparks.forEach((n, i) => {
+    if (i === 0 || (ci + i) % 2 === 0)
+      fmBell(ctx, [G.delaySend, G.verbSend], t + times[i] + (i * 37 % 10) / 20, mf(n), { ratio: 5.43, index: 260, dur: 2.8, gain: .015 });
+  });
+}
+const BGM = { ctx: null, G: null, timer: null, nextT: 0, ci: 0, on: true };
+try { BGM.on = localStorage.getItem('mesh-bgm') !== 'off'; } catch (e) {}
+function bgmStart() {
+  if (!BGM.on) return;
+  if (BGM.ctx) { if (BGM.ctx.state === 'suspended') BGM.ctx.resume(); return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  BGM.ctx = ctx; BGM.G = bgmGraph(ctx);
+  bgmWind(BGM.G);
+  BGM.nextT = ctx.currentTime + .1; BGM.ci = 0;
+  BGM.timer = setInterval(() => {
+    while (BGM.nextT < ctx.currentTime + 1.4) { bgmChord(BGM.G, BGM.nextT, BGM.ci++); BGM.nextT += BGM_DUR; }
+  }, 200);
+}
+function bgmSetOn(on) {
+  BGM.on = on;
+  try { localStorage.setItem('mesh-bgm', on ? 'on' : 'off'); } catch (e) {}
+  $('bgmToggle').textContent = 'BGM：' + (on ? 'ON' : 'OFF');
+  if (on) bgmStart();
+  if (BGM.G) {
+    const t = BGM.ctx.currentTime;
+    BGM.G.master.gain.cancelScheduledValues(t);
+    BGM.G.master.gain.setValueAtTime(BGM.G.master.gain.value, t);
+    BGM.G.master.gain.linearRampToValueAtTime(on ? .9 : 0, t + .4);
+  }
+}
+$('bgmToggle').textContent = 'BGM：' + (BGM.on ? 'ON' : 'OFF');
+$('bgmToggle').onclick = () => bgmSetOn(!BGM.on);
+addEventListener('pointerdown', () => { if (BGM.on) bgmStart(); });
 const CAM_LEN0 = Math.hypot(12.1, 6.6);
 const CAM_DIRX = -12.1 / CAM_LEN0, CAM_DIRZ = 6.6 / CAM_LEN0;
 
