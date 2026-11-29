@@ -117,7 +117,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.4</div>
+    <div class="ver">MESH v5.5</div>
   </div>
 
   <!-- Stage select -->
@@ -733,6 +733,58 @@ const SCRIPTS = {
       { who:'父',   text:'川は油断するなよ。……三人でな' },
     ]
   },
+  s12_intro: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――隅田川。灰色の水面の向こうに、対岸の街が霞んで見える。' },
+      { who:'ユイ', text:'あれが橋……。欄干が折れてるし、真ん中が少し沈んで見える' },
+      { who:'長男', text:'沈下はしている。でも、桁はまだ生きている。一人ずつなら、持つはずだ' },
+      { who:'次男', text:'一人ずつ、か。……よし、順番決めようぜ' },
+    ]
+  },
+  s12_evt_talk: {
+    type: 'talk',
+    lines: [
+      { who:'住民B', text:'お若いの、橋を渡る気かい？　さっき向こうから来た者だが、忠告しておくよ' },
+      { who:'住民B', text:'渡るなら一人ずつ、真ん中は急がずに。欄干には掴まるな、根元が腐ってる' },
+      { who:'ユイ', text:'ありがとうございます。……向こう側の様子はどうでしたか？' },
+      { who:'住民B', text:'街は続いているよ。だがね、もっと東の大きな川――あっちの橋は落ちたと、引き返してきた連中が騒いでいた' },
+      { who:'長男', text:'江戸川の橋は、本当に落ちているんですね' },
+      { who:'住民B', text:'らしい、じゃ済まない話さ。あんた達も、覚悟だけはしておきなさい' },
+    ]
+  },
+  s12_evt_story: {
+    type: 'talk',
+    lines: [
+      { who:'',     text:'――横断開始。まずユイが渡り、対岸を確保する。' },
+      { who:'ユイ', text:'対岸、着いたよ！　こっちは大丈夫。次、長男！' },
+      { who:'長男', text:'……行く。真ん中は、踏む場所を選んで――' },
+      { who:'',     text:'――その時、余震。橋が小さく軋み、三人が息を呑んだ。' },
+      { who:'長男', text:'……慌てるな。揺れは収まる。……ほら、大丈夫だ' },
+      { who:'次男', text:'最後はオレだ。……うおっ、真ん中、思ったより沈むな！' },
+      { who:'ユイ', text:'次男、急がないで！　いつもの足で、一歩ずつ！' },
+      { who:'次男', text:'……着いた！　はは、渡り切ったぞ、三人とも！' },
+      { who:'',     text:'――小さな川越えは終わった。だが東には、橋の落ちた大きな川が待っている。' },
+    ]
+  },
+  s12_evt_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'隅田川、渡れたよ！　三人とも無事' },
+      { who:'店員', text:'おお、よかった！　橋の状態、網に流しておくね。後に続く人のために' },
+      { who:'父',   text:'よくやった。……東のノードから続報が入っている。江戸川の橋は、やはり落ちているそうだ' },
+      { who:'長男', text:'現地の人からも同じ話を聞きました。噂ではなく、事実として進みます' },
+      { who:'父',   text:'うむ。だが、橋だけが川の越え方ではない。まずは北千住の避難所で、情報を集めるんだ' },
+    ]
+  },
+  s12_clear_mesh: {
+    type: 'mesh', sub: '接続中ノード： 4（父・長男・ユイ・AKIBA-01）＋中継1',
+    lines: [
+      { who:'ユイ', text:'対岸に着いたよ。ここからは北千住を目指す' },
+      { who:'長男', text:'小さな川は越えられた。大きな川も、方法はあるはずです。次男も同じことを言っている' },
+      { who:'父',   text:'その調子だ。父さんは、ずっと見ているぞ' },
+    ]
+  },
 };
 
 /* ---------------- ステージ定義 ---------------- */
@@ -845,6 +897,18 @@ const STAGES = [
       { x:92, z:-1.4, kind:'mesh',  script:'s11_evt_mesh' },
     ],
     mid1:'ユイ「浅草の避難所、もうすぐだよ」', mid2:'ユイ「お腹も満たされた。川まで行こう」',
+    hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
+  { id:'s12', no:'STAGE 12', name:'隅田川 ― 傷んだ橋', who:'ユイ＋長男＋次男', len:120,
+    intro:'s12_intro', clearMesh:'s12_clear_mesh', art:'assets/yui-v2.png', sheet:'assets/yui-sheet.png', ph:1.75, sky:0x6e6250,
+    follow:{ sheet:'assets/brother1-sheet.png', art:'assets/brother1-v5.png', ph:1.8 },
+    follow2:{ sheet:'assets/brother2-sheet.png', art:'assets/brother2.png', ph:1.94 },
+    followFromStart:true,
+    events:[
+      { x:30, z: 1.4, kind:'talk',  script:'s12_evt_talk' },
+      { x:62, z: 0,   kind:'story', script:'s12_evt_story' },
+      { x:92, z:-1.4, kind:'mesh',  script:'s12_evt_mesh' },
+    ],
+    mid1:'ユイ「橋が見えてきた……。思ったより、傷んでる」', mid2:'ユイ「渡れた……！　対岸だよ」',
     hit:'ユイ「っ……！　瓦礫だわ、気をつけなきゃ」' },
 ];
 
@@ -1563,6 +1627,10 @@ const WEATHERS = {
     { name:'降灰',     dur:26, intensity:0.58, speedMul:1 },
     { name:'降灰・強', dur:18, intensity:0.75, speedMul:1 },
     { name:'降灰',     dur:28, intensity:0.65, speedMul:1 } ]},
+  s12: { type:'ash', phases:[
+    { name:'降灰',     dur:26, intensity:0.60, speedMul:1 },
+    { name:'降灰・強', dur:18, intensity:0.78, speedMul:1 },
+    { name:'降灰',     dur:28, intensity:0.66, speedMul:1 } ]},
 };
 const W_PARTICLES = {
   ash:  { mode:'ashfall', color:0xbdb8ae, size:0.30, tex:'soft',   opBase:0.06, opK:0.30 },
