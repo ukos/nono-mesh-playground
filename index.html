@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.57</div>
+    <div class="ver">MESH v5.58</div>
   </div>
 
   <!-- Stage select -->
@@ -5339,17 +5339,11 @@ try {
 } catch (e) {}
 function saveCam() { try { localStorage.setItem('mesh-cam', JSON.stringify(CAMSET)); } catch (e) {} }
 
-/* ---------------- BGM：重厚なFM音源を何層も重ねる生成アンビエント（WebAudio、外部ファイルなし） ----------------
-   層：①サブドローン（FM） ②パッド（FM・デチューン2重＋リバーブ） ③低音ベル（FM） ④高音ベル（FM・ディレイ＋リバーブ） ⑤灰の風ノイズ
-   進行は Dm9 → Bbmaj7 → Fmaj7 → A7 を8秒ずつ。試聴サンプルも同じスケジューリング関数で描く */
+/* ---------------- BGM：全4曲を場面で自動切替（WebAudio の FM 多重合成、外部ファイルなし） ----------------
+   メイン（タイトル＋フィールド）＝サティ「ジムノペディ第1番」（パブリックドメイン。FMピアノ＋灰の風）
+   オープニング＝ゴジラ風の不安／エンディング＝明るい行進曲／インターミッション＝避難所のタンゴ */
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
 const BGM_DUR = 8;
-const BGM_CHORDS = [
-  { root: 38, tones: [50, 53, 57, 60, 64] }, /* Dm9 */
-  { root: 34, tones: [46, 50, 53, 57, 60] }, /* Bbmaj9 */
-  { root: 41, tones: [48, 53, 57, 60, 64] }, /* Fmaj9 */
-  { root: 45, tones: [49, 52, 55, 57, 61] }, /* A7 */
-];
 function fmVoice(ctx, outs, t, freq, o) {
   const { ratio = 2, index = 110, attack = 2.8, dur = BGM_DUR, gain = .03, detune = 0 } = o || {};
   const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq; car.detune.value = detune;
@@ -5425,29 +5419,51 @@ function bgmWind(G) {
   G.windGain = g;
   src.start(); lfo.start(); lfo2.start();
 }
-function bgmChord(G, t, ci) {
-  const ctx = G.ctx, ch = BGM_CHORDS[ci % BGM_CHORDS.length], D = BGM_DUR;
-  /* ① サブドローン：ルート低音＋ルート＋五度を FM で厚く */
-  fmVoice(ctx, [G.bus], t, mf(ch.root - 12), { ratio: 1, index: 60, attack: 2.5, gain: .15 });
-  fmVoice(ctx, [G.bus], t, mf(ch.root), { ratio: 2, index: 90, attack: 3, gain: .07 });
-  fmVoice(ctx, [G.bus], t, mf(ch.root + 7), { ratio: 1.5, index: 50, attack: 4, gain: .035 });
-  /* ② パッド：コードトーンをデチューン2重で（リバーブ送り付き） */
-  for (const tone of ch.tones) {
-    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2, index: 110, attack: 2.8, gain: .027, detune: -4 });
-    fmVoice(ctx, [G.bus, G.verbSend], t, mf(tone), { ratio: 2.01, index: 90, attack: 3.4, gain: .027, detune: 4 });
-  }
-  /* ③ 低音ベル：コードの頭と中間でルート／五度 */
-  fmBell(ctx, [G.bus, G.verbSend], t + .02, mf(ch.root + 12), { ratio: 3.53, index: 420, dur: 4.5, gain: .05 });
-  fmBell(ctx, [G.bus, G.verbSend], t + D / 2, mf(ch.root + 19), { ratio: 3.53, index: 300, dur: 3.5, gain: .03 });
-  /* ④ 高音ベル：まばらに（ディレイ＋リバーブ） */
-  const sparks = [ch.tones[2] + 12, ch.tones[ch.tones.length - 1] + 12, ch.tones[1] + 24];
-  const times = [.7, 2.9, 5.6];
-  sparks.forEach((n, i) => {
-    if (i === 0 || (ci + i) % 2 === 0)
-      fmBell(ctx, [G.delaySend, G.verbSend], t + times[i] + (i * 37 % 10) / 20, mf(n), { ratio: 5.43, index: 260, dur: 2.8, gain: .015 });
-  });
+/* ジムノペディ第1番（サティ、1888／パブリックドメイン。音符データは Mutopia Project の
+   Evin Robertson 浄書版 MIDI から起こした）。[拍, MIDIノート, 長さ(拍), 層] 層: 0=右手 1=左手和音 2=低音 */
+const GYMNO_BARS = [[[0.0,43,3.0,2],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0]],[[0.0,38,3.0,2],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,43,3.0,2],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0]],[[0.0,38,3.0,2],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,43,3.0,2],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0],[1.0,78,1.0,0],[2.0,81,1.0,0]],[[0.0,38,3.0,2],[0.0,79,1.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0],[1.0,78,1.0,0],[2.0,73,1.0,0]],[[0.0,43,3.0,2],[0.0,71,1.0,0],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0],[1.0,73,1.0,0],[2.0,74,1.0,0]],[[0.0,38,3.0,2],[0.0,69,3.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,43,3.0,2],[0.0,66,1.0,0],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,3.0,0]],[[0.0,38,3.0,2],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,3.0,0]],[[0.0,43,3.0,2],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,3.0,0]],[[0.0,38,3.0,2],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,43,3.0,2],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0],[1.0,78,1.0,0],[2.0,81,1.0,0]],[[0.0,38,3.0,2],[0.0,79,1.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0],[1.0,78,1.0,0],[2.0,73,1.0,0]],[[0.0,43,3.0,2],[0.0,71,1.0,0],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0],[1.0,73,1.0,0],[2.0,74,1.0,0]],[[0.0,38,3.0,2],[0.0,69,3.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,42,3.0,2],[0.0,73,3.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,35,3.0,2],[0.0,78,3.0,0],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0]],[[0.0,40,3.0,2],[0.0,64,9.0,0],[1.0,55,2.0,1],[1.0,59,2.0,1]],[[0.0,40,3.0,2],[1.0,59,2.0,1],[1.0,62,2.0,1],[1.0,67,2.0,1]],[[0.0,38,3.0,2],[1.0,53,2.0,1],[1.0,57,2.0,1],[1.0,62,2.0,1]],[[0.0,33,3.0,2],[0.0,69,1.0,0],[1.0,57,2.0,1],[1.0,60,2.0,1],[1.0,64,2.0,1],[1.0,71,1.0,0],[2.0,72,1.0,0]],[[0.0,38,3.0,2],[0.0,76,1.0,0],[1.0,55,2.0,1],[1.0,59,2.0,1],[1.0,64,2.0,1],[1.0,74,1.0,0],[2.0,71,1.0,0]],[[0.0,38,3.0,2],[0.0,74,1.0,0],[1.0,50,2.0,1],[1.0,55,2.0,1],[1.0,59,2.0,1],[1.0,64,2.0,1],[1.0,72,1.0,0],[2.0,71,1.0,0]],[[0.0,38,3.0,2],[0.0,74,5.0,0],[1.0,48,2.0,2],[1.0,52,2.0,1],[1.0,57,2.0,1],[1.0,62,2.0,1]],[[0.0,38,3.0,2],[1.0,48,2.0,2],[1.0,54,2.0,1],[1.0,57,2.0,1],[1.0,62,2.0,1],[2.0,74,1.0,0]],[[0.0,38,3.0,2],[0.0,76,1.0,0],[1.0,57,2.0,1],[1.0,60,2.0,1],[1.0,65,2.0,1],[1.0,77,1.0,0],[2.0,79,1.0,0]],[[0.0,38,3.0,2],[0.0,81,1.0,0],[1.0,57,2.0,1],[1.0,60,2.0,1],[1.0,64,2.0,1],[1.0,72,1.0,0],[2.0,74,1.0,0]],[[0.0,38,3.0,2],[0.0,76,1.0,0],[1.0,50,2.0,1],[1.0,55,2.0,1],[1.0,59,2.0,1],[1.0,64,2.0,1],[1.0,74,1.0,0],[2.0,71,1.0,0]],[[0.0,38,3.0,2],[0.0,74,5.0,0],[1.0,48,2.0,2],[1.0,52,2.0,1],[1.0,57,2.0,1],[1.0,62,2.0,1]],[[0.0,38,3.0,2],[1.0,48,2.0,2],[1.0,54,2.0,1],[1.0,57,2.0,1],[1.0,62,2.0,1],[2.0,74,1.0,0]],[[0.0,40,3.0,2],[0.0,79,3.0,0],[1.0,59,2.0,0],[1.0,64,2.0,0],[1.0,67,2.0,0]],[[0.0,42,3.0,2],[0.0,78,3.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0]],[[0.0,35,3.0,2],[0.0,71,1.0,0],[1.0,59,2.0,0],[1.0,62,2.0,0],[1.0,66,2.0,0],[1.0,69,1.0,0],[2.0,71,1.0,0]],[[0.0,40,3.0,2],[0.0,73,1.0,0],[1.0,61,2.0,0],[1.0,64,2.0,0],[1.0,69,2.0,0],[1.0,74,1.0,0],[2.0,76,1.0,0]],[[0.0,40,3.0,2],[0.0,73,1.0,0],[1.0,57,2.0,0],[1.0,61,2.0,0],[1.0,66,2.0,0],[1.0,69,2.0,0],[1.0,74,1.0,0],[2.0,76,1.0,0]],[[0.0,40,3.0,2],[0.0,66,3.0,0],[1.0,47,1.0,2],[1.0,57,1.0,0],[1.0,62,1.0,0],[2.0,52,1.0,1],[2.0,59,1.0,0],[2.0,62,1.0,0],[2.0,67,1.0,0]],[[0.0,45,3.0,2],[0.0,55,3.0,1],[0.0,60,3.0,0],[0.0,64,3.0,0],[0.0,69,3.0,0],[0.0,72,3.0,0]],[[0.0,38,3.0,2],[0.0,45,3.0,2],[0.0,50,3.0,1],[0.0,62,3.0,0],[0.0,66,3.0,0],[0.0,69,3.0,0],[0.0,74,3.0,0]],[[0.0,40,3.0,2],[0.0,79,3.0,0],[1.0,59,2.0,0],[1.0,64,2.0,0],[1.0,67,2.0,0]],[[0.0,40,3.0,2],[0.0,77,3.0,0],[1.0,57,2.0,0],[1.0,62,2.0,0],[1.0,65,2.0,0],[1.0,69,2.0,0]],[[0.0,40,3.0,2],[0.0,71,1.0,0],[1.0,57,2.0,0],[1.0,60,2.0,0],[1.0,65,2.0,0],[1.0,72,1.0,0],[2.0,77,1.0,0]],[[0.0,40,3.0,2],[0.0,76,1.0,0],[1.0,60,2.0,0],[1.0,64,2.0,0],[1.0,69,2.0,0],[1.0,74,1.0,0],[2.0,72,1.0,0]],[[0.0,40,3.0,2],[0.0,76,1.0,0],[1.0,57,2.0,0],[1.0,60,2.0,0],[1.0,65,2.0,0],[1.0,69,2.0,0],[1.0,74,1.0,0],[2.0,72,1.0,0]],[[0.0,40,3.0,2],[0.0,65,3.0,0],[1.0,47,1.0,2],[1.0,57,1.0,0],[1.0,62,1.0,0],[2.0,52,1.0,1],[2.0,59,1.0,0],[2.0,62,1.0,0],[2.0,67,1.0,0]],[[0.0,45,3.0,2],[0.0,55,3.0,1],[0.0,60,3.0,0],[0.0,64,3.0,0],[0.0,69,3.0,0],[0.0,72,3.0,0]],[[0.0,38,3.0,2],[0.0,45,3.0,2],[0.0,50,3.0,1],[0.0,62,3.0,0],[0.0,65,3.0,0],[0.0,69,3.0,0],[0.0,74,3.0,0]]];
+function fmPiano(ctx, dests, t, freq, { dur = 2, gain = .08 } = {}) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + .006);
+  g.gain.exponentialRampToValueAtTime(Math.max(gain * .26, .0005), t + Math.min(1, dur * .55));
+  g.gain.exponentialRampToValueAtTime(.0004, t + dur + 1.2);
+  for (const d of dests) g.connect(d);
+  const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq;
+  const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = freq;
+  const mg = ctx.createGain();
+  mg.gain.setValueAtTime(freq * 2.6, t);
+  mg.gain.exponentialRampToValueAtTime(freq * .35, t + .5);
+  mod.connect(mg); mg.connect(car.frequency);
+  car.connect(g); car.start(t); mod.start(t);
+  car.stop(t + dur + 1.4); mod.stop(t + dur + 1.4);
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0, t);
+  g2.gain.linearRampToValueAtTime(gain * .32, t + .004);
+  g2.gain.exponentialRampToValueAtTime(.0004, t + .45);
+  for (const d of dests) g2.connect(d);
+  const c2 = ctx.createOscillator(); c2.type = 'sine'; c2.frequency.value = freq * 2;
+  const m2 = ctx.createOscillator(); m2.type = 'sine'; m2.frequency.value = freq * 2;
+  const mg2 = ctx.createGain();
+  mg2.gain.setValueAtTime(freq * 3.5, t);
+  mg2.gain.exponentialRampToValueAtTime(freq * .4, t + .18);
+  m2.connect(mg2); mg2.connect(c2.frequency);
+  c2.connect(g2); c2.start(t); m2.start(t); c2.stop(t + .6); m2.stop(t + .6);
 }
-function fmBrass(ctx, outs, t, freq, o) {
+function bgmGymnoBar(G, t, bi) {
+  const bar = GYMNO_BARS[bi % GYMNO_BARS.length];
+  for (const [bt, n, len, layer] of bar) {
+    const f = mf(n), at = t + bt;
+    if (layer === 2) {
+      fmPiano(G.ctx, [G.bus, G.verbSend], at, f, { dur: len, gain: .115 });
+      fmVoice(G.ctx, [G.bus], at, f, { ratio: 1, index: 25, attack: .4, dur: len + .6, gain: .045 });
+    } else if (layer === 1) {
+      fmPiano(G.ctx, [G.bus, G.verbSend], at, f, { dur: len, gain: .052 });
+    } else {
+      fmPiano(G.ctx, [G.bus, G.verbSend], at, f, { dur: len, gain: n >= 69 ? .088 : .068 });
+    }
+  }
+}function fmBrass(ctx, outs, t, freq, o) {
   const { index = 520, dur = 1, gain = .05, attack = .08 } = o || {};
   const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = freq;
   const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = freq;
@@ -5572,7 +5588,7 @@ function bgmTangoChord(G, t, ci) {
     fmLead(ctx, [G.bus, G.verbSend], t + bt * B, mf(n), { ratio: 3.01, index: 320, attack: .09, dur: len * .94 * B, gain: .042 });
 }
 const BGM_TRACKS = {
-  main: { dur: 8, schedule: bgmChord },
+  main: { dur: 3, schedule: bgmGymnoBar },
   opening: { dur: 6, schedule: bgmOpeningChord },
   ending: { dur: 4, schedule: bgmEndingChord },
   intermission: { dur: 4 * TANGO_BEAT, schedule: bgmTangoChord },
@@ -5583,7 +5599,7 @@ function bgmSetTrack(name) {
   if (!BGM_TRACKS[name]) name = 'main';
   BGM.track = name;
   if (BGM.G && BGM.G.windGain && BGM.ctx) {
-    const w = { main: .045, opening: .06, ending: .012, intermission: .01 }[name];
+    const w = { main: .012, opening: .06, ending: .012, intermission: .01 }[name];
     BGM.G.windGain.gain.setTargetAtTime(w, BGM.ctx.currentTime, .8);
   }
 }
