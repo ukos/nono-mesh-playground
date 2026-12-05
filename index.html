@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.59</div>
+    <div class="ver">MESH v5.60</div>
   </div>
 
   <!-- Stage select -->
@@ -5594,7 +5594,7 @@ const BGM_TRACKS = {
   intermission: { dur: 4 * TANGO_BEAT, schedule: bgmTangoChord },
 };
 const BGM_SHELTER = new Set(['s11', 's13', 's24']);
-const BGM = { ctx: null, G: null, timer: null, nextT: 0, ci: 0, on: true, track: 'main', stageTrack: null, endingLatch: false };
+const BGM = { ctx: null, G: null, timer: null, nextT: 0, ci: 0, on: true, track: 'main', stageTrack: null, endingLatch: false, started: false };
 function bgmSetTrack(name) {
   if (!BGM_TRACKS[name]) name = 'main';
   BGM.track = name;
@@ -5612,9 +5612,10 @@ function bgmToMenu() { BGM.stageTrack = null; bgmSetTrack(BGM.endingLatch ? 'end
 try { BGM.on = localStorage.getItem('mesh-bgm') !== 'off'; } catch (e) {}
 function bgmStart() {
   if (!BGM.on) return;
-  if (BGM.ctx) { if (BGM.ctx.state === 'suspended') BGM.ctx.resume(); return; }
+  if (BGM.ctx) { if (BGM.ctx.state !== 'running') BGM.ctx.resume(); return; }
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   BGM.ctx = ctx; BGM.G = bgmGraph(ctx);
+  BGM.started = true;
   if (ctx.state !== 'running') ctx.resume();
   bgmWind(BGM.G);
   BGM.nextT = ctx.currentTime + .1; BGM.ci = 0;
@@ -5638,25 +5639,44 @@ function bgmSetOn(on) {
 }
 $('bgmToggle').textContent = 'BGM：' + (BGM.on ? 'ON' : 'OFF');
 $('bgmToggle').onclick = () => bgmSetOn(!BGM.on);
-/* 音の解放は pointerdown だけに頼らない（iOS Safari は pointerdown を再生解放の
-   ジェスチャとして扱わず、click／touchend でないと AudioContext が止まったままになる） */
+/* 音声の生成は click／touchend ハンドラ内でのみ行い、同じ呼び出しで resume する
+   （iOS Safari は pointerdown を再生解放のジェスチャとして扱わないため）。
+   pointerdown／keydown は、生成済みの場合の resume 再試行だけを行う */
 const bgmUnlock = () => { if (!BGM.on) return; bgmStart(); if (BGM.ctx && BGM.ctx.state !== 'running') BGM.ctx.resume(); };
-addEventListener('pointerdown', bgmUnlock);
+const bgmResumeRetry = () => { if (BGM.ctx && BGM.ctx.state !== 'running') BGM.ctx.resume(); };
+addEventListener('pointerdown', bgmResumeRetry);
 addEventListener('touchend', bgmUnlock);
-addEventListener('click', bgmUnlock);
-addEventListener('keydown', bgmUnlock);
+addEventListener('click', () => { bgmUnlock(); gateSnap = null; });
+addEventListener('keydown', bgmResumeRetry);
+/* タイトルの開始ゲート：BGM オンで未開始の間は、最初のタップ（開始ボタンの上でも）を
+   音楽の開始だけに使い、ゲームは始めない。2回目の開始ボタンで初めて始まる。
+   BGM オフのときはゲートを通さず、ボタンは1回目から通常どおり動く。
+   判定は「そのタップが始まった時点」で行う：タップ開始時（pointerdown、capture で
+   最初に記録）の started を使う。touchend が click より先に生成を済ませても、
+   1回目のタップが開始ボタン上であれば音楽のみで消費される */
+let gateSnap = null;
+addEventListener('pointerdown', () => { gateSnap = { v: BGM.started, t: performance.now() }; }, true);
+function bgmGate() {
+  const snap = gateSnap; gateSnap = null;
+  if (!BGM.on) return false;
+  const fresh = snap && (performance.now() - snap.t < 800);
+  if (fresh ? snap.v : BGM.started) return false;
+  bgmUnlock();
+  return BGM.started;
+}
 const CAM_LEN0 = Math.hypot(12.1, 6.6);
 const CAM_DIRX = -12.1 / CAM_LEN0, CAM_DIRZ = 6.6 / CAM_LEN0;
 
 /* ---------------- タイトル ---------------- */
 $('btnStart').onclick = async () => {
+  if (bgmGate()) return;
   if (!save.cleared.length && !save._opened) {
     save._opened = true; persist();
     await playScript('opening_mesh');
   }
   renderSelect(); show('selectScreen');
 };
-$('btnContinue').onclick = () => { bgmToMenu(); renderSelect(); show('selectScreen'); };
+$('btnContinue').onclick = () => { if (bgmGate()) return; bgmToMenu(); renderSelect(); show('selectScreen'); };
 $('btnBackTitle').onclick = () => { BGM.endingLatch = false; BGM.stageTrack = null; bgmSetTrack('main'); show('titleScreen'); };
 $('btnReset').onclick = () => {
   if (confirm('セーブデータを消しますか？')) {
