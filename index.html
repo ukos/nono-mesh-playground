@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.58</div>
+    <div class="ver">MESH v5.59</div>
   </div>
 
   <!-- Stage select -->
@@ -5615,9 +5615,11 @@ function bgmStart() {
   if (BGM.ctx) { if (BGM.ctx.state === 'suspended') BGM.ctx.resume(); return; }
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   BGM.ctx = ctx; BGM.G = bgmGraph(ctx);
+  if (ctx.state !== 'running') ctx.resume();
   bgmWind(BGM.G);
   BGM.nextT = ctx.currentTime + .1; BGM.ci = 0;
   BGM.timer = setInterval(() => {
+    if (BGM.nextT < ctx.currentTime - .5) BGM.nextT = ctx.currentTime + .05;
     const tr = BGM_TRACKS[BGM.track] || BGM_TRACKS.main;
     while (BGM.nextT < ctx.currentTime + 1.4) { tr.schedule(BGM.G, BGM.nextT, BGM.ci++); BGM.nextT += tr.dur; }
   }, 200);
@@ -5636,7 +5638,13 @@ function bgmSetOn(on) {
 }
 $('bgmToggle').textContent = 'BGM：' + (BGM.on ? 'ON' : 'OFF');
 $('bgmToggle').onclick = () => bgmSetOn(!BGM.on);
-addEventListener('pointerdown', () => { if (BGM.on) bgmStart(); });
+/* 音の解放は pointerdown だけに頼らない（iOS Safari は pointerdown を再生解放の
+   ジェスチャとして扱わず、click／touchend でないと AudioContext が止まったままになる） */
+const bgmUnlock = () => { if (!BGM.on) return; bgmStart(); if (BGM.ctx && BGM.ctx.state !== 'running') BGM.ctx.resume(); };
+addEventListener('pointerdown', bgmUnlock);
+addEventListener('touchend', bgmUnlock);
+addEventListener('click', bgmUnlock);
+addEventListener('keydown', bgmUnlock);
 const CAM_LEN0 = Math.hypot(12.1, 6.6);
 const CAM_DIRX = -12.1 / CAM_LEN0, CAM_DIRZ = 6.6 / CAM_LEN0;
 
