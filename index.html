@@ -163,7 +163,7 @@
       <button class="btn sub" id="btnContinue" style="display:none">つづきから</button>
       <button class="btn sub" id="btnReset">データを消す</button>
     </div>
-    <div class="ver">MESH v5.61</div>
+    <div class="ver">MESH v5.62</div>
   </div>
 
   <!-- Stage select -->
@@ -5422,7 +5422,14 @@ function bgmGraph(ctx) {
   const noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const nd = noiseBuf.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  return { ctx, master, bus, verbSend, delaySend, noiseBuf, windGain: null };
+  const verbMain = ctx.createConvolver(); verbMain.buffer = bgmImpulse(ctx, 2.4, 1.9);
+  const verbMainOut = ctx.createGain(); verbMainOut.gain.value = .26; verbMain.connect(verbMainOut); verbMainOut.connect(master);
+  const mainSend = ctx.createGain(); mainSend.connect(verbMain);
+  const delayMain = ctx.createDelay(2); delayMain.delayTime.value = 1;
+  const fbMain = ctx.createGain(); fbMain.gain.value = .22; delayMain.connect(fbMain); fbMain.connect(delayMain);
+  const delayMainOut = ctx.createGain(); delayMainOut.gain.value = .09; delayMain.connect(delayMainOut); delayMainOut.connect(master);
+  const mainDelaySend = ctx.createGain(); mainDelaySend.connect(delayMain);
+  return { ctx, master, bus, verbSend, delaySend, mainSend, mainDelaySend, noiseBuf, windGain: null };
 }
 function bgmWind(G) {
   const ctx = G.ctx, len = 2 * ctx.sampleRate;
@@ -5471,18 +5478,27 @@ function fmPiano(ctx, dests, t, freq, { dur = 2, gain = .08 } = {}) {
   m2.connect(mg2); mg2.connect(c2.frequency);
   c2.connect(g2); c2.start(t); m2.start(t); c2.stop(t + .6); m2.stop(t + .6);
 }
+function gymnoPhraseF(pos) { return pos < .72 ? .82 + (1.15 - .82) * (pos / .72) : 1.15 + (.90 - 1.15) * ((pos - .72) / .28); }
 function bgmGymnoBar(G, t, bi) {
-  const bar = GYMNO_BARS[bi % GYMNO_BARS.length];
+  const bix = bi % GYMNO_BARS.length;
+  const bar = GYMNO_BARS[bix];
+  const pf = bt => gymnoPhraseF(((bix % 4) * 3 + bt) / 12) * .88;
+  const tops = {};
+  for (const [bt, n, len, layer] of bar) if (layer === 0 && (!tops[bt] || n > tops[bt][0])) tops[bt] = [n, len];
   for (const [bt, n, len, layer] of bar) {
-    const f = mf(n), at = t + bt;
+    const f = mf(n), at = t + bt, k = pf(bt);
     if (layer === 2) {
-      fmPiano(G.ctx, [G.bus, G.verbSend], at, f, { dur: len, gain: .115 });
-      fmVoice(G.ctx, [G.bus], at, f, { ratio: 1, index: 25, attack: .4, dur: len + .6, gain: .045 });
+      fmPiano(G.ctx, [G.bus, G.mainSend], at, f, { dur: len, gain: .115 * k });
+      fmVoice(G.ctx, [G.bus], at, f, { ratio: 1, index: 25, attack: .4, dur: len + .6, gain: .045 * k });
     } else if (layer === 1) {
-      fmPiano(G.ctx, [G.bus, G.verbSend], at, f, { dur: len, gain: .052 });
+      fmPiano(G.ctx, [G.bus, G.mainSend], at, f, { dur: len, gain: .052 * k });
     } else {
-      fmPiano(G.ctx, [G.bus, G.verbSend], at, f, { dur: len, gain: n >= 69 ? .088 : .068 });
+      fmPiano(G.ctx, [G.bus, G.mainSend], at, f, { dur: len, gain: (n >= 69 ? .088 : .068) * k });
     }
+  }
+  if (bix >= 4) for (const bt in tops) {
+    const [n, len] = tops[bt];
+    fmPiano(G.ctx, [G.bus, G.mainSend, G.mainDelaySend], t + (+bt), mf(n + 12), { dur: len, gain: .05 * pf(+bt) });
   }
 }function fmBrass(ctx, outs, t, freq, o) {
   const { index = 520, dur = 1, gain = .05, attack = .08 } = o || {};
